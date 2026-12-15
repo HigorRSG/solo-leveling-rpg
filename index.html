@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sistema do caçador</title>
-<meta name="claude:search" content="Um RPG solo inspirado em Solo Leveling, jogado contra um Mestre de IA dentro de janelas azuis no estilo do Sistema. O jogador cria um caçador, distribui atributos, escolhe armas, explora portões num mapa da cidade e luta em combates por turnos com dado d20. Tem abas de status, equipamento, inventário, sombras, missões e mundo, saves e importação de arquivos de regras e memória.">
+<meta name="claude:search" content="Um RPG solo inspirado em Solo Leveling, jogado contra um Mestre de IA dentro de janelas azuis no estilo do Sistema. O jogador cria um caçador, distribui atributos, escolhe armas, explora portões em mapas táticos e luta em combates por turnos com dado d20. Tem abas de status, equipamento, inventário, sombras, missões e mundo, saves e importação de arquivos de regras e memória.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -68,12 +68,10 @@ input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:
 </div>
 <div class="win" style="margin-top:14px">
 <h2 style="font-size:20px">Carregar arquivos</h2>
-<p class="mu" style="margin:6px 0 12px">Envie o regras.txt para o Mestre seguir as suas regras, e um memoria.txt para continuar uma aventura (do app ou de uma conversa no chat).</p>
-<div class="g2">
-<label class="win" style="padding:12px;cursor:pointer"><span class="t">regras.txt</span><br><span class="mu" id="regrasSt">Usando as regras internas</span><input type="file" id="fRegras" accept=".txt,text/plain" style="margin-top:8px"></label>
+<p class="mu" style="margin:6px 0 12px">Envie um memoria.txt para continuar uma aventura (do app ou de uma conversa no chat). As regras do Mestre (Solo Leveling RPG v2.1) já vêm instaladas no jogo.</p>
+<div>
 <label class="win" style="padding:12px;cursor:pointer"><span class="t">memoria.txt</span><br><span class="mu" id="memSt">Carrega num slot vazio</span><input type="file" id="fMem" accept=".txt,.json,text/plain" style="margin-top:8px"></label>
 </div>
-<div class="row" style="margin-top:10px"><button id="bRegrasOff" style="display:none">Voltar às regras internas</button></div>
 </div>
 </section>
 
@@ -82,9 +80,14 @@ input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:
 <section id="scrJogo" style="display:none">
 <style>
 #hud{display:grid;gap:6px}
-#tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px 0;padding-bottom:4px}
-#tabs button{flex:none;scroll-snap-align:start;padding:8px 12px}
-#tabs button.on{background:#1546c4}
+.jogoGrid{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
+#tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:10px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px;box-shadow:0 0 16px #2d6bff33}
+#tabs button{width:100%;text-align:left;background:transparent;border:1px solid transparent;border-left:3px solid transparent;border-radius:6px;padding:9px 10px;min-height:42px;font-family:"Chakra Petch",sans-serif;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:9px}
+#tabs button:hover{background:#0e1a3a;border-color:#1c3577}
+#tabs button.on{background:linear-gradient(90deg,#1546c4,#0e2a78);border-left-color:#9fc2ff;box-shadow:0 0 10px #2d6bff66}
+#tabs .ic{width:18px;text-align:center;color:#9fc2ff;flex:none}
+#tabs button.on .ic{color:#fff}
+@media(max-width:600px){.jogoGrid{grid-template-columns:84px minmax(0,1fr);gap:8px}#tabs{padding:4px;gap:3px}#tabs button{font-size:11px;padding:6px 2px;flex-direction:column;gap:2px;text-align:center;min-height:50px;border-left-width:1px}#tabs .ic{font-size:16px;width:auto}}
 #log{display:grid;gap:10px;max-height:58vh;overflow-y:auto;padding-right:4px}
 .lm{white-space:pre-wrap}
 .ls{border:1px solid var(--gl);border-radius:8px;padding:8px 10px;background:#0b1a45;font-family:"Chakra Petch",sans-serif;color:#d6e6ff}
@@ -92,7 +95,8 @@ input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:
 .lr{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#cdd9f5;background:#070d1d;border:1px solid #16285a;border-radius:8px;padding:6px 10px;white-space:pre-wrap}
 #opts{display:grid;gap:8px;margin-top:12px}
 #opts button{text-align:left}
-.mapa svg{width:100%;display:block;border:1px solid #16285a;border-radius:8px;background:#03060d;touch-action:manipulation;cursor:pointer}
+.mapa{position:relative}.mapTip{display:none;position:absolute;z-index:5;pointer-events:none;background:#0b1a45f2;border:1px solid var(--gl);border-radius:8px;padding:6px 9px;font-size:13px;width:200px;box-shadow:0 0 14px #2d6bff55}.tipBar{height:4px;background:#0006;border-radius:2px;margin:4px 0}.tipBar i{display:block;height:100%;background:#4fd69c;border-radius:2px}
+.mapa svg{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;width:100%;display:block;border:1px solid #16285a;border-radius:8px;background:#03060d;touch-action:manipulation;cursor:pointer}
 .en{border:1px solid #6b1f2c;border-radius:10px;padding:10px;background:#160910;cursor:pointer}
 .en.on{border-color:var(--red);box-shadow:0 0 12px #ff4d6155}
 .en.dead{opacity:.4}
@@ -104,8 +108,8 @@ input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:
 .dice{font-family:"Chakra Petch",sans-serif;font-size:34px;color:#fff;text-shadow:0 0 14px var(--gl)}
 </style>
 <div class="win" id="hud"></div>
-<nav id="tabs" aria-label="Abas do Sistema"></nav>
-<div id="pane"></div>
+<div class="jogoGrid"><nav id="tabs" aria-label="Abas do Sistema"></nav>
+<div id="pane"></div></div>
 </section>
 
 <div id="modal" style="display:none;margin:14px 0"></div>
@@ -208,7 +212,7 @@ try{const [dbx,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(d
 clearTimeout(timer);
 }
 $('#dbInfo').textContent=db&&uid?'Saves na sua conta':'Saves neste aparelho';
-const rg=await rd('regras');if(rg&&rg.txt){regras=rg.txt;$('#regrasSt').textContent='Carregado: '+(rg.nome||'regras.txt');$('#bRegrasOff').style.display=''}
+fetch('regras.txt').then(r=>r.ok?r.text():'').then(t=>{if(t&&t.length>1000)regras=t}).catch(()=>{});
 renderSlots();
 }
 async function renderSlots(){const box=$('#slots');let h='';for(let i=1;i<=3;i++){let s=null;try{s=await rd('slot'+i)}catch(e){}h+=`<div class="card row sp"><div><div class="t">Slot ${i}</div><div class="mu">${s?esc(s.info)+' · '+new Date(s.t).toLocaleDateString('pt-BR'):'Vazio'}</div></div><div class="row">${s?`<button data-c="${i}" class="p">Continuar</button><button data-x="${i}" aria-label="Apagar slot ${i}">Apagar</button>`:`<button data-n="${i}" class="p">Nova aventura</button>`}</div></div>`}box.innerHTML=h;
@@ -218,8 +222,6 @@ box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){del(
 async function carregar(n){const s=await rd('slot'+n);if(!s)return;try{G=JSON.parse(s.json)}catch(e){return}slot=n;if(!G.pc){novo(n,G);return}abrirJogo()}
 
 /* ---------- arquivos ---------- */
-$('#fRegras').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=(await f.text()).slice(0,40000);regras=t;await wr('regras',{txt:t,nome:f.name});$('#regrasSt').textContent='Carregado: '+f.name;$('#bRegrasOff').style.display=''};
-$('#bRegrasOff').onclick=async()=>{regras='';await del('regras');$('#regrasSt').textContent='Usando as regras internas';$('#bRegrasOff').style.display='none'};
 $('#fMem').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const st=$('#memSt');let n=0;for(let i=1;i<=3;i++){if(!(await rd('slot'+i))){n=i;break}}if(!n){st.textContent='Apague um slot primeiro';return}
 const m=t.indexOf('=== DADOS DO APP');if(m>=0||t.trim().startsWith('{')){try{const js=m>=0?t.slice(t.indexOf('{',m),t.lastIndexOf('}')+1):t;G=JSON.parse(js);slot=n;save();st.textContent='Carregado no slot '+n;abrirJogo();return}catch(x){}}
 if(!sample){st.textContent='Para converter uma memória do chat, abra o app pelo Claude';return}
@@ -268,7 +270,7 @@ COMO RESPONDER
 - "sistema": janelas curtas opcionais, ex. "[ALERTA] ...".
 - "trabalho": "concluido" | "falhou" | "abandonado", SOMENTE quando o trabalho freelancer ativo terminar (o app paga e ajusta a reputação). Durante um trabalho com grupo FECHADO, narre o grupo (tanque, suporte, atacantes, coletor), o líder e o portão da vaga; com grupo em formação, o trabalho ainda não começou.
 - "guilda": nome da guilda, só se o jogador entrar oficialmente em uma.
-- "mapa": {"nome":"","tema":"masmorra|caverna|floresta|ruinas|gelo|vulcao|cidade","tamanho":"pequeno|medio|grande","pontos":["monstros|armadilha|tesouro|misterio|cacador"]} SOMENTE no momento em que o jogador ENTRAR num portão/masmorra ou numa área perigosa a ser explorada. O app mostra um mapa em grade e o jogador anda nele por conta própria.
+- "mapa": {"nome":"","tema":"masmorra|caverna|floresta|ruinas|gelo|vulcao|cidade|interior","tamanho":"pequeno|medio|grande","pontos":["monstros|armadilha|tesouro|misterio|cacador"]} SOMENTE no momento em que o jogador ENTRAR num portão/masmorra, numa área perigosa a ser explorada ou num lugar fechado importante para a cena (sede de guilda, casa, prédio, base, hospital); use o tema "interior" para lugares civis e fechados. O app mostra um mapa em grade e o jogador anda nele por conta própria.
 - "sairMapa": true SOMENTE quando o jogador sair dessa área.
 - Com mapa ativo (veja "mapa" no estado), não mova o jogador entre salas na narração: descreva só o que ele vê. Acontecimentos durante a exploração chegam como [EVENTO NO MAPA].
 - "memoria": 1 frase com o fato novo mais importante para lembrar depois (ou "").
@@ -386,15 +388,15 @@ Dê 4 opções; pelo menos uma deve ser procurar trabalho freelancer (mural da A
 /* ---------- jogo ---------- */
 function show(w){['Menu','Criar','Jogo'].forEach(x=>$('#scr'+x).style.display=x.toLowerCase()===w?'':'none');$('#bMenu').style.display=w==='jogo'?'':'none';window.scrollTo(0,0)}
 function abrirJogo(){if(!G.equipInv)G.equipInv=[];show('jogo');tab='jogo';renderAll();if(G.pend&&G.pend.length)gerarPendentes()}
-const TABS=[['jogo','Jogo'],['trab','Trabalhos'],['status','Status'],['equip','Equipamento'],['itens','Inventário'],['loja','Loja'],['sombras','Sombras'],['missoes','Missões'],['mapa','Mapa'],['mundo','Mundo']];
-function renderAll(){if(!G||!G.pc)return;renderHUD();$('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</button>`).join('');$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mapa:pMapa,mundo:pMundo}[tab];$('#pane').innerHTML='';f($('#pane'))}
+const TABS=[['jogo','Jogo','⚔'],['trab','Trabalhos','✉'],['status','Status','◈'],['equip','Equipamento','⛨'],['itens','Inventário','▣'],['loja','Loja','◆'],['sombras','Sombras','☾'],['missoes','Missões','✧'],['mundo','Mundo','◎']];
+function renderAll(){if(!G||!G.pc)return;renderHUD();$('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}><span class="ic" aria-hidden="true">${t[2]}</span><span>${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</span></button>`).join('');$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mundo:pMundo}[tab]||pJogo;$('#pane').innerHTML='';f($('#pane'))}
 function renderHUD(){const p=P(),pm=pvMax(),mm=mpMax(),xn=XPN[p.rank];$('#hud').innerHTML=`<div class="row sp"><div><div class="t" style="font-size:20px">${esc(p.nome)}</div><div class="mu">${p.sexo?esc(p.sexo)+', '+esc(p.idade)+' anos · ':''}${esc(p.classe)} · Nv.${p.nv} · ${esc(G.local)} · Dia ${G.dia}</div></div><div style="text-align:right"><span class="tag">Rank ${RN(p.rank)}</span><div class="mu" style="margin-top:4px">Oficial ${RN(p.rankOf)} · ${G.guilda?esc(G.guilda):'Freelancer'}</div></div></div>
 <div class="row sp mu"><span>PV ${p.pv}/${pm}</span><span>MP ${p.mp}/${mm}</span><span>XP ${p.xp}/${xn}</span></div>
 <div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="bar"><i style="width:${100*p.pv/pm}%;background:var(--red)"></i></div><div class="bar"><i style="width:${100*p.mp/mm}%;background:var(--mp)"></i></div><div class="bar"><i style="width:${100*p.xp/xn}%;background:var(--xp)"></i></div></div>
 <div class="row sp mu"><span>${esc(money(G.dinheiro))} · ${(G.ouro||0).toLocaleString('pt-BR')} ouro</span><span>DEF ${DEF()} · RD ${RD()} · Ini ${sg(INI())}</span></div>`}
 
 function logHTML(){return G.log.slice(-60).map(l=>`<div class="${{m:'lm',s:'ls',p:'lp',r:'lr'}[l.t]}">${esc(l.x)}</div>`).join('')}
-function pJogo(el){const p=P();let h=`<div class="win">${G.mapa?mapaPainel(false):''}<div id="log"${G.mapa?' style="max-height:34vh"':''}>${logHTML()}</div>`;
+function pJogo(el){const p=P();let h=`<div class="win">${G.mapa?mapaPainel(mapaFull):''}<div id="log"${G.mapa?' style="max-height:34vh"':''}>${logHTML()}</div>`;
 if(busy)h+=`<div class="ls" style="margin-top:10px">O Mestre está narrando…</div>`;
 if(G.morto)h+=`<div class="ls" style="margin-top:10px;border-color:var(--red)">[SISTEMA] O Jogador morreu. Fim da jornada.</div>`;
 else if(C)h+=combatHTML();
@@ -466,22 +468,14 @@ function pMissoes(el){const done=G.diaria>=G.dia;el.innerHTML=`<div class="win">
 <h3 style="margin:16px 0 8px">Missões</h3>${G.missoes.map(m=>`<div class="card" style="margin-bottom:8px"><div class="row sp"><b>${esc(m.nome)}</b><span class="tag">${esc(m.status||'ativa')}</span></div><div class="mu">${esc(m.desc||'')}</div></div>`).join('')||'<p class="mu">Nenhuma missão ainda.</p>'}</div>`;
 const b=$('#bDiaria');if(b&&!done)b.onclick=()=>{const p=P();G.diaria=G.dia;p.livres++;p.pv=pvMax();p.mp=mpMax();addItem('Caixa Aleatória',1);sys('[MISSÃO DIÁRIA CONCLUÍDA] +1 Ponto de Status Livre. Recuperação total. Caixa Aleatória obtida.');tab='jogo';mestre('Cumpro a Missão Diária de treino do Sistema hoje.')}}
 
-function pMapa(el){const RC={E:'#7f8da8',D:'#4fd69c',C:'#4d94ff',B:'#a77bff',A:'#f3c24f',S:'#ff7a45',N:'#ff4d61'};const L=[['Casa',40,200],['Associação',180,40],['Mercado de cristais',300,200],['Hospital',90,70],['Sede da guilda nº 1',300,60]];
-el.innerHTML=`${G.mapa?'<div class="win" style="margin-bottom:12px">'+mapaPainel(true)+'</div>':''}<div class="win"><div class="row sp"><h2 style="font-size:20px">${esc(G.cidade||'Cidade')}</h2><span class="mu">Dia ${G.dia}</span></div>
-<svg viewBox="0 0 380 260" style="width:100%;margin-top:10px;border:1px solid #16285a;border-radius:8px;background:#050a16" role="img" aria-label="Mapa estilizado da cidade com portões">
-<path d="M0 130 H380 M190 0 V260 M0 60 L380 220" stroke="#132657" stroke-width="10" fill="none"/><path d="M0 240 C80 220 120 250 200 236 S330 220 380 240 V260 H0z" fill="#0a1a3a"/>
-${L.map((l,i)=>`<g data-l="${i}" style="cursor:pointer"><rect x="${l[1]-30}" y="${l[2]-14}" width="60" height="28" rx="4" fill="#0e1730" stroke="#2a4d9e"/><text x="${l[1]}" y="${l[2]+26}" fill="#bcd0f5" font-size="11" text-anchor="middle">${esc(l[0])}</text></g>`).join('')}
-${G.portoes.map((g,i)=>`<g data-g="${i}" style="cursor:pointer"><circle cx="${g.x}" cy="${g.y}" r="15" fill="${g.tipo==='Vermelho'?'#3a0a12':'#0b1c4d'}" stroke="${RC[g.rank]}" stroke-width="3"/><text x="${g.x}" y="${g.y+5}" fill="#fff" font-size="14" text-anchor="middle" font-family="Chakra Petch">${g.rank}</text></g>`).join('')}</svg>
-<div id="mapInfo" class="card" style="margin-top:10px">Toque num portão ou num local.</div></div>`;
-ligarMapa();const inf=$('#mapInfo');
-el.querySelectorAll('[data-g]').forEach(n=>n.onclick=()=>{const g=G.portoes[+n.dataset.g];inf.innerHTML=`<div class="row sp"><b>Portão Rank ${RN(g.rank)}</b><span class="tag">${g.tipo}</span></div><div class="mu">${esc(g.bairro)} · ${ri(g.rank)-ri(P().rank)>=2?'Muito acima do seu Rank do Sistema':ri(g.rank)>ri(P().rank)?'Acima do seu Rank':'Dentro do seu alcance'}</div><button id="bEntrar" class="p" style="margin-top:8px;width:100%">Ir até o portão</button>`;$('#bEntrar').onclick=()=>{tab='jogo';if(G.mapa)sairMapa();G.portalAtual={id:g.id,rank:g.rank,tipo:g.tipo};G.local='Portão '+g.rank+' · '+g.bairro;mestre(`Vou até o Portão Rank ${RN(g.rank)} (${g.tipo}) no bairro ${g.bairro} e tento entrar.`)}});
-el.querySelectorAll('[data-l]').forEach(n=>n.onclick=()=>{const l=L[+n.dataset.l];inf.innerHTML=`<b>${esc(l[0])}</b><button id="bIr" class="p" style="margin-top:8px;width:100%">Ir para lá</button>`;$('#bIr').onclick=()=>{tab='jogo';if(G.mapa)sairMapa();G.local=l[0];mestre('Vou até: '+l[0]+'.')}})}
+function portoesHTML(){const RC={E:'#7f8da8',D:'#4fd69c',C:'#4d94ff',B:'#a77bff',A:'#f3c24f',S:'#ff7a45',N:'#ff4d61'};return`<h3 style="margin:14px 0 8px">Portões detectados hoje</h3>${(G.portoes||[]).map((g,i)=>`<div class="card" style="margin-bottom:8px;border-color:${RC[g.rank]||'#1c3577'}"><div class="row sp"><b>Portão Rank ${RN(g.rank)}</b><span class="tag">${esc(g.tipo)}</span></div><div class="mu">${esc(g.bairro)} · ${ri(g.rank)-ri(P().rank)>=2?'Muito acima do seu Rank do Sistema':ri(g.rank)>ri(P().rank)?'Acima do seu Rank':'Dentro do seu alcance'}</div><button data-por="${i}" class="p" style="width:100%;margin-top:8px" ${busy||C?'disabled':''}>Ir até o portão</button></div>`).join('')||'<p class="mu">Nenhum portão detectado hoje.</p>'}`}
+function ligarPortoes(el){el.querySelectorAll('[data-por]').forEach(b=>b.onclick=()=>{const g=G.portoes[+b.dataset.por];if(!g||busy||C)return;tab='jogo';if(G.mapa)sairMapa();G.portalAtual={id:g.id,rank:g.rank,tipo:g.tipo};G.local='Portão '+g.rank+' · '+g.bairro;mestre(`Vou até o Portão Rank ${RN(g.rank)} (${g.tipo}) no bairro ${g.bairro} e tento entrar.`)})}
 
-function pMundo(el){const a=G.assoc||{};el.innerHTML=`<div class="win"><h2 style="font-size:20px">Mundo</h2><p class="mu">${esc(G.pais)} · ${esc(G.cidade)} · ${esc(G.condicao)} · ${esc(G.saude)}</p>
+function pMundo(el){const a=G.assoc||{};el.innerHTML=`<div class="win"><h2 style="font-size:20px">Mundo</h2><p class="mu">${esc(G.pais)} · ${esc(G.cidade)} · ${esc(G.condicao)} · ${esc(G.saude)}</p>${portoesHTML()}
 <h3 style="margin:14px 0 8px">Família</h3>${G.familia.map(f=>`<div class="card" style="margin-bottom:8px"><b>${esc(f.nome)}</b> <span class="mu">· ${esc(f.parentesco)}, ${esc(f.idade)} anos · ${esc(f.ocupacao)}</span><div class="mu">${esc(f.personalidade||'')} ${f.cacador?'· Caçador Rank '+esc(f.cacador):''} ${f.saude?'· '+esc(f.saude):''} · Relação: ${esc(f.relacao||'')}</div></div>`).join('')||'<p class="mu">Você mora sozinho.</p>'}
 <h3 style="margin:14px 0 8px">${esc(a.nome||'Associação de Caçadores')}</h3><p class="mu">${esc(a.sede||'')} · Presidente ${esc(a.presidente||'?')} (Rank ${esc(a.rank||'?')})</p>
 <h3 style="margin:14px 0 8px">Top 10 guildas</h3>${G.guildas.map(g=>`<div class="card" style="margin-bottom:8px"><div class="row sp"><b>${esc(g.pos)}. ${esc(g.nome)}</b><span class="tag">${esc(g.especialidade||'')}</span></div><div class="mu">Líder ${esc(g.lider)} (Rank ${esc(g.rankLider)}, ${esc(g.classeLider||'')}) · ${esc(g.sede||'')} · ${esc(g.forca||'')}</div><div class="mu">${esc(g.reputacao||'')} · Atitude: ${esc(g.atitude||'neutra')}</div></div>`).join('')||'<p class="mu">Ainda não geradas.</p>'}
-<h3 style="margin:14px 0 8px">NPCs conhecidos</h3>${G.npcs.map(n=>`<div class="slotx" style="grid-template-columns:120px minmax(0,1fr)"><b>${esc(n.nome)}</b><span class="mu">${esc(n.desc)}</span></div>`).join('')||'<p class="mu">Ninguém ainda.</p>'}</div>`}
+<h3 style="margin:14px 0 8px">NPCs conhecidos</h3>${G.npcs.map(n=>`<div class="slotx" style="grid-template-columns:120px minmax(0,1fr)"><b>${esc(n.nome)}</b><span class="mu">${esc(n.desc)}</span></div>`).join('')||'<p class="mu">Ninguém ainda.</p>'}</div>`;ligarPortoes(el)}
 
 
 
@@ -567,35 +561,41 @@ el.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>comprar(+x.dataset.bu
 el.querySelectorAll('[data-sell]').forEach(x=>x.onclick=()=>{const q=G.equipInv.splice(+x.dataset.sell,1)[0];const v=Math.round(preco({grau:RK.includes(q.grau)?q.grau:'E',qualidade:q.qualidade,categoria:'x'})*.3);G.ouro=(G.ouro||0)+v;sys('[LOJA DO SISTEMA] Vendido: '+q.nome+' por '+v+' de ouro.');save();renderAll()})}
 
 /* ---------- mapa tático (portões e áreas de perigo) ---------- */
-const ARTE={}; /* banco de imagens: tema (chão) ou tema+'_parede' -> url de imagem enviada ao app */
+const ARTE={masmorra:'/_blob/191c68ea96b3b324aa7aa25d75d7c7ae',masmorra_parede:'/_blob/e386fe1768273004893fc6a12e34ee2e'}; /* banco de imagens: tema (chão) ou tema+'_parede' -> url de imagem enviada ao app */
 const TEMAS={masmorra:{n:'Masmorra',c1:'#1b2238',c2:'#202944',pa:'#363f5e',to:'#56648c',de:'#2d6bff',ag:'#123a6b'},
 caverna:{n:'Caverna',c1:'#2a2119',c2:'#31261c',pa:'#46372a',to:'#6b553d',de:'#4fd6c8',ag:'#14425e'},
 floresta:{n:'Floresta',c1:'#17301c',c2:'#1b3820',pa:'#0c2010',to:'#2f6b3a',de:'#9be37a',ag:'#174d6b'},
 ruinas:{n:'Ruínas',c1:'#29292f',c2:'#303037',pa:'#4a4853',to:'#6e6b7a',de:'#c9a96e',ag:'#1e3f55'},
 gelo:{n:'Gelo',c1:'#1d3346',c2:'#223c52',pa:'#6f97b8',to:'#cfe6ff',de:'#aaeeff',ag:'#8fd0ff'},
 vulcao:{n:'Vulcão',c1:'#2b1512',c2:'#321a15',pa:'#4a2018',to:'#7a3424',de:'#ff7a45',ag:'#ff5a1f'},
+interior:{n:'Interior',c1:'#2e2418',c2:'#33291b',pa:'#3a3f4e',to:'#5d6478',de:'#c9a96e',ag:'#1f3a55'},
 cidade:{n:'Cidade',c1:'#22252c',c2:'#272b33',pa:'#3b4150',to:'#5a6275',de:'#f3c24f',ag:'#1f3a55'}};
 const EVTXT={monstros:'monstros (emboscada ou grupo patrulhando)',armadilha:'uma armadilha ou perigo do ambiente',tesouro:'algo valioso (baú, cristais ou item)',misterio:'algo estranho e misterioso',cacador:'outro caçador ou grupo de caçadores',chefe:'a sala do CHEFE do portão',ruido:'um som ou sinal de perigo próximo',achado:'um detalhe do ambiente (pista, restos, marcas)'};
-const MS=24;let andarT=null;
+const MS=24;let andarT=null,mapaFull=false;
 function rng(s){s=(s>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
 const mWalk=(m,x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h&&(m.t[y][x]==='.'||m.t[y][x]==='E');
 const cheb=(a,b,x,y)=>Math.max(Math.abs(a-x),Math.abs(b-y));
 function mNb(m,x,y){const r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(!mWalk(m,nx,ny))continue;if(dx&&dy&&(!mWalk(m,x+dx,y)||!mWalk(m,x,y+dy)))continue;r.push([nx,ny])}return r}
 function mBfs(m,sx,sy,blk){const n=m.w*m.h,d=new Int16Array(n).fill(-1),p=new Int32Array(n).fill(-1);const q=[sy*m.w+sx];d[q[0]]=0;
 for(let i=0;i<q.length;i++){const k=q[i],x=k%m.w,y=(k/m.w)|0;for(const [nx,ny] of mNb(m,x,y)){const j=ny*m.w+nx;if(d[j]>=0||(blk&&blk.has(j)))continue;d[j]=d[k]+1;p[j]=k;q.push(j)}}return{d,p}}
-function temaDoLocal(){const l=(G.local||'').toLowerCase();return /florest|mata|bosque|selva/.test(l)?'floresta':/cavern|mina|gruta/.test(l)?'caverna':/gelo|neve|glacial/.test(l)?'gelo':/vulc|lava|fogo|inferno/.test(l)?'vulcao':/ruína|ruina|templo|castelo/.test(l)?'ruinas':/portão|portao|masmorra|calabou/.test(l)?'masmorra':'cidade'}
+function temaDoLocal(){const l=(G.local||'').toLowerCase();return /florest|mata|bosque|selva/.test(l)?'floresta':/cavern|mina|gruta/.test(l)?'caverna':/gelo|neve|glacial/.test(l)?'gelo':/vulc|lava|fogo|inferno/.test(l)?'vulcao':/ruína|ruina|templo|castelo/.test(l)?'ruinas':/portão|portao|masmorra|calabou/.test(l)?'masmorra':/casa|sede|guilda|pr[eé]dio|hospital|apartamento|escrit|associa|loja|quarto/.test(l)?'interior':'cidade'}
 function gerarMapa(o){const tema=TEMAS[o.tema]?o.tema:'masmorra';const [w,h]=o.arena?[13,10]:o.tamanho==='pequeno'?[20,14]:o.tamanho==='grande'?[34,22]:[26,18];
-const R=rng(Math.floor(Math.random()*1e9)),ri2=(a,b)=>a+Math.floor(R()*(b-a+1));const g=[...Array(h)].map(()=>Array(w).fill('#'));const rooms=[];
+const R=rng(Math.floor(Math.random()*1e9)),ri2=(a,b)=>a+Math.floor(R()*(b-a+1));const g=[...Array(h)].map(()=>Array(w).fill('#'));const rooms=[],arm=[],obj=[];
 if(o.arena){for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)g[y][x]='.';for(let k=0;k<6;k++){const x=ri2(3,w-3),y=ri2(1,h-2);g[y][x]='#'}rooms.push({x:1,y:Math.floor(h/2),w:1,h:1})}
 else{for(let t=0;t<300&&rooms.length<Math.floor(w*h/55);t++){const rw=ri2(4,8),rh=ri2(4,6),x=ri2(1,w-rw-1),y=ri2(1,h-rh-1);if(rooms.some(r=>x<r.x+r.w+1&&x+rw+1>r.x&&y<r.y+r.h+1&&y+rh+1>r.y))continue;rooms.push({x,y,w:rw,h:rh})}
 rooms.sort((a,b)=>a.x-b.x);rooms.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)g[y][x]='.'});
 const c=r=>[r.x+(r.w>>1),r.y+(r.h>>1)];const tunel=(a,b)=>{const [x1,y1]=c(a),[x2,y2]=c(b);if(R()<.5){for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)g[y1][x]='.';for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++)g[y][x2]='.'}else{for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++)g[y][x1]='.';for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)g[y2][x]='.'}};
 for(let i=1;i<rooms.length;i++)tunel(rooms[i-1],rooms[i]);if(rooms.length>4)tunel(rooms[0],rooms[2]);
-rooms.slice(1,-1).forEach(r=>{if(R()<.45){const x=r.x+1+ri2(0,r.w-3),y=r.y+1+ri2(0,r.h-3);g[y][x]='~';if(g[y][x+1]==='.'&&x+1<r.x+r.w-1)g[y][x+1]='~'}})}
+rooms.slice(1,-1).forEach(r=>{if(R()<.45){const x=r.x+1+ri2(0,r.w-3),y=r.y+1+ri2(0,r.h-3);g[y][x]='~';if(g[y][x+1]==='.'&&x+1<r.x+r.w-1)g[y][x+1]='~'}});
+const livre=r=>{for(let k=0;k<30;k++){const x=ri2(r.x,r.x+r.w-1),y=ri2(r.y,r.y+r.h-1);if(g[y][x]==='.'&&!obj.some(o=>o.x===x&&o.y===y))return[x,y]}return null};
+if(rooms.length>3){const a=rooms[ri2(1,rooms.length-2)],b=rooms[rooms.length-1],[x1,y1]=c(a),[x2,y2]=c(b);let n=0;const cv=(x,y)=>{if(g[y][x]==='#'){g[y][x]='S';n++}};for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)cv(x,y1);for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++)cv(x2,y);if(n){const p=livre(rooms[ri2(0,rooms.length-2)]);if(p)obj.push({x:p[0],y:p[1],tipo:'alavanca',ok:0})}}
+rooms.slice(1,-1).forEach(r=>{const q=R(),p=livre(r);if(!p)return;if(q<.3)obj.push({x:p[0],y:p[1],tipo:'bau',ok:0});else if(q<.55)obj.push({x:p[0],y:p[1],tipo:'cristal',ok:0});else if(q<.68)obj.push({x:p[0],y:p[1],tipo:'runa',ok:0})});
+for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){if(g[y][x]!=='.'||rooms.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h))continue;arm.push({x,y,vis:0,ok:0})}for(let i=arm.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[arm[i],arm[j]]=[arm[j],arm[i]]}arm.length=Math.min(arm.length,Math.max(1,Math.round(rooms.length/2)))}
 const c0=[rooms[0].x+(rooms[0].w>>1),rooms[0].y+(rooms[0].h>>1)];g[c0[1]][c0[0]]='E';
 const ev=[];if(!o.arena){const last=rooms[rooms.length-1];ev.push({x:last.x+(last.w>>1),y:last.y+(last.h>>1),tipo:'chefe',ok:0});
 const extra=(Array.isArray(o.pontos)?o.pontos:[]).filter(t=>EVTXT[t]&&t!=='chefe');rooms.slice(1,-1).forEach((r,i)=>{if(R()<.8){const t=extra[i]||['monstros','monstros','armadilha','tesouro','misterio','cacador','monstros'][ri2(0,6)];let x,y,k=0;do{x=ri2(r.x,r.x+r.w-1);y=ri2(r.y,r.y+r.h-1)}while(g[y][x]!=='.'&&k++<20);ev.push({x,y,tipo:t,ok:0})}})}
-return{nome:String(o.nome||'Área desconhecida').slice(0,60),tema,rank:RK.includes(o.rank)?o.rank:'E',w,h,t:g.map(r=>r.join('')),px:c0[0],py:c0[1],ev,vis:'0'.repeat(w*h),trava:0,passos:0,ult:0,trail:[]}}
+const seg=!!(o.seguro||tema==='interior');if(seg){ev.length=0;arm.length=0;obj.length=0;for(const r of g)for(let i=0;i<r.length;i++){if(r[i]==='S')r[i]='#';else if(r[i]==='~')r[i]='.'}}
+return{nome:String(o.nome||'Área desconhecida').slice(0,60),tema,rank:RK.includes(o.rank)?o.rank:'E',w,h,t:g.map(r=>r.join('')),px:c0[0],py:c0[1],ev,arm,obj,seguro:seg?1:0,vis:'0'.repeat(w*h),trava:0,passos:0,ult:0,trail:[]}}
 function revelar(m,x,y,r){x=x??m.px;y=y??m.py;r=r||4;const a=m.vis.split('');for(let j=Math.max(0,y-r);j<=Math.min(m.h-1,y+r);j++)for(let i=Math.max(0,x-r);i<=Math.min(m.w-1,x+r);i++)if((i-x)**2+(j-y)**2<=r*r+1)a[j*m.w+i]='1';m.vis=a.join('')}
 function criarMapa(o){const pa=G.portalAtual;const id=String((pa&&pa.id)||o.nome||'area');G.mapas=G.mapas||{};
 if(!o.arena&&G.mapas[id]){G.mapa=G.mapas[id];delete G.mapas[id];G.mapa.trava=0;sys('[SISTEMA] Mapa recuperado: '+G.mapa.nome+'.');return}
@@ -614,34 +614,73 @@ while(n<4&&cheb(e.x,e.y,m.px,m.py)>1){const cur=B.d[e.y*m.w+e.x];let best=null,b
 return{adj:cheb(e.x,e.y,m.px,m.py)<=1,n}}
 function mapaSVG(m,full){const T=TEMAS[m.tema];const VW=full?m.w:Math.min(m.w,13),VH=full?m.h:Math.min(m.h,9);
 const cx=Math.max(0,Math.min(m.w-VW,m.px-(VW>>1))),cy=Math.max(0,Math.min(m.h-VH,m.py-(VH>>1)));
-const art=ARTE[m.tema],artP=ARTE[m.tema+'_parede'];let s=`<svg viewBox="${cx*MS} ${cy*MS} ${VW*MS} ${VH*MS}" role="img" aria-label="Mapa de ${esc(m.nome)}"><defs>${art?`<pattern id="txC" patternUnits="userSpaceOnUse" width="192" height="192"><image href="${art}" width="192" height="192" preserveAspectRatio="xMidYMid slice"/></pattern>`:''}${artP?`<pattern id="txP" patternUnits="userSpaceOnUse" width="192" height="192"><image href="${artP}" width="192" height="192" preserveAspectRatio="xMidYMid slice"/></pattern>`:''}<radialGradient id="glP"><stop offset="0" stop-color="#4d94ff" stop-opacity=".9"/><stop offset="1" stop-color="#4d94ff" stop-opacity="0"/></radialGradient></defs>`;
+const art=ARTE[m.tema],artP=ARTE[m.tema+'_parede'];let s=`<svg viewBox="${cx*MS} ${cy*MS} ${VW*MS} ${VH*MS}" role="img" aria-label="Mapa de ${esc(m.nome)}"><defs>${art?`<pattern id="txC" patternUnits="userSpaceOnUse" width="240" height="240"><image href="${art}" width="240" height="240" preserveAspectRatio="xMidYMid slice"/></pattern>`:''}${artP?`<pattern id="txP" patternUnits="userSpaceOnUse" width="240" height="240"><image href="${artP}" width="240" height="240" preserveAspectRatio="xMidYMid slice"/></pattern>`:''}<radialGradient id="glP"><stop offset="0" stop-color="#4d94ff" stop-opacity=".9"/><stop offset="1" stop-color="#4d94ff" stop-opacity="0"/></radialGradient></defs>`;
 let reach=null;if(C&&C.grid&&C.turnoIni&&C.movRest>0&&!C.pend&&!C.fim){const oc=ocup();reach=mBfs(m,m.px,m.py,oc).d}
 for(let y=cy;y<cy+VH;y++)for(let x=cx;x<cx+VW;x++){const k=y*m.w+x,X=x*MS,Y=y*MS;if(m.vis[k]!=='1'){s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="#03060d" data-mx="${x}" data-my="${y}"/>`;continue}
 const ch=m.t[y][x],hs=((x*73856093)^(y*19349663))>>>0,lit=C||(x-m.px)**2+(y-m.py)**2<=17;s+=`<g data-mx="${x}" data-my="${y}"${lit?'':' opacity=".45"'}>`;
-if(ch==='#'){if(m.tema==='floresta')s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${T.c2}"/><circle cx="${X+12}" cy="${Y+12}" r="12" fill="${T.pa}"/><circle cx="${X+10}" cy="${Y+9}" r="8" fill="${T.to}" opacity=".8"/>`;
+if(ch==='#'||ch==='S'){if(m.tema==='floresta')s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${T.c2}"/><circle cx="${X+12}" cy="${Y+12}" r="12" fill="${T.pa}"/><circle cx="${X+10}" cy="${Y+9}" r="8" fill="${T.to}" opacity=".8"/>`;
 else s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${artP?'url(#txP)':T.pa}"/><rect x="${X}" y="${Y}" width="${MS}" height="5" fill="${T.to}" opacity="${artP?.5:1}"/>`}
 else if(ch==='~')s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${T.ag}"/><path d="M${X+3} ${Y+9}q4.5 -4 9 0t9 0M${X+3} ${Y+17}q4.5 -4 9 0t9 0" stroke="#ffffff55" fill="none"/>`;
-else{s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${art?'url(#txC)':hs%3?T.c1:T.c2}" stroke="#ffffff0a"/>`;if(!art&&hs%9===0)s+=`<rect x="${X+4+hs%12}" y="${Y+6+hs%10}" width="3" height="3" fill="${T.de}" opacity=".35"/>`;
+else{s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${art?'url(#txC)':hs%3?T.c1:T.c2}" stroke="#ffffff0a"/>`;if(m.tema==='interior')s+=`<path d="M${X} ${Y+12}h${MS}M${X+(hs%2?8:16)} ${Y}v12M${X+(hs%2?4:14)} ${Y+12}v12" stroke="#00000066"/>`;if(!art&&hs%9===0)s+=`<rect x="${X+4+hs%12}" y="${Y+6+hs%10}" width="3" height="3" fill="${T.de}" opacity=".35"/>`;
 if(ch==='E')s+=`<circle cx="${X+12}" cy="${Y+12}" r="13" fill="url(#glP)"/><ellipse cx="${X+12}" cy="${Y+12}" rx="7" ry="10" fill="none" stroke="#9fc2ff" stroke-width="2"/>`}
 if(reach&&reach[k]>0&&reach[k]<=C.movRest)s+=`<rect x="${X+1}" y="${Y+1}" width="${MS-2}" height="${MS-2}" fill="#2d6bff" fill-opacity=".22" stroke="#4d94ff" stroke-opacity=".6"/>`;s+='</g>'}
 m.ev.forEach(e=>{if(e.tipo==='chefe'&&!e.ok&&m.vis[e.y*m.w+e.x]==='1')s+=`<circle cx="${e.x*MS+12}" cy="${e.y*MS+12}" r="16" fill="#ff4d61" opacity=".25" pointer-events="none"><animate attributeName="r" values="12;18;12" dur="2s" repeatCount="indefinite"/></circle>`});
+const vz=(x,y)=>m.vis[y*m.w+x]==='1';(m.obj||[]).forEach(o=>{if(vz(o.x,o.y))s+=objSVG(o)});
+(m.arm||[]).forEach(a=>{if(a.vis&&vz(a.x,a.y))s+=`<path d="M${a.x*MS+4} ${a.y*MS+18}l4 -8 4 8 4 -8 4 8" stroke="#ff4d61" stroke-width="2" fill="none" opacity="${a.ok?.4:1}" pointer-events="none"/>`});
+if(!C)m.ev.forEach(e=>{if(e.tipo==='monstros'&&!e.ok&&vz(e.x,e.y)){const X=e.x*MS,Y=e.y*MS;s+=`<g pointer-events="none"><circle cx="${X+9}" cy="${Y+12}" r="1.8" fill="#ff3348"/><circle cx="${X+15}" cy="${Y+12}" r="1.8" fill="#ff3348"/><animate attributeName="opacity" values="0;1;1;0" dur="3s" repeatCount="indefinite"/></g>`}});
 if(!C&&G.trabalho&&G.trabalho.fechado){m.trail.slice(0,3).forEach(([x,y])=>{s+=`<circle cx="${x*MS+12}" cy="${y*MS+12}" r="7" fill="#3b4150" stroke="#9aa6c2" pointer-events="none"/>`})}
-if(C&&C.grid)C.ini.forEach(e=>{if(e.pv<=0||e.x==null)return;const X=e.x*MS,Y=e.y*MS,on=C.alvo===e.id;s+=`<g data-a="${e.id}" style="cursor:pointer"><circle cx="${X+12}" cy="${Y+12}" r="${e.tipo==='chefe'?11:9}" fill="#5a0f1c" stroke="${on?'#ff4d61':'#a3394a'}" stroke-width="${on?3:1.5}"/><text x="${X+12}" y="${Y+16}" fill="#fff" font-size="11" text-anchor="middle" pointer-events="none">${esc(e.nome[0]||'?')}</text><rect x="${X+2}" y="${Y+21}" width="20" height="2.5" fill="#300"/><rect x="${X+2}" y="${Y+21}" width="${20*e.pv/e.pvMax}" height="2.5" fill="#ff4d61"/></g>`});
-const X=m.px*MS,Y=m.py*MS;s+=`<circle cx="${X+12}" cy="${Y+12}" r="12" fill="url(#glP)" pointer-events="none"/><circle cx="${X+12}" cy="${Y+12}" r="9" fill="#1546c4" stroke="#cfe0ff" stroke-width="2" pointer-events="none"/><text x="${X+12}" y="${Y+16}" fill="#fff" font-size="11" text-anchor="middle" pointer-events="none">${esc((P().nome||'?')[0])}</text>`;
+if(C&&C.grid)C.ini.forEach(e=>{if(e.pv<=0||e.x==null)return;const X=e.x*MS,Y=e.y*MS,on=C.alvo===e.id;s+=`<g data-a="${e.id}" data-tip="e${e.id}" style="cursor:pointer"><rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="transparent"/>${on?`<circle cx="${X+12}" cy="${Y+12}" r="12" fill="none" stroke="#ff4d61" stroke-width="2" stroke-dasharray="3 2"/>`:''}${monstroSVG(e,X,Y)}<rect x="${X+3}" y="${Y-1}" width="18" height="2" rx="1" fill="#000" opacity=".55"/><rect x="${X+3}" y="${Y-1}" width="${18*e.pv/e.pvMax}" height="2" rx="1" fill="#4fd69c" opacity=".8"/></g>`});
+const X=m.px*MS,Y=m.py*MS,pp=P();s+=`<g data-tip="p"><rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="transparent"/><circle cx="${X+12}" cy="${Y+12}" r="12" fill="url(#glP)" pointer-events="none"/><circle cx="${X+12}" cy="${Y+12}" r="9" fill="#1546c4" stroke="#cfe0ff" stroke-width="2" pointer-events="none"/><text x="${X+12}" y="${Y+16}" fill="#fff" font-size="11" text-anchor="middle" pointer-events="none">${esc((pp.nome||'?')[0])}</text><rect x="${X+3}" y="${Y-1}" width="18" height="2" rx="1" fill="#000" opacity=".55" pointer-events="none"/><rect x="${X+3}" y="${Y-1}" width="${18*Math.max(0,pp.pv)/pvMax()}" height="2" rx="1" fill="#4fd69c" opacity=".8" pointer-events="none"/></g>`;
 return s+'</svg>'}
+function objSVG(o){const X=o.x*MS,Y=o.y*MS;let s='';
+if(o.tipo==='bau')s=`<rect x="${X+5}" y="${Y+8}" width="14" height="11" rx="2" fill="#6b4a22" stroke="#f3c24f"/><rect x="${X+5}" y="${Y+8}" width="14" height="4" fill="${o.ok?'#2a1c0c':'#8a5f2c'}"/><rect x="${X+11}" y="${Y+11}" width="2" height="4" fill="#f3c24f"/>`;
+else if(o.tipo==='cristal'){if(o.ok)return'';s=`<path d="M${X+12} ${Y+2}l5 9 -5 11 -5 -11z" fill="#4fd6c8" opacity=".85"/><path d="M${X+7} ${Y+9}l3 5 -3 7 -3 -7z" fill="#9ff5ea" opacity=".8"/><path d="M${X+12} ${Y+2}l2 9 -2 11z" fill="#fff" opacity=".35"/>`}
+else if(o.tipo==='alavanca')s=`<rect x="${X+6}" y="${Y+16}" width="12" height="4" rx="1" fill="#555c70"/><line x1="${X+12}" y1="${Y+17}" x2="${X+(o.ok?18:6)}" y2="${Y+6}" stroke="#c9a96e" stroke-width="2.5"/><circle cx="${X+(o.ok?18:6)}" cy="${Y+6}" r="2.5" fill="#ff7a45"/>`;
+else if(o.tipo==='runa')s=`<circle cx="${X+12}" cy="${Y+12}" r="8" fill="#1a0f33" stroke="#a77bff" stroke-width="1.5" opacity="${o.ok?.35:1}"/><path d="M${X+12} ${Y+6}v12M${X+8} ${Y+9}l8 6M${X+16} ${Y+9}l-8 6" stroke="#c9a7ff" stroke-width="1.2" opacity="${o.ok?.35:1}">${o.ok?'':'<animate attributeName="opacity" values=".4;1;.4" dur="2.4s" repeatCount="indefinite"/>'}</path>`;
+return`<g pointer-events="none">${s}</g>`}
+function monstroSVG(e,X,Y){const n=(e.nome||'').toLowerCase(),k=e.tipo==='chefe'?1.3:e.tipo==='elite'?1.12:1,c=e.tipo==='chefe'?'#b3122e':e.tipo==='elite'?'#7b3fbf':'#8f2433',ol='#ffb3bd',ey='#ffe14d';let s;
+if(/lobo|c[aã]o|fera|hiena|lupin|tigre|le[aã]o|urso/.test(n))s=`<path d="M-9 5q-2-7 6-7h5l5-4 1 4q4 2 3 5l-4 1v6h-3l-1-4h-7l-1 4h-3z" fill="${c}" stroke="${ol}" stroke-width=".8"/><path d="M-9 1l-3-3" stroke="${c}" stroke-width="2"/><circle cx="7" cy="-1" r="1" fill="${ey}"/>`;
+else if(/aranha|aracn/.test(n))s=`<g stroke="${ol}" stroke-width="1.1">${[-1,1].map(d=>[-6,-2,2,6].map(y=>`<path d="M${d*3} ${y/2}l${d*5} ${y-3} ${d*3} 4" fill="none"/>`).join('')).join('')}</g><ellipse cx="0" cy="2" rx="5" ry="6" fill="${c}"/><circle cx="0" cy="-5" r="3.5" fill="${c}"/><circle cx="-1.3" cy="-5.5" r=".9" fill="${ey}"/><circle cx="1.3" cy="-5.5" r=".9" fill="${ey}"/>`;
+else if(/esquelet|morto|zumbi|lich|fantasma|espectro|carni|ghoul|caveir/.test(n))s=`<circle cx="0" cy="-2" r="7" fill="#d9d6e6" stroke="${c}" stroke-width="1.2"/><rect x="-4" y="4" width="8" height="5" rx="1" fill="#d9d6e6"/><circle cx="-2.6" cy="-2" r="2" fill="#120814"/><circle cx="2.6" cy="-2" r="2" fill="#120814"/><circle cx="-2.6" cy="-2" r=".7" fill="#4dffb8"/><circle cx="2.6" cy="-2" r=".7" fill="#4dffb8"/><path d="M-2 5v4M0 5v4M2 5v4" stroke="#555"/>`;
+else if(/cobra|serpent|naga|verme|basilisc/.test(n))s=`<path d="M-9 8q-3-6 4-6t5-6 5-5" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="-9" r="3.6" fill="${c}" stroke="${ol}" stroke-width=".8"/><circle cx="7" cy="-10" r=".9" fill="${ey}"/><path d="M9 -8l3 1" stroke="#ff4d61"/>`;
+else if(/formiga|besouro|inseto|vespa|louva|escorpi/.test(n))s=`<ellipse cx="0" cy="4" rx="5" ry="6" fill="${c}" stroke="${ol}" stroke-width=".8"/><circle cx="0" cy="-5" r="3.5" fill="${c}"/><path d="M-1-8l-3-4M1-8l3-4M-5 2l-5-2M5 2l5-2M-5 6l-5 2M5 6l5 2" stroke="${ol}" stroke-width="1"/><circle cx="-1.3" cy="-5" r=".8" fill="${ey}"/><circle cx="1.3" cy="-5" r=".8" fill="${ey}"/>`;
+else if(/goblin|orc|ogro|troll|kobold|bandid|homem|cavaleir|guerreir|ca[cç]ador|lagarto|gnoll|minotaur|gigante|dem[oô]nio|elfo/.test(n)){const orelha=/goblin|kobold|elfo/.test(n),chifre=/minotaur|dem[oô]nio|ogro/.test(n);s=`<path d="M-6 10l1-9q0-3 5-3t5 3l1 9z" fill="${c}" stroke="${ol}" stroke-width=".8"/><circle cx="0" cy="-6" r="4.5" fill="${c}" stroke="${ol}" stroke-width=".8"/>${orelha?`<path d="M-4-7l-5-3 4 5M4-7l5-3-4 5" fill="${c}" stroke="${ol}" stroke-width=".6"/>`:''}${chifre?`<path d="M-3-10q-4-4-2-6M3-10q4-4 2-6" fill="none" stroke="#e8e0c8" stroke-width="1.6"/>`:''}<circle cx="-1.6" cy="-6.5" r=".9" fill="${ey}"/><circle cx="1.6" cy="-6.5" r=".9" fill="${ey}"/><path d="M7 -4l3 13" stroke="#c0c6d6" stroke-width="1.6"/>`}
+else s=`<path d="M-9 7q-2-12 9-13 11 1 9 13-3-3-4 0-2-3-5 0-3-3-5 0-2-3-4 0z" fill="${c}" stroke="${ol}" stroke-width=".8"/><circle cx="-3" cy="-1" r="1.6" fill="${ey}"/><circle cx="3" cy="-1" r="1.6" fill="${ey}"/>`;
+const coroa=e.tipo==='chefe'?`<circle r="12" fill="#ff4d61" opacity=".18"><animate attributeName="r" values="10;13;10" dur="1.6s" repeatCount="indefinite"/></circle>`:'',cr=e.tipo==='chefe'?`<path d="M-5-13l2 3 3-4 3 4 2-3v4h-10z" fill="#f3c24f"/>`:'';
+return`<g transform="translate(${X+12} ${Y+12}) scale(${k})" pointer-events="none">${coroa}${s}${cr}</g>`}
+function interagir(m,o){o.ok=1;
+if(o.tipo==='cristal'){const q=1+Math.floor(Math.random()*3);addItem('Cristal de mana ('+m.rank+')',q);sys(`[SISTEMA] Você arrancou ${q} Cristal(is) de mana (${RN(m.rank)}) da rocha.`);save();renderAll();return}
+if(o.tipo==='alavanca'){m.t=m.t.map(r=>r.replace(/S/g,'.'));sys('[SISTEMA] Um mecanismo antigo range dentro das paredes. Uma passagem secreta se abriu em '+m.nome+'.');save();renderAll();return}
+if(!sample){o.ok=0;sys('[SISTEMA] O Mestre não está disponível nesta visualização.');renderAll();return}
+m.trava=1;tab='jogo';
+if(o.tipo==='bau'){const mim=Math.random()<.2;mestre(`[INTERAÇÃO NO MAPA] O jogador abre um baú em ${m.nome} (portão Rank ${RN(m.rank)}). ${mim?'É um MÍMICO: narre o susto e inicie combate com efeitos.combate (1 inimigo elite "Mímico" do Rank do portão).':'Descreva o conteúdo e dê efeitos.itens coerentes com o Rank (cristais, poções ou materiais; raramente efeitos.equip). Depois dê 4 opções.'}`,true);return}
+mestre(`[INTERAÇÃO NO MAPA] O jogador toca numa runa antiga que brilha em ${m.nome} (portão Rank ${RN(m.rank)}). Crie um efeito misterioso e criativo coerente com o universo (visão do passado do portão, bênção temporária, maldição leve, mensagem do Sistema, enigma). Se fizer sentido peça um teste com efeitos.teste; senão dê 4 opções.`,true)}
 function mapaStatus(){const m=G.mapa;if(C&&!C.fim)return C.pend?'Reaja ao ataque logo abaixo.':C.turnoIni?`Seu turno · ${C.movRest||0} quadrado(s) de movimento · toque num inimigo para mirar`:'Turno dos inimigos…';
-if(m.trava)return'⚠ Algo aconteceu. Responda no texto para voltar a andar.';if(busy)return'O Mestre está narrando…';if(G.teste)return'Role o teste para continuar.';return'Toque num quadrado iluminado para andar.'}
+if(m.trava)return'⚠ Algo aconteceu. Responda no texto para voltar a andar.';if(busy)return'O Mestre está narrando…';if(G.teste)return'Role o teste para continuar.';if((m.obj||[]).some(o=>!o.ok&&cheb(o.x,o.y,m.px,m.py)<=1))return'Há algo ao seu alcance: toque no objeto para interagir.';return'Toque num quadrado iluminado para andar.'}
 function mapaPainel(full){const m=G.mapa;const naE=!C&&m.passos>0&&m.t[m.py][m.px]==='E';const bloq=m.vermelho&&!m.chefeOk;
-return`<div class="mapa"><div class="row sp" style="margin-bottom:6px"><b class="t">${esc(m.nome)}</b><span class="tag">${TEMAS[m.tema].n} · Rank ${RN(m.rank)}${m.vermelho?' · Vermelho':''}</span></div><div id="mapBox">${mapaSVG(m,full)}</div><div class="mu" id="mapSt" style="margin-top:6px">${mapaStatus()}</div>${naE?`<button id="bSairMapa" class="p" style="width:100%;margin-top:8px" ${bloq||busy?'disabled':''}>${bloq?'Portão Vermelho: a saída só abre após o chefe cair':'Sair por aqui'}</button>`:''}</div>`}
-function desenharMapa(){const b=$('#mapBox');if(b&&G.mapa)b.innerHTML=mapaSVG(G.mapa,tab==='mapa');const st=$('#mapSt');if(st&&G.mapa)st.textContent=mapaStatus()}
-function ligarMapa(){const b=$('#mapBox');if(b)b.onclick=ev=>{const c=ev.target.closest('[data-mx]');if(!c||!G.mapa)return;toqueMapa(+c.dataset.mx,+c.dataset.my)};
-const s=$('#bSairMapa');if(s)s.onclick=()=>{const m=G.mapa;sairMapa();tab='jogo';mestre(`Saio de ${m.nome} e volto para fora.`)}}
+return`<div class="mapa"><div id="mapTip" class="mapTip" role="tooltip"></div><div class="row sp" style="margin-bottom:6px"><b class="t">${esc(m.nome)}</b><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag">${TEMAS[m.tema].n}${m.seguro?'':' · Rank '+RN(m.rank)}${m.vermelho?' · Vermelho':''}</span><button id="bMapaZoom" style="min-height:32px;padding:2px 10px" aria-label="${full?'Aproximar o mapa':'Ver o mapa inteiro'}" title="${full?'Aproximar':'Ver o mapa inteiro'}">${full?'−':'+'}</button></span></div><div id="mapBox">${mapaSVG(m,full)}</div><div class="mu" id="mapSt" style="margin-top:6px">${mapaStatus()}</div>${naE?`<button id="bSairMapa" class="p" style="width:100%;margin-top:8px" ${bloq||busy?'disabled':''}>${bloq?'Portão Vermelho: a saída só abre após o chefe cair':'Sair por aqui'}</button>`:''}</div>`}
+function desenharMapa(){const b=$('#mapBox');if(b&&G.mapa)b.innerHTML=mapaSVG(G.mapa,mapaFull);const st=$('#mapSt');if(st&&G.mapa)st.textContent=mapaStatus()}
+function mostrarTip(el){const t=$('#mapTip'),box=$('.mapa');if(!t||!box||!el)return;const id=el.dataset.tip;let nome,pv,pm,ex,l=[];
+if(id==='p'){const p=P();nome=p.nome;pv=p.pv;pm=pvMax();ex='MP '+p.mp+'/'+mpMax();if(C){if(C.medo)l.push('Medo ('+C.medo+' rod.): desvantagem nos ataques');if(C.buff)l.push('Fortalecido ('+C.buff+' rod.): +2 nos ataques');if(C.expo)l.push('Exposto: o próximo ataque contra você tem vantagem')}if(sobre())l.push('Sobrecarregado: −2 na DEF e na Iniciativa')}
+else{const e=C&&C.ini[+id.slice(1)];if(!e)return;nome=e.nome;pv=e.pv;pm=e.pvMax;ex='Rank '+RN(e.rank)+' · '+e.tipo+' · DEF '+e.def;if(e.cond.atord)l.push('Atordoado: perde o próximo turno');if(e.cond.sang)l.push('Sangrando: sofre dano a cada rodada');if(e.cond.expo)l.push('Exposto: seu próximo ataque tem vantagem')}
+t.replaceChildren();const b=document.createElement('b');b.textContent=nome;const d=document.createElement('div');d.textContent='PV '+pv+'/'+pm+' · '+ex;const bar=document.createElement('div');bar.className='tipBar';const i=document.createElement('i');i.style.width=Math.max(0,Math.min(100,100*pv/pm))+'%';bar.append(i);t.append(b,d,bar);
+(l.length?l:['Sem buffs ou debuffs ativos']).forEach(x=>{const s=document.createElement('div');s.className='mu';s.textContent=x;t.append(s)});
+t.style.display='block';const r=el.getBoundingClientRect(),R=box.getBoundingClientRect();let x=r.left-R.left+r.width/2-t.offsetWidth/2;x=Math.max(0,Math.min(R.width-t.offsetWidth,x));let y=r.top-R.top-t.offsetHeight-6;if(y<0)y=r.bottom-R.top+6;t.style.left=x+'px';t.style.top=y+'px'}
+function esconderTip(){const t=$('#mapTip');if(t)t.style.display='none'}
+function ligarMapa(){const b=$('#mapBox');if(b){b.onclick=ev=>{const c=ev.target.closest('[data-mx]');if(!c||!G.mapa)return;toqueMapa(+c.dataset.mx,+c.dataset.my)};
+let lp=null,sup=false;b.onpointerover=ev=>{if(ev.pointerType!=='mouse')return;const el=ev.target.closest('[data-tip]');if(el)mostrarTip(el);else esconderTip()};const mp=b.closest('.mapa');if(mp)mp.onpointerleave=esconderTip;
+b.onpointerdown=ev=>{if(ev.pointerType==='mouse')return;clearTimeout(lp);const el=ev.target.closest('[data-tip]');if(el)lp=setTimeout(()=>{mostrarTip(el);sup=true},450)};
+b.onpointerup=b.onpointercancel=()=>{clearTimeout(lp);if(sup)setTimeout(esconderTip,2000)};
+b.addEventListener('click',ev=>{if(sup){sup=false;ev.stopPropagation();ev.preventDefault()}},true);b.oncontextmenu=ev=>{if(ev.target.closest('[data-tip]'))ev.preventDefault()}}
+const z=$('#bMapaZoom');if(z)z.onclick=()=>{mapaFull=!mapaFull;renderAll()};const s=$('#bSairMapa');if(s)s.onclick=()=>{const m=G.mapa;sairMapa();tab='jogo';mestre(`Saio de ${m.nome} e volto para fora.`)}}
 function toqueMapa(x,y){const m=G.mapa;if(C){if(!C.grid||C.fim||C.pend||!C.turnoIni||!(C.movRest>0))return;const B=mBfs(m,m.px,m.py,ocup());const dd=B.d[y*m.w+x];if(dd<1||dd>C.movRest)return;C.movRest-=dd;m.px=x;m.py=y;revelar(m);log('r',`Movimento: você se desloca ${dd} quadrado(s).`);save();renderAll();return}
-if(busy||m.trava||G.teste||G.morto||!mWalk(m,x,y)||m.vis[y*m.w+x]!=='1')return;const B=mBfs(m,m.px,m.py);let k=y*m.w+x;if(B.d[k]<1)return;const path=[];while(k!==m.py*m.w+m.px){path.unshift(k);k=B.p[k]}
-clearTimeout(andarT);const step=()=>{if(G.mapa!==m||!path.length||m.trava||busy){save();renderAll();return}const j=path.shift();passo(m,j%m.w,(j/m.w)|0);if(m.trava)return;desenharMapa();andarT=setTimeout(step,130)};step()}
+if(busy||m.trava||G.teste||G.morto||!mWalk(m,x,y)||m.vis[y*m.w+x]!=='1')return;const ob=(m.obj||[]).find(o=>o.x===x&&o.y===y&&!o.ok);if(ob&&cheb(x,y,m.px,m.py)<=1){interagir(m,ob);return}const blk=new Set((m.arm||[]).filter(a=>a.vis&&!a.ok).map(a=>a.y*m.w+a.x));let B=mBfs(m,m.px,m.py,blk);let k=y*m.w+x;if(B.d[k]<1)B=mBfs(m,m.px,m.py);if(B.d[k]<1)return;const path=[];while(k!==m.py*m.w+m.px){path.unshift(k);k=B.p[k]}
+clearTimeout(andarT);const step=()=>{if(G.mapa!==m||!path.length||m.trava||busy||G.teste){save();renderAll();return}const j=path.shift();passo(m,j%m.w,(j/m.w)|0);if(m.trava)return;if(G.teste){save();renderAll();return}desenharMapa();andarT=setTimeout(step,130)};step()}
 function passo(m,x,y){m.trail.unshift([m.px,m.py]);if(m.trail.length>4)m.trail.length=4;m.px=x;m.py=y;m.passos++;revelar(m);
+for(const a of (m.arm||[])){if(a.ok)continue;if(a.x===x&&a.y===y){a.ok=1;a.vis=1;if(!a.det){G.teste={a:'AGI',cd:12+3*ri(m.rank),m:'Armadilha escondida em '+m.nome+': reflexos para escapar (se falhar, sofre dano e talvez um efeito como veneno)'};sys('[ALERTA] Um clique metálico sob seus pés. Armadilha ativada!');tab='jogo';return}}
+else if(!a.vis&&cheb(a.x,a.y,x,y)<=1&&Math.random()<.2+.08*Math.max(0,bonus(at('PER')))){a.vis=1;a.det=1;sys('[SISTEMA] Percepção: você notou uma armadilha escondida no chão. Ela fica marcada no mapa.')}}
 const ev=m.ev.find(e=>!e.ok&&cheb(e.x,e.y,x,y)<=(e.tipo==='chefe'?2:1));if(ev){disparar(m,ev.tipo,ev);return}
-const dif=Math.max(0,ri(m.rank)-ri(P().rank));if(!m.temp&&m.passos-m.ult>=5&&Math.random()<.05+.02*dif)disparar(m,pick(['monstros','ruido','achado','monstros']))}
+const dif=Math.max(0,ri(m.rank)-ri(P().rank));if(!m.temp&&!m.seguro&&m.passos-m.ult>=5&&Math.random()<.05+.02*dif)disparar(m,pick(['monstros','ruido','achado','monstros']))}
 function disparar(m,tipo,ev){if(!sample||busy)return;if(ev)ev.ok=1;m.trava=1;m.ult=m.passos;if(tipo==='chefe')m.lutaChefe=1;tab='jogo';
 mestre(`[EVENTO NO MAPA] Avançando por ${m.nome} (${TEMAS[m.tema].n}, portão Rank ${RN(m.rank)}), o jogador encontra: ${EVTXT[tipo]||tipo}. Narre o acontecimento de forma viva. Se forem monstros ou o chefe, inicie combate com efeitos.combate coerente com o Rank ${RN(m.rank)}${tipo==='chefe'?' (inclua 1 inimigo tipo "chefe")':''}; se for armadilha ou perigo, peça um teste; nos outros casos dê 4 opções.`,true)}
 
