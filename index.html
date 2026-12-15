@@ -131,12 +131,25 @@ body:has(#scrJogo:not([style*="none"])) .wrap{max-width:1240px}
 .hSt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
 .hSt div{border:1px solid #1c3577;border-radius:6px;padding:4px 2px;background:#081025;font-size:12px;color:var(--mu)}
 .hSt b{display:block;color:var(--ink);font-family:"Chakra Petch",sans-serif;font-size:15px}
-.jogoGrid.mini #side{display:contents}
-.jogoGrid.mini #hud{grid-column:2;grid-row:1}
-.jogoGrid.mini #tabs{grid-column:1;grid-row:1/span 2;align-self:start;position:sticky;top:72px}
-.jogoGrid.mini #pane{grid-column:2;grid-row:2}
-.jogoGrid.mini .hb3,.jogoGrid.mini .hSt{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:600px){#side{display:contents}#hud{grid-column:1/-1;padding:10px 12px}.hb3{grid-template-columns:repeat(3,minmax(0,1fr))}.hName{font-size:18px}#tabs{position:sticky;top:60px;align-self:start}.jogoGrid.mini #hud{grid-column:1/-1;grid-row:auto}.jogoGrid.mini #tabs{grid-row:auto}.jogoGrid.mini #pane{grid-row:auto}.jogoGrid:not(.mini) .hb3{grid-template-columns:repeat(3,minmax(0,1fr))}.jogoGrid{grid-template-columns:84px minmax(0,1fr)!important}.jogoGrid.mini{grid-template-columns:30px minmax(0,1fr)!important}}
+.jogoGrid.mini:not(.pmin){grid-template-columns:250px minmax(0,1fr)!important}
+.jogoGrid.mini.pmin{grid-template-columns:64px minmax(0,1fr)!important}
+#tabs.mini .tgl{gap:8px}
+.jogoGrid.pmin.mini #tabs .tl{display:none}
+.av{position:relative;flex:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--gl);box-shadow:0 0 12px #2d6bff66;overflow:hidden;cursor:pointer;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#1d4bc4,#07122e);font-family:"Chakra Petch",sans-serif;font-size:22px;color:#fff}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av .cam{position:absolute;inset:auto 0 0 0;background:#000a;font-size:9px;text-align:center;padding:1px 0;opacity:0;transition:opacity .15s;font-family:"Noto Sans",sans-serif}
+.av:hover .cam,.av:focus-within .cam{opacity:1}
+.av:focus-within{outline:2px solid var(--gl);outline-offset:2px}
+.ptg{min-height:28px;min-width:28px;padding:0 6px;font-size:14px;color:#9fc2ff;flex:none}
+.hTop{align-items:center}
+.hMin{display:flex;gap:10px;align-items:center}
+.hMin .av{width:40px;height:40px;font-size:17px}
+.hMin .nm{flex:1;display:grid;gap:4px}
+.hMin .bar{height:5px}
+#hud.min{padding:10px}
+#hud:not(.min) .ptg{position:absolute;top:10px;right:10px}
+.jogoGrid.pmin.mini .hMin{flex-direction:column;gap:6px}.jogoGrid.pmin.mini .hMin .nm b{display:none}.jogoGrid.pmin.mini .hMin .nm{width:100%}.jogoGrid.pmin.mini #hud.min{padding:8px 6px}
+@media(max-width:600px){#side{display:contents}#hud{grid-column:1/-1;padding:10px 12px}.hb3{grid-template-columns:repeat(3,minmax(0,1fr))}.hName{font-size:18px}#tabs{position:sticky;top:60px;align-self:start}.jogoGrid.pmin.mini .hMin{flex-direction:row}.jogoGrid.pmin.mini .hMin .nm b{display:block}#tabs .tl{display:none}.jogoGrid:not(.mini) .hb3{grid-template-columns:repeat(3,minmax(0,1fr))}.jogoGrid{grid-template-columns:84px minmax(0,1fr)!important}.jogoGrid.mini,.jogoGrid.mini.pmin,.jogoGrid.mini:not(.pmin){grid-template-columns:30px minmax(0,1fr)!important}.jogoGrid.pmin:not(.mini){grid-template-columns:84px minmax(0,1fr)!important}}
 .jogoGrid{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
 #tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:10px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px;box-shadow:0 0 16px #2d6bff33}
 #tabs button{width:100%;text-align:left;background:transparent;border:1px solid transparent;border-left:3px solid transparent;border-radius:6px;padding:9px 10px;min-height:42px;font-family:"Chakra Petch",sans-serif;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:9px}
@@ -155,9 +168,12 @@ body:has(#scrJogo:not([style*="none"])) .wrap{max-width:1240px}
 .lm{white-space:pre-wrap}
 .ls{border:1px solid var(--gl);border-radius:8px;padding:8px 10px;background:#0b1a45;font-family:"Chakra Petch",sans-serif;color:#d6e6ff}
 .lp{color:#9fc2ff;border-left:3px solid var(--gl);padding-left:10px;border-radius:0}
-.lr{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#cdd9f5;background:#070d1d;border:1px solid #16285a;border-radius:8px;padding:6px 10px;white-space:pre-wrap}
+.lr{font-family:ui-monospace,Menlo,monospace;font-size:.86em;color:#cdd9f5;background:#070d1d;border:1px solid #16285a;border-radius:8px;padding:6px 10px;white-space:pre-wrap}
 #opts{display:grid;gap:8px;margin-top:12px}
-#opts button{text-align:left}
+#opts button{text-align:left;font-size:var(--fs,16px)}
+#log,.lm{font-size:var(--fs,16px)}.lm{line-height:1.62}
+.fsc button{min-height:32px;min-width:40px;padding:2px 8px;font-family:"Chakra Petch",sans-serif;font-size:14px}
+@media(max-width:600px){body{font-size:15px}#pane>.win,#pane .win{padding:12px}.jogoGrid{gap:6px!important}.jogoGrid:not(.mini){grid-template-columns:72px minmax(0,1fr)!important}#tabs button{font-size:10.5px!important}#log{max-height:62vh}.mu{font-size:13px}}
 .mapa{position:relative}.mapTip{display:none;position:absolute;z-index:5;pointer-events:none;background:#0b1a45f2;border:1px solid var(--gl);border-radius:8px;padding:6px 9px;font-size:13px;width:200px;box-shadow:0 0 14px #2d6bff55}.tipBar{height:4px;background:#0006;border-radius:2px;margin:4px 0}.tipBar i{display:block;height:100%;background:#4fd69c;border-radius:2px}
 .mapa svg{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;width:100%;display:block;border:1px solid #16285a;border-radius:8px;background:#03060d;touch-action:manipulation;cursor:pointer}
 .en{border:1px solid #6b1f2c;border-radius:10px;padding:10px;background:#160910;cursor:pointer}
@@ -1079,17 +1095,28 @@ Dê 4 opções; pelo menos uma deve ser procurar trabalho freelancer (mural da A
 function show(w){['Menu','Criar','Jogo'].forEach(x=>$('#scr'+x).style.display=x.toLowerCase()===w?'':'none');$('#bMenu').style.display=w==='jogo'?'':'none';window.scrollTo(0,0)}
 function abrirJogo(){if(!G.equipInv)G.equipInv=[];show('jogo');tab='jogo';renderAll();if(G.pend&&G.pend.length)gerarPendentes()}
 const TABS=[['jogo','Jogo','⚔'],['trab','Trabalhos','✉'],['status','Status','◈'],['equip','Equipamento','⛨'],['itens','Inventário','▣'],['loja','Loja','◆'],['sombras','Sombras','☾'],['missoes','Missões','✧'],['mundo','Mundo','◎']];
-let menuMin=false;try{menuMin=localStorage.getItem('menuMin')==='1'}catch(e){}
-function renderAll(){if(!G||!G.pc)return;renderHUD();const jg=$('.jogoGrid');if(jg)jg.classList.toggle('mini',menuMin);$('#tabs').classList.toggle('mini',menuMin);$('#tabs').innerHTML=`<button class="tgl" data-tg="1" aria-expanded="${!menuMin}" aria-label="${menuMin?'Abrir menu':'Recolher menu'}" title="${menuMin?'Abrir menu':'Recolher menu'}">${menuMin?'›':'‹'}</button>`+(menuMin?'':TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}><span class="ic" aria-hidden="true">${t[2]}</span><span>${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</span></button>`).join(''));$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.tg){menuMin=!menuMin;try{localStorage.setItem('menuMin',menuMin?'1':'0')}catch(e){}renderAll();return}tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mundo:pMundo}[tab]||pJogo;$('#pane').innerHTML='';f($('#pane'))}
+const FS=[13,14,15,16,17,18,20,22];let fsI=-1;try{fsI=+(localStorage.getItem('fsI')??-1)}catch(e){}if(!(fsI>=0&&fsI<FS.length))fsI=innerWidth<=600?2:3;
+function aplicaFs(){document.documentElement.style.setProperty('--fs',FS[fsI]+'px')}aplicaFs();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs]');if(!b)return;fsI=Math.max(0,Math.min(FS.length-1,fsI+(+b.dataset.fs)));try{localStorage.setItem('fsI',fsI)}catch(x){}aplicaFs()});
+let menuMin=false,profMin=false;try{menuMin=localStorage.getItem('menuMin')==='1';profMin=localStorage.getItem('profMin')==='1'}catch(e){}
+function renderAll(){if(!G||!G.pc)return;renderHUD();const jg=$('.jogoGrid');if(jg){jg.classList.toggle('mini',menuMin);jg.classList.toggle('pmin',profMin)}$('#tabs').classList.toggle('mini',menuMin);$('#tabs').innerHTML=`<button class="tgl" data-tg="1" aria-expanded="${!menuMin}" aria-label="${menuMin?'Abrir menu':'Recolher menu'}" title="${menuMin?'Abrir menu':'Recolher menu'}">${menuMin?'›<span class="tl">Menu</span>':'‹'}</button>`+(menuMin?'':TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}><span class="ic" aria-hidden="true">${t[2]}</span><span>${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</span></button>`).join(''));$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.tg){menuMin=!menuMin;try{localStorage.setItem('menuMin',menuMin?'1':'0')}catch(e){}renderAll();return}tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mundo:pMundo}[tab]||pJogo;$('#pane').innerHTML='';f($('#pane'))}
+function fotoOk(){const f=P().foto;return typeof f==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f)?f:''}
+function avHTML(){const f=fotoOk();return`<label class="av" title="Trocar foto do personagem">${f?`<img src="${f}" alt="Foto de ${esc(P().nome)}">`:esc((P().nome||'?').trim().charAt(0).toUpperCase()||'?')}<span class="cam">foto</span><input type="file" id="fFoto" class="vh" accept="image/*" aria-label="Escolher foto do personagem"></label>`}
+async function fotoArq(f){const url=URL.createObjectURL(f);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});const S=192,c=document.createElement('canvas');c.width=c.height=S;const k=Math.max(S/img.width,S/img.height),w=img.width*k,h=img.height*k;c.getContext('2d').drawImage(img,(S-w)/2,(S-h)/2,w,h);return c.toDataURL('image/jpeg',.82)}finally{URL.revokeObjectURL(url)}}
 function renderHUD(){const p=P(),pm=pvMax(),mm=mpMax(),xn=XPN[p.rank];const B=(l,v,m,c)=>`<div><div class="lb"><span>${l}</span><span>${v}/${m}</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,100*v/m))}%;background:${c}"></i></div></div>`;
-$('#hud').innerHTML=`<div class="hTop"><div><div class="t hName">${esc(p.nome)}</div><div class="mu">${esc(p.classe)} · Nv.${p.nv}</div></div><span class="tag">Rank ${RN(p.rank)}</span></div>
+const bar=(v,m,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,100*v/m))}%;background:${c}"></i></div>`;const tg=`<button class="ptg" id="bProf" aria-expanded="${!profMin}" aria-label="${profMin?'Abrir perfil':'Minimizar perfil'}" title="${profMin?'Abrir perfil':'Minimizar perfil'}">${profMin?'▾':'▴'}</button>`;
+const hud=$('#hud');hud.classList.toggle('min',profMin);
+if(profMin)hud.innerHTML=`<div class="hMin">${avHTML()}<div class="nm"><b class="t" style="font-size:15px;overflow-wrap:anywhere">${esc(p.nome)}</b>${bar(p.pv,pm,'var(--red)')}${bar(p.mp,mm,'var(--mp)')}</div>${tg}</div>`;
+else hud.innerHTML=`<div class="hTop" style="gap:10px">${avHTML()}<div style="flex:1;padding-right:30px"><div class="t hName">${esc(p.nome)}</div><div class="mu">${esc(p.classe)} · Nv.${p.nv}</div><span class="tag" style="display:inline-block;margin-top:4px">Rank ${RN(p.rank)}</span></div>${tg}</div>
 <div class="mu" style="font-size:13px">${p.sexo?esc(p.sexo)+', '+esc(p.idade)+' anos · ':''}Oficial ${RN(p.rankOf)} · ${G.guilda?esc(G.guilda):'Freelancer'}<br>${esc(G.local)} · Dia ${G.dia}</div>
 <div class="hb3">${B('PV',p.pv,pm,'var(--red)')}${B('MP',p.mp,mm,'var(--mp)')}${B('XP',p.xp,xn,'var(--xp)')}</div>
 <div class="hSt"><div><b>${DEF()}</b>DEF</div><div><b>${RD()}</b>RD</div><div><b>${sg(INI())}</b>Ini</div></div>
-<div class="mu" style="font-size:13px">${esc(money(G.dinheiro))} · ${(G.ouro||0).toLocaleString('pt-BR')} ouro</div>`}
+<div class="mu" style="font-size:13px">${esc(money(G.dinheiro))} · ${(G.ouro||0).toLocaleString('pt-BR')} ouro</div>`;
+$('#bProf').onclick=()=>{profMin=!profMin;try{localStorage.setItem('profMin',profMin?'1':'0')}catch(e){}renderAll()};
+$('#fFoto').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{P().foto=await fotoArq(f);save();renderAll()}catch(x){sys('[SISTEMA] Não consegui ler essa imagem. Tente um JPG ou PNG.');renderAll()}}}
 
 function logHTML(){return G.log.slice(-60).map(l=>`<div class="${{m:'lm',s:'ls',p:'lp',r:'lr'}[l.t]}">${esc(l.x)}</div>`).join('')}
-function pJogo(el){const p=P();let h=`${G.mapa?`<div class="win mapWin" style="margin-bottom:12px">${mapaPainel(mapaFull)}</div>`:''}<div class="win"><div class="secT" style="margin-bottom:8px"><h2>História</h2></div><div id="log"${G.mapa?' style="max-height:40vh"':''}>${logHTML()}</div>`;
+function pJogo(el){const p=P();let h=`${G.mapa?`<div class="win mapWin" style="margin-bottom:12px">${mapaPainel(mapaFull)}</div>`:''}<div class="win"><div class="secT" style="margin-bottom:8px"><h2>História</h2><span class="row fsc" style="gap:6px"><button data-fs="-1" aria-label="Diminuir texto" title="Diminuir texto">A−</button><button data-fs="1" aria-label="Aumentar texto" title="Aumentar texto">A+</button></span></div><div id="log"${G.mapa?' style="max-height:40vh"':''}>${logHTML()}</div>`;
 if(cota&&!busy)h+=`<div class="cota" role="alert"><div class="t">⚠ JOGADAS ESGOTADAS POR AGORA</div><div style="margin-top:4px">Você usou toda a sua cota do Claude neste período. Seu progresso está salvo.</div><div class="mu" style="margin-top:4px">Quando a cota renovar, volte e toque em Tentar de novo para continuar de onde parou.</div></div>`;
 if(busy)h+=`<div class="ls" style="margin-top:10px">O Mestre está narrando…</div>`;
 if(G.morto)h+=`<div class="ls" style="margin-top:10px;border-color:var(--red)">[SISTEMA] O Jogador morreu. Fim da jornada.</div>`;
