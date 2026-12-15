@@ -11,16 +11,22 @@
 :root{color-scheme:dark;--bg:#04060c;--pn:#0a1020;--pn2:#0e1730;--ln:#1f4fd0;--gl:#4d94ff;--ink:#dfe8ff;--mu:#93a6cc;--red:#ff4d61;--mp:#3f8cff;--xp:#a77bff;--gold:#f3c24f;--ok:#4fd69c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0d2a6b55,transparent 70%),radial-gradient(800px 500px at 100% 100%,#2a0f5a33,transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(#4d94ff0a 1px,transparent 1px),linear-gradient(90deg,#4d94ff0a 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
+::selection{background:#2d6bff66}
+*{scrollbar-width:thin;scrollbar-color:#1f4fd0 #060b18}
 h1,h2,h3,.t{font-family:"Chakra Petch","Noto Sans",sans-serif;font-weight:600;line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button{background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s,transform .08s}
+button:active:not(:disabled){transform:translateY(1px)}
 button:hover{border-color:var(--gl);box-shadow:0 0 12px #2d6bff55}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gl);outline-offset:2px}
-button.p{background:#1546c4;border-color:var(--gl)}
+button.p{background:linear-gradient(180deg,#2a63ee,#1440b8);border-color:#7fb0ff;box-shadow:0 0 10px #2d6bff44;font-weight:600}
+button.p:hover{box-shadow:0 0 18px #2d6bffaa}
 button:disabled{opacity:.45;cursor:not-allowed}
 input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:8px;padding:10px 12px;font-size:16px;width:100%}
-.win{background:var(--pn);border:1px solid var(--ln);border-radius:10px;box-shadow:0 0 18px #1f5bff40,inset 0 0 24px #1f5bff14;padding:16px;animation:op .25s ease-out}
+.win{position:relative;background:linear-gradient(180deg,#0c1530,var(--pn) 60%);border:1px solid var(--ln);border-radius:10px;box-shadow:0 0 18px #1f5bff40,inset 0 0 24px #1f5bff14;padding:16px;animation:op .25s ease-out}
+.win::before{content:'';position:absolute;left:14px;right:14px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#9fc2ff,transparent);opacity:.8;pointer-events:none}
 @keyframes op{from{transform:scaleY(.6);opacity:0}to{transform:none;opacity:1}}
 .mu{color:var(--mu);font-size:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -38,11 +44,41 @@ input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:
 #top{position:sticky;top:0;z-index:5;background:#04060cee;border-bottom:1px solid #12285e;backdrop-filter:none}
 #top .wrap{padding-top:8px;padding-bottom:8px}
 #logo{font-size:20px;letter-spacing:1px;color:#cfe0ff}
-#logo b{color:var(--gl)}
+#logo b{color:var(--gl);text-shadow:0 0 10px #2d6bff}
+#logo::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gl);box-shadow:0 0 8px var(--gl);margin-right:10px;vertical-align:middle;animation:pul 2s ease-in-out infinite}
+@keyframes pul{50%{opacity:.35}}
+#top{backdrop-filter:blur(6px)}
 .hero{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--ln);min-height:240px;display:flex;align-items:flex-end;padding:18px}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
 .hero h1{position:relative;font-size:clamp(32px,7vw,50px);text-shadow:0 0 18px #2d6bff}
 .hero p{position:relative;margin:6px 0 0;color:#c7d6f5}
+body:has(#scrJogo[style*="none"]) #top .wrap{max-width:640px}
+#scrMenu,#scrCriar{max-width:640px;margin:0 auto;padding-top:clamp(4px,3vh,28px)}
+#scrMenu .hero{min-height:280px;align-items:flex-end;justify-content:center;text-align:center;padding:22px 18px 26px}
+#scrMenu .hero h1{letter-spacing:1px;background:linear-gradient(180deg,#fff,#9fc2ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #2d6bff)}
+.hero .gl{animation:gate 4s ease-in-out infinite;transform-origin:200px 105px}
+@keyframes gate{50%{opacity:.75;transform:scale(1.04)}}
+.notif{margin-top:14px;text-align:center;padding:14px 16px}
+.notif .hd{display:inline-flex;align-items:center;gap:8px;font-family:"Chakra Petch",sans-serif;letter-spacing:2px;font-size:13px;color:#cfe0ff;border:1px solid var(--gl);border-radius:6px;padding:3px 12px;background:#0b1a45}
+.notif .hd i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid #cfe0ff;border-radius:50%;font-size:12px}
+.notif p{margin:10px 0 0;font-family:"Chakra Petch",sans-serif;color:#dfe8ff}
+.secT{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.secT h2{font-size:18px;letter-spacing:1px;text-transform:uppercase;color:#cfe0ff}
+.secT h2::before{content:'▸ ';color:var(--gl)}
+.slot{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid #1c3577;border-radius:10px;background:#081025;transition:border-color .15s,box-shadow .15s}
+.slot:hover{border-color:var(--gl);box-shadow:0 0 12px #2d6bff33}
+.slot .nb{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:8px;font-family:"Chakra Petch",sans-serif;font-size:18px;color:#9fc2ff;background:#0b1a45}
+.slot.on .nb{background:linear-gradient(180deg,#2a63ee,#1440b8);color:#fff;border-color:#9fc2ff}
+.slot .bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:480px){.slot{grid-template-columns:40px minmax(0,1fr)}.slot .nb{width:40px;height:40px}.slot .bt{grid-column:1/-1;justify-content:stretch}.slot .bt button{flex:1}}
+.drop{margin-top:12px;display:grid;justify-items:center;gap:8px;text-align:center;padding:20px 14px;border:1.5px dashed #2c5bd6;border-radius:10px;background:#060d20;transition:border-color .15s,background .15s}
+.drop.ov{border-color:#9fc2ff;background:#0b1a45}
+.drop .ic{font-size:28px;color:var(--gl);line-height:1;text-shadow:0 0 12px #2d6bff}
+.drop .lb{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid #7fb0ff;background:linear-gradient(180deg,#2a63ee,#1440b8);cursor:pointer;font-weight:600}
+.drop .lb:hover{box-shadow:0 0 18px #2d6bffaa}
+.drop:focus-within .lb{outline:2px solid var(--gl);outline-offset:2px}
+.vh{position:absolute!important;width:1px!important;height:1px!important;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.foot{text-align:center;margin:22px 0 6px;font-size:12px;color:#5d6f96;letter-spacing:1px}
 </style>
 <header id="top"><div class="wrap row sp"><div id="logo" class="t">[ <b>SISTEMA</b> ]</div><div class="row"><span id="saveSt" class="mu"></span><button id="bMenu" aria-label="Abrir menu do jogo" style="display:none">Menu</button></div></div></header>
 
@@ -52,27 +88,27 @@ input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:
 <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><radialGradient id="gate" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#9cc7ff"/><stop offset=".35" stop-color="#2e6bff"/><stop offset="1" stop-color="#04060c" stop-opacity="0"/></radialGradient></defs>
 <rect width="400" height="240" fill="#050913"/>
-<ellipse cx="200" cy="105" rx="120" ry="95" fill="url(#gate)"/>
+<ellipse class="gl" cx="200" cy="105" rx="120" ry="95" fill="url(#gate)"/>
 <ellipse cx="200" cy="105" rx="58" ry="78" fill="none" stroke="#bcd8ff" stroke-width="2" opacity=".8"/>
 <ellipse cx="200" cy="105" rx="40" ry="60" fill="#0b1c4d" opacity=".9"/>
 <path d="M0 240V170l30-8v-30h26v22l22-6v-46h34v60l20 4v-26h28v44h80v-38h26v28l22-4V112h34v52l20 6v-40h26v34l32 8v68z" fill="#070c18"/>
-<path d="M0 240v-40h400v40z" fill="#03050a"/>
+<path d="M0 240v-40h400v40z" fill="#03050a"/><defs><linearGradient id="hfade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#04060c" stop-opacity="0"/><stop offset="1" stop-color="#04060c" stop-opacity=".92"/></linearGradient></defs><rect width="400" height="240" fill="url(#hfade)"/>
 <g fill="#4d94ff" opacity=".7"><rect x="40" y="140" width="3" height="4"/><rect x="88" y="120" width="3" height="4"/><rect x="100" y="150" width="3" height="4"/><rect x="262" y="140" width="3" height="4"/><rect x="300" y="125" width="3" height="4"/><rect x="352" y="150" width="3" height="4"/></g>
 <path d="M196 190c-3-14-2-26 4-34 6 8 7 20 4 34z" fill="#02040a"/><circle cx="200" cy="150" r="5" fill="#02040a"/>
 </svg>
-<div><h1>Sistema do caçador</h1><p>Um portão se abriu. Só você recebeu o chamado.</p></div>
+<div style="position:relative"><h1>Sistema do caçador</h1><p>Um portão se abriu. Só você recebeu o chamado.</p></div>
+</div>
+<div class="win notif"><span class="hd"><i>!</i>NOTIFICAÇÃO</span><p>Você adquiriu as qualificações para se tornar um <b style="color:#9fc2ff">Jogador</b>.</p></div>
+<div class="win" style="margin-top:14px">
+<div class="secT"><h2>Saves</h2><span class="mu" id="dbInfo">Conectando…</span></div>
+<div id="slots" style="margin-top:12px;display:grid;gap:10px"></div>
 </div>
 <div class="win" style="margin-top:14px">
-<div class="row sp"><h2 style="font-size:20px">Saves</h2><span class="mu" id="dbInfo">Conectando…</span></div>
-<div id="slots" style="margin-top:10px;display:grid;gap:10px"></div>
+<div class="secT"><h2>Continuar aventura</h2></div>
+<p class="mu" style="margin:6px 0 0">Envie um <b>memoria.txt</b> salvo pelo jogo ou por uma conversa no chat. As regras do Mestre (Solo Leveling RPG v2.1) já vêm instaladas.</p>
+<div class="drop" id="dropMem"><div class="ic" aria-hidden="true">⇪</div><div class="mu">Arraste o arquivo para cá ou</div><label class="lb" for="fMem">Escolher memoria.txt</label><input type="file" id="fMem" class="vh" accept=".txt,.json,text/plain"><div class="mu" id="memSt" role="status">A memória entra no primeiro slot vazio.</div></div>
 </div>
-<div class="win" style="margin-top:14px">
-<h2 style="font-size:20px">Carregar arquivos</h2>
-<p class="mu" style="margin:6px 0 12px">Envie um memoria.txt para continuar uma aventura (do app ou de uma conversa no chat). As regras do Mestre (Solo Leveling RPG v2.1) já vêm instaladas no jogo.</p>
-<div>
-<label class="win" style="padding:12px;cursor:pointer"><span class="t">memoria.txt</span><br><span class="mu" id="memSt">Carrega num slot vazio</span><input type="file" id="fMem" accept=".txt,.json,text/plain" style="margin-top:8px"></label>
-</div>
-</div>
+<p class="foot">[ SISTEMA ] · RPG SOLO COM MESTRE DE IA</p>
 </section>
 
 <section id="scrCriar" style="display:none"></section>
@@ -837,13 +873,14 @@ clearTimeout(timer);
 $('#dbInfo').textContent=db&&uid?'Saves na sua conta':'Saves neste aparelho';
 renderSlots();
 }
-async function renderSlots(){const box=$('#slots');let h='';for(let i=1;i<=3;i++){let s=null;try{s=await rd('slot'+i)}catch(e){}h+=`<div class="card row sp"><div><div class="t">Slot ${i}</div><div class="mu">${s?esc(s.info)+' · '+new Date(s.t).toLocaleDateString('pt-BR'):'Vazio'}</div></div><div class="row">${s?`<button data-c="${i}" class="p">Continuar</button><button data-x="${i}" aria-label="Apagar slot ${i}">Apagar</button>`:`<button data-n="${i}" class="p">Nova aventura</button>`}</div></div>`}box.innerHTML=h;
+async function renderSlots(){const box=$('#slots');let h='';for(let i=1;i<=3;i++){let s=null;try{s=await rd('slot'+i)}catch(e){}h+=`<div class="slot${s?' on':''}"><div class="nb">0${i}</div><div><div class="t">${s?esc(String(s.info||'').split(' · ')[0]):'Slot vazio'}</div><div class="mu">${s?esc(String(s.info||'').split(' · ').slice(1).join(' · '))+(String(s.info||'').includes(' · ')?' · ':'')+'salvo em '+new Date(s.t).toLocaleDateString('pt-BR'):'Um novo caçador pode despertar aqui.'}</div></div><div class="bt">${s?`<button data-c="${i}" class="p">Continuar</button><button data-x="${i}" aria-label="Apagar slot ${i}">Apagar</button>`:`<button data-n="${i}" class="p">Nova aventura</button>`}</div></div>`}box.innerHTML=h;
 box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>carregar(+b.dataset.c));
 box.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>novo(+b.dataset.n));
 box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){del('slot'+b.dataset.x).then(renderSlots)}else{b.dataset.ok=1;b.textContent='Confirmar?'}})}
 async function carregar(n){const s=await rd('slot'+n);if(!s)return;try{G=JSON.parse(s.json)}catch(e){return}slot=n;if(!G.pc){novo(n,G);return}abrirJogo()}
 
 /* ---------- arquivos ---------- */
+{const dz=$('#dropMem');if(dz){['dragenter','dragover'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.add('ov')}));['dragleave','drop'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.remove('ov')}));dz.addEventListener('drop',e=>{const fs=e.dataTransfer&&e.dataTransfer.files;if(fs&&fs.length)$('#fMem').onchange({target:{files:fs}})})}}
 $('#fMem').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const st=$('#memSt');let n=0;for(let i=1;i<=3;i++){if(!(await rd('slot'+i))){n=i;break}}if(!n){st.textContent='Apague um slot primeiro';return}
 const m=t.indexOf('=== DADOS DO APP');if(m>=0||t.trim().startsWith('{')){try{const js=m>=0?t.slice(t.indexOf('{',m),t.lastIndexOf('}')+1):t;G=JSON.parse(js);slot=n;save();st.textContent='Carregado no slot '+n;abrirJogo();return}catch(x){}}
 if(!sample){st.textContent='Para converter uma memória do chat, abra o app pelo Claude';return}
