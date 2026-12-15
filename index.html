@@ -105,6 +105,7 @@ input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:
 .at button{min-height:40px;padding:0;width:44px}
 .card{border:1px solid #1c3577;border-radius:8px;padding:10px;background:#0a1328}
 .hb{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center}.bal{position:relative;margin-top:10px;background:#0b1a45;border:1px solid var(--gl);border-radius:8px;padding:10px 12px;box-shadow:0 0 14px #2d6bff44;animation:op .2s ease-out}.bal::before{content:'';position:absolute;top:-7px;left:22px;width:12px;height:12px;background:#0b1a45;border-left:1px solid var(--gl);border-top:1px solid var(--gl);transform:rotate(45deg)}
+.cota{margin-top:12px;border:1px solid var(--red);border-radius:10px;padding:12px 14px;background:linear-gradient(180deg,#2a0a14,#140610);box-shadow:0 0 18px #ff4d6155;font-family:"Chakra Petch",sans-serif;color:#ffd9de}.cota .t{color:#ff8a98;letter-spacing:.5px}
 .dice{font-family:"Chakra Petch",sans-serif;font-size:34px;color:#fff;text-shadow:0 0 14px var(--gl)}
 </style>
 <div class="win" id="hud"></div>
@@ -774,7 +775,7 @@ const ARMS={pano:{nome:'Pano de Novato',bonus:'+2 na Iniciativa; Mago ou Curande
 const AB={Leve:{n:1,c:8,cd:0},'Média':{n:2,c:20,cd:1},Alta:{n:3,c:35,cd:3},Suprema:{n:4,c:50,cd:99},'Rápida':{n:1,c:8,cd:0}};
 const SLOTS=[['cabeca','Cabeça'],['maos','Mãos'],['pes','Pés'],['colar','Colar'],['anel1','Anel'],['anel2','Anel']];
 
-let G=null,slot=0,db=null,uid=null,sample=null,dl=null,busy=false,tab='jogo',C=null,regras='',saveT=null;
+let G=null,slot=0,db=null,uid=null,sample=null,dl=null,busy=false,tab='jogo',C=null,regras='',saveT=null,cota=0;
 const bonus=a=>Math.max(-1,Math.floor((a-10)/3));
 const dmgB=a=>Math.max(0,bonus(a)*2);
 const sg=n=>(n>=0?'+':'')+n;
@@ -868,7 +869,7 @@ gerarPortoes();return g}
 function base(){return{v:1,log:[],opcoes:[],inv:[],sombras:[],missoes:[],npcs:[],fatos:[],guildas:[],familia:[],dia:1,diaria:0,curtos:0,ouro:0,loja:null,portoes:[],equipInv:[],moeda:'R$',fator:0.004,dinheiro:0}}
 
 /* ---------- Claude ---------- */
-async function ask(prompt){if(!sample)throw new Error('sem IA');const r=await sample(prompt,{modelTier:'default'});const t=r.text||'';const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+async function ask(prompt){if(!sample)throw new Error('sem IA');let r;try{r=await sample(prompt,{modelTier:'default'})}catch(e){if(e&&e.code==='rate_limited'&&e.reason==='usage_limit'){cota=1;try{renderAll()}catch(x){}}throw e}cota=0;const t=r.text||'';const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
 
 const REGRAS=($('#regrasTxt')||{textContent:''}).textContent.trim();
 
@@ -907,7 +908,7 @@ AÇÃO DO JOGADOR: ${acao}
 ${cmb&&C?'\nMODO COMBATE: o jogador está lutando contra '+C.ini.filter(e=>e.pv>0).map(e=>e.nome).join(', ')+' (distância: '+cDist()+'). O que ele disse ou fez NÃO gasta ação e não muda números. Narre em 1 a 3 frases a reação dos inimigos e do ambiente. Não use efeitos, não inicie combate e deixe opcoes vazio.\n':''}
 Responda SOMENTE com JSON válido:
 {"narracao":"","sistema":[],"opcoes":["","","",""],"efeitos":{},"memoria":""}`;
-try{const r=await ask(prompt);aplicar(r,cmb)}catch(e){sys(e&&e.code==='not_granted'?'[SISTEMA] Permissão para o Mestre recusada. Toque em Tentar de novo para pedir outra vez.':'[SISTEMA] O Mestre não respondeu. Toque em Tentar de novo.');G.retry=acao}
+try{const r=await ask(prompt);aplicar(r,cmb)}catch(e){const ec=e&&e.code;if(cota)sys('[AVISO DO SISTEMA] Jogadas esgotadas por agora. A sua cota de uso do Claude acabou. O progresso está salvo.');else if(ec==='rate_limited')sys('[SISTEMA] Muitas jogadas em sequência. Espere alguns segundos e toque em Tentar de novo.');else if(ec==='session_expired')sys('[SISTEMA] Sua sessão no Claude expirou. Entre de novo na sua conta e toque em Tentar de novo.');else sys(ec==='not_granted'?'[SISTEMA] Permissão para o Mestre recusada. Toque em Tentar de novo para pedir outra vez.':'[SISTEMA] O Mestre não respondeu. Toque em Tentar de novo.');G.retry=acao}
 busy=false;save();renderAll()}
 
 function aplicar(r,cmb){G.retry=null;if(r.narracao)log('m',r.narracao);(r.sistema||[]).forEach(s=>s&&sys(s));if(cmb){if(r.memoria)G.fatos.push(String(r.memoria));return}const e=r.efeitos||{};const p=P();
@@ -1019,6 +1020,7 @@ function renderHUD(){const p=P(),pm=pvMax(),mm=mpMax(),xn=XPN[p.rank];$('#hud').
 
 function logHTML(){return G.log.slice(-60).map(l=>`<div class="${{m:'lm',s:'ls',p:'lp',r:'lr'}[l.t]}">${esc(l.x)}</div>`).join('')}
 function pJogo(el){const p=P();let h=`<div class="win">${G.mapa?mapaPainel(mapaFull):''}<div id="log"${G.mapa?' style="max-height:34vh"':''}>${logHTML()}</div>`;
+if(cota&&!busy)h+=`<div class="cota" role="alert"><div class="t">⚠ JOGADAS ESGOTADAS POR AGORA</div><div style="margin-top:4px">Você usou toda a sua cota do Claude neste período. Seu progresso está salvo.</div><div class="mu" style="margin-top:4px">Quando a cota renovar, volte e toque em Tentar de novo para continuar de onde parou.</div></div>`;
 if(busy)h+=`<div class="ls" style="margin-top:10px">O Mestre está narrando…</div>`;
 if(G.morto)h+=`<div class="ls" style="margin-top:10px;border-color:var(--red)">[SISTEMA] O Jogador morreu. Fim da jornada.</div>`;
 else if(C)h+=combatHTML();
