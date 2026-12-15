@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema do caçador</title>
+<meta name="claude:search" content="Um RPG solo inspirado em Solo Leveling, jogado contra um Mestre de IA dentro de janelas azuis no estilo do Sistema. O jogador cria um caçador, distribui atributos, escolhe armas, explora portões num mapa da cidade e luta em combates por turnos com dado d20. Tem abas de status, equipamento, inventário, sombras, missões e mundo, saves e importação de arquivos de regras e memória.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04060c;--pn:#0a1020;--pn2:#0e1730;--ln:#1f4fd0;--gl:#4d94ff;--ink:#dfe8ff;--mu:#93a6cc;--red:#ff4d61;--mp:#3f8cff;--xp:#a77bff;--gold:#f3c24f;--ok:#4fd69c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.t{font-family:"Chakra Petch","Noto Sans",sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--gl);box-shadow:0 0 12px #2d6bff55}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gl);outline-offset:2px}
+button.p{background:#1546c4;border-color:var(--gl)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:#060b18;border:1px solid #23396f;border-radius:8px;padding:10px 12px;font-size:16px;width:100%}
+.win{background:var(--pn);border:1px solid var(--ln);border-radius:10px;box-shadow:0 0 18px #1f5bff40,inset 0 0 24px #1f5bff14;padding:16px;animation:op .25s ease-out}
+@keyframes op{from{transform:scaleY(.6);opacity:0}to{transform:none;opacity:1}}
+.mu{color:var(--mu);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bar{height:10px;background:#0a1530;border-radius:5px;overflow:hidden;border:1px solid #16285a}
+.bar i{display:block;height:100%;transition:width .3s}
+.tag{font-family:"Chakra Petch",sans-serif;border:1px solid var(--gl);color:#bcd5ff;border-radius:6px;padding:2px 8px;font-size:14px;white-space:nowrap}
+.wrap{max-width:900px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{position:sticky;top:0;z-index:5;background:#04060cee;border-bottom:1px solid #12285e;backdrop-filter:none}
+#top .wrap{padding-top:8px;padding-bottom:8px}
+#logo{font-size:20px;letter-spacing:1px;color:#cfe0ff}
+#logo b{color:var(--gl)}
+.hero{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--ln);min-height:240px;display:flex;align-items:flex-end;padding:18px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:relative;font-size:clamp(32px,7vw,50px);text-shadow:0 0 18px #2d6bff}
+.hero p{position:relative;margin:6px 0 0;color:#c7d6f5}
+</style>
+<header id="top"><div class="wrap row sp"><div id="logo" class="t">[ <b>SISTEMA</b> ]</div><div class="row"><span id="saveSt" class="mu"></span><button id="bMenu" aria-label="Abrir menu do jogo" style="display:none">Menu</button></div></div></header>
+
+<main class="wrap" id="app">
+<section id="scrMenu">
+<div class="hero">
+<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="gate" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#9cc7ff"/><stop offset=".35" stop-color="#2e6bff"/><stop offset="1" stop-color="#04060c" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="240" fill="#050913"/>
+<ellipse cx="200" cy="105" rx="120" ry="95" fill="url(#gate)"/>
+<ellipse cx="200" cy="105" rx="58" ry="78" fill="none" stroke="#bcd8ff" stroke-width="2" opacity=".8"/>
+<ellipse cx="200" cy="105" rx="40" ry="60" fill="#0b1c4d" opacity=".9"/>
+<path d="M0 240V170l30-8v-30h26v22l22-6v-46h34v60l20 4v-26h28v44h80v-38h26v28l22-4V112h34v52l20 6v-40h26v34l32 8v68z" fill="#070c18"/>
+<path d="M0 240v-40h400v40z" fill="#03050a"/>
+<g fill="#4d94ff" opacity=".7"><rect x="40" y="140" width="3" height="4"/><rect x="88" y="120" width="3" height="4"/><rect x="100" y="150" width="3" height="4"/><rect x="262" y="140" width="3" height="4"/><rect x="300" y="125" width="3" height="4"/><rect x="352" y="150" width="3" height="4"/></g>
+<path d="M196 190c-3-14-2-26 4-34 6 8 7 20 4 34z" fill="#02040a"/><circle cx="200" cy="150" r="5" fill="#02040a"/>
+</svg>
+<div><h1>Sistema do caçador</h1><p>Um portão se abriu. Só você recebeu o chamado.</p></div>
+</div>
+<div class="win" style="margin-top:14px">
+<div class="row sp"><h2 style="font-size:20px">Saves</h2><span class="mu" id="dbInfo">Conectando…</span></div>
+<div id="slots" style="margin-top:10px;display:grid;gap:10px"></div>
+</div>
+<div class="win" style="margin-top:14px">
+<h2 style="font-size:20px">Carregar arquivos</h2>
+<p class="mu" style="margin:6px 0 12px">Envie o regras.txt para o Mestre seguir as suas regras, e um memoria.txt para continuar uma aventura (do app ou de uma conversa no chat).</p>
+<div class="g2">
+<label class="win" style="padding:12px;cursor:pointer"><span class="t">regras.txt</span><br><span class="mu" id="regrasSt">Usando as regras internas</span><input type="file" id="fRegras" accept=".txt,text/plain" style="margin-top:8px"></label>
+<label class="win" style="padding:12px;cursor:pointer"><span class="t">memoria.txt</span><br><span class="mu" id="memSt">Carrega num slot vazio</span><input type="file" id="fMem" accept=".txt,.json,text/plain" style="margin-top:8px"></label>
+</div>
+<div class="row" style="margin-top:10px"><button id="bRegrasOff" style="display:none">Voltar às regras internas</button></div>
+</div>
+</section>
+
+<section id="scrCriar" style="display:none"></section>
+
+<section id="scrJogo" style="display:none">
+<style>
+#hud{display:grid;gap:6px}
+#tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px 0;padding-bottom:4px}
+#tabs button{flex:none;scroll-snap-align:start;padding:8px 12px}
+#tabs button.on{background:#1546c4}
+#log{display:grid;gap:10px;max-height:58vh;overflow-y:auto;padding-right:4px}
+.lm{white-space:pre-wrap}
+.ls{border:1px solid var(--gl);border-radius:8px;padding:8px 10px;background:#0b1a45;font-family:"Chakra Petch",sans-serif;color:#d6e6ff}
+.lp{color:#9fc2ff;border-left:3px solid var(--gl);padding-left:10px;border-radius:0}
+.lr{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#cdd9f5;background:#070d1d;border:1px solid #16285a;border-radius:8px;padding:6px 10px;white-space:pre-wrap}
+#opts{display:grid;gap:8px;margin-top:12px}
+#opts button{text-align:left}
+.mapa svg{width:100%;display:block;border:1px solid #16285a;border-radius:8px;background:#03060d;touch-action:manipulation;cursor:pointer}
+.en{border:1px solid #6b1f2c;border-radius:10px;padding:10px;background:#160910;cursor:pointer}
+.en.on{border-color:var(--red);box-shadow:0 0 12px #ff4d6155}
+.en.dead{opacity:.4}
+.slotx{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid #12285e}
+.at{display:grid;grid-template-columns:48px minmax(0,1fr) 70px 100px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #12285e}
+.at button{min-height:40px;padding:0;width:44px}
+.card{border:1px solid #1c3577;border-radius:8px;padding:10px;background:#0a1328}
+.hb{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center}.bal{position:relative;margin-top:10px;background:#0b1a45;border:1px solid var(--gl);border-radius:8px;padding:10px 12px;box-shadow:0 0 14px #2d6bff44;animation:op .2s ease-out}.bal::before{content:'';position:absolute;top:-7px;left:22px;width:12px;height:12px;background:#0b1a45;border-left:1px solid var(--gl);border-top:1px solid var(--gl);transform:rotate(45deg)}
+.dice{font-family:"Chakra Petch",sans-serif;font-size:34px;color:#fff;text-shadow:0 0 14px var(--gl)}
+</style>
+<div class="win" id="hud"></div>
+<nav id="tabs" aria-label="Abas do Sistema"></nav>
+<div id="pane"></div>
+</section>
+
+<div id="modal" style="display:none;margin:14px 0"></div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=f=>1+Math.floor(Math.random()*f);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const RK=['E','D','C','B','A','S','N'];
+const RN=r=>r==='N'?'Nacional':r;
+const R={E:{min:50,cap:18,m:1,mult:1,dado:[1,8]},D:{min:75,cap:25,m:2,mult:1.5,dado:[2,6]},C:{min:110,cap:35,m:3,mult:2,dado:[2,8]},B:{min:155,cap:48,m:4,mult:2.5,dado:[3,8]},A:{min:210,cap:65,m:5,mult:3,dado:[4,10]},S:{min:280,cap:85,m:6,mult:4,dado:[6,10]},N:{min:370,cap:100,m:8,mult:5,dado:[8,10]}};
+const XPN={E:100,D:250,C:500,B:1000,A:2000,S:4000,N:8000};
+const XPM={E:20,D:50,C:100,B:200,A:400,S:800,N:1600};
+const EN={E:[30,11,2,1,8,2,1],D:[45,16,6,2,6,8,6],C:[60,20,10,2,8,14,11],B:[90,25,15,3,8,22,17],A:[150,31,21,4,10,32,24],S:[230,39,29,6,10,46,33],N:[320,48,38,8,10,60,42]};
+const SOUL={E:1,D:4,C:7,B:11,A:16,S:23,N:30};
+const CRIS={E:5e4,D:2e5,C:1e6,B:5e6,A:2.5e7,S:1e8,N:4e8};
+const ARM={E:{pano:[2,0],leve:[1,0],media:[0,1],pesada:[0,2]},D:{pano:[3,0],leve:[2,1],media:[1,2],pesada:[1,4]},C:{pano:[4,1],leve:[3,2],media:[2,4],pesada:[2,6]},B:{pano:[5,1],leve:[4,3],media:[3,6],pesada:[3,8]},A:{pano:[6,2],leve:[5,4],media:[4,8],pesada:[4,10]},S:{pano:[7,3],leve:[6,5],media:[5,10],pesada:[5,12]},N:{pano:[8,4],leve:[7,6],media:[6,12],pesada:[6,14]}};
+const CL={Tanque:[20,5],Lutador:[18,5],Arqueiro:[14,8],Assassino:[12,8],Curandeiro:[12,15],Mago:[10,15]};
+const AT=['FOR','AGI','VIT','INT','PER'];
+const W=[
+{id:'adagas',nome:'Adagas Gêmeas de Aço',tipo:'leve',attrs:['AGI'],dado:[1,8],par:1,cls:['Assassino'],desc:'Duas Adagas: 2 ataques com −2'},
+{id:'adaga',nome:'Adaga de Caça',tipo:'leve',attrs:['AGI'],dado:[1,8],cls:['Assassino','Arqueiro'],desc:'Pode ser arremessada'},
+{id:'curta',nome:'Espada Curta de Caçador',tipo:'leve',attrs:['AGI','FOR'],dado:[1,8],cls:['Assassino','Lutador'],desc:'Usa o maior entre AGI e FOR'},
+{id:'longa',nome:'Espada Longa de Aço',tipo:'media',attrs:['FOR'],dado:[1,8],cls:['Lutador','Tanque'],desc:'+1 na RD ao preparar defesa'},
+{id:'lanca',nome:'Lança de Caçador',tipo:'media',attrs:['FOR','AGI'],dado:[1,8],cls:['Lutador','Tanque'],desc:'Alcance 2, usa o maior entre FOR e AGI'},
+{id:'manoplas',nome:'Manoplas de Combate',tipo:'leve',attrs:['FOR','AGI'],dado:[1,8],cls:['Lutador'],desc:'Pode agarrar'},
+{id:'montante',nome:'Montante de Ferro',tipo:'pesada',attrs:['FOR'],dado:[1,8],cls:['Lutador','Tanque'],desc:'Dado com vantagem'},
+{id:'machado',nome:'Machado de Batalha',tipo:'pesada',attrs:['FOR'],dado:[1,8],cls:['Lutador','Tanque'],bleed:1,desc:'Vantagem no dado; crítico causa Sangramento'},
+{id:'martelo',nome:'Martelo de Guerra',tipo:'pesada',attrs:['FOR'],dado:[1,8],cls:['Lutador','Tanque'],expose:1,desc:'Vantagem no dado; crítico deixa Exposto'},
+{id:'arco',nome:'Arco Curto de Caçador',tipo:'distancia',attrs:['PER'],dado:[1,8],cls:['Arqueiro'],desc:'Alcance longo'},
+{id:'besta',nome:'Besta Leve',tipo:'distancia',attrs:['PER'],dado:[1,8],cls:['Arqueiro'],atk:1,desc:'+1 no ataque'},
+{id:'cajado',nome:'Cajado de Aprendiz',tipo:'foco',attrs:['FOR'],dado:[1,6],cls:['Mago','Curandeiro'],magia:1,desc:'+1 no ataque mágico; golpe 1d6 com FOR'},
+{id:'orbe',nome:'Orbe de Mana',tipo:'foco',attrs:[],dado:null,cls:['Mago','Curandeiro'],desconto:1,desc:'−1 MP em habilidades Leves'},
+{id:'bastao',nome:'Bastão de Cura',tipo:'foco',attrs:['FOR'],dado:[1,6],cls:['Curandeiro','Mago'],cura:2,desc:'+2 em todas as curas; golpe 1d6 com FOR'},
+{id:'escudo',nome:'Escudo de Ferro',tipo:'escudo',attrs:[],dado:null,cls:['Tanque','Lutador'],defb:1,desc:'+1 DEF'}];
+const ARMS={pano:{nome:'Pano de Novato',bonus:'+2 na Iniciativa; Mago ou Curandeiro: +1 no ataque mágico'},leve:{nome:'Couro de Novato',bonus:'+1 em ataques com PER e em testes de Percepção'},media:{nome:'Malha de Novato',bonus:'+1 em Testes de Resistência de VIT'},pesada:{nome:'Placa de Novato',bonus:'Não pode ser empurrado nem derrubado'}};
+const AB={Leve:{n:1,c:8,cd:0},'Média':{n:2,c:20,cd:1},Alta:{n:3,c:35,cd:3},Suprema:{n:4,c:50,cd:99},'Rápida':{n:1,c:8,cd:0}};
+const SLOTS=[['cabeca','Cabeça'],['maos','Mãos'],['pes','Pés'],['colar','Colar'],['anel1','Anel'],['anel2','Anel']];
+
+let G=null,slot=0,db=null,uid=null,sample=null,dl=null,busy=false,tab='jogo',C=null,regras='',saveT=null;
+const bonus=a=>Math.max(-1,Math.floor((a-10)/3));
+const dmgB=a=>Math.max(0,bonus(a)*2);
+const sg=n=>(n>=0?'+':'')+n;
+const ri=r=>RK.indexOf(r);
+const P=()=>G.pc;
+const at=k=>P().attr[k];
+const M=()=>R[P().rank].m;
+const soma=()=>AT.reduce((s,k)=>s+at(k),0);
+const pvMax=()=>P().pvb+at('VIT')*2+P().nv*3;
+const mpMax=()=>P().mpb+at('INT')*2+P().nv*3;
+const armor=()=>{const a=P().peito;const v=ARM[a.grau][a.peso];let df=v[0]-(a.peso==='pesada'?1:0);if(ri(a.grau)>ri(P().rank))df-=2;return{df,rd:v[1]}};
+const hasW=f=>P().armas.some(w=>w&&w[f]);
+const DEF=()=>10+bonus(at('AGI'))+armor().df+(hasW('defb')?1:0)+(C&&C.esq?2:0)-(sobre()?2:0);
+const RD=()=>Math.max(0,bonus(at('VIT')))+armor().rd;
+const INI=()=>bonus(at('AGI'))+(P().peito.peso==='pano'&&P().conjunto?2:0)-(sobre()?2:0);
+const critMin=()=>{const p=at('PER');return p>=85?17:p>=51?18:p>=26?19:20};
+const money=v=>G.moeda+' '+Math.round(v).toLocaleString('pt-BR');
+const bestAttr=w=>(w.attrs||[]).reduce((b,k)=>!b||at(k)>at(b)?k:b,null);
+const fmtD=(n,f)=>n+'d'+f;
+
+function rollD(n,f,adv){let a=[],s=0;for(let i=0;i<n;i++){let x=d(f);if(adv){const y=d(f);x=Math.max(x,y)}a.push(x);s+=x}return{a,s,t:fmtD(n,f)+(adv?' (vant.)':'')+' ('+a.join('+')+(a.length>1?'='+s:'')+')'}}
+function d20(mode){const a=d(20);if(!mode)return{v:a,t:'d20 ('+a+')'};const b=d(20);const v=mode>0?Math.max(a,b):Math.min(a,b);return{v,t:'d20 '+(mode>0?'vant.':'desv.')+' ('+a+','+b+'→'+v+')'}}
+
+function wInfo(w){if(!w||!w.dado)return null;const k=bestAttr(w)||'FOR';let ab=bonus(at(k))+(w.fora?0:M())+(w.atk||0)+(k==='PER'?setOf('leve'):0);if(ri(w.grau||'E')>ri(P().rank))ab-=2;return{k,ab,db:dmgB(at(k)),dado:w.dado}}
+const setOf=k=>P().peito.peso===k&&P().conjunto?1:0;const panoSet=()=>setOf('pano')&&P().classes.some(c=>c==='Mago'||c==='Curandeiro')?1:0;
+function magB(){return bonus(at('INT'))+M()+(hasW('magia')?1:0)+panoSet()}
+function abCost(h){const t=AB[h.tipo]||AB.Leve;let c=Math.round(t.c*R[P().rank].mult*Math.pow(.8,h.desc||0));if(h.tipo==='Leve'&&hasW('desconto'))c=Math.max(1,c-1);return c}
+function abDice(h){const t=AB[h.tipo]||AB.Leve;const rd=R[P().rank].dado;return[rd[0]*t.n+(h.mais||0)*rd[0],rd[1]]}
+function abCd(h){const t=AB[h.tipo]||AB.Leve;return t.cd===99?99:Math.max(0,t.cd-(h.menos||0))}
+function top2(){return AT.slice().sort((a,b)=>at(b)-at(a)).slice(0,2)}
+function armasTxt(){return P().armas.filter(Boolean).map(w=>w.nome+' ('+(w.attrs||[]).join('/')+')').join(' e ')||'nenhuma'}
+function promptPassiva(extra){const p=P(),t=top2();return `RPG Solo Leveling. Crie NA HORA 1 Habilidade Passiva original para ${p.nome}. Classe atual: ${p.classe} (classes ${p.classes.join(' + ')}), Rank ${RN(p.rank)}, nível ${p.nv}. Armas: ${armasTxt()}. Os dois maiores atributos atuais são ${t[0]} (${at(t[0])}) e ${t[1]} (${at(t[1])}).
+A passiva DEVE combinar com a classe e com as armas e beneficiar esses dois atributos (ex.: bônus em ataques com a arma que usa um deles, efeito ligado ao outro). Efeito pequeno, concreto e com número, coerente com o Rank. Não repita: ${p.passivas.map(a=>a.nome).join(', ')||'nenhuma'}.${extra||''}
+Responda SOMENTE JSON: {"nome":"","efeito":"1 ou 2 frases com o efeito exato","atributos":["${t[0]}","${t[1]}"],"arma":"nome da arma que ela beneficia ou ''"}`}
+function shadowLimit(){return Math.max(1,bonus(at('INT'))+M())}
+
+function log(t,x){G.log.push({t,x:String(x)});if(G.log.length>120)G.log.splice(0,G.log.length-120)}
+function sys(x){log('s',x)}
+
+/* ---------- persistência ---------- */
+const LS='slrpg_';
+function lsGet(k){try{return localStorage.getItem(LS+k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(LS+k,v)}catch(e){}}
+async function rd(k){if(db&&uid){try{const s=await db.doc('data/users/'+uid+'/'+k).get();return s.exists?s.data():null}catch(e){}}const v=lsGet(k);return v?JSON.parse(v):null}
+async function wr(k,v){if(db&&uid){try{await db.doc('data/users/'+uid+'/'+k).set(v);return true}catch(e){}}lsSet(k,JSON.stringify(v));return false}
+async function del(k){if(db&&uid){try{await db.doc('data/users/'+uid+'/'+k).delete()}catch(e){}}try{localStorage.removeItem(LS+k)}catch(e){}}
+function save(){if(!G)return;clearTimeout(saveT);$('#saveSt').textContent='Salvando…';saveT=setTimeout(async()=>{const ok=await wr('slot'+slot,{json:JSON.stringify(G),info:P()?P().nome+' · Nv.'+P().nv+' · Rank '+RN(P().rank):'Em criação',t:Date.now()});$('#saveSt').textContent=ok?'Salvo na conta':'Salvo neste aparelho'},600)}
+
+async function boot(){
+renderSlots();
+const use=window.claude&&window.claude.use;
+if(use){
+claude.use('sample').then(s=>{sample=s}).catch(()=>{});
+claude.use('downloads').then(s=>{dl=s}).catch(()=>{});
+const timer=setTimeout(()=>{$('#dbInfo').textContent='Saves neste aparelho';renderSlots()},10000);
+try{const [dbx,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(dbx&&us){db=dbx;uid=await us.id()}}catch(e){}
+clearTimeout(timer);
+}
+$('#dbInfo').textContent=db&&uid?'Saves na sua conta':'Saves neste aparelho';
+const rg=await rd('regras');if(rg&&rg.txt){regras=rg.txt;$('#regrasSt').textContent='Carregado: '+(rg.nome||'regras.txt');$('#bRegrasOff').style.display=''}
+renderSlots();
+}
+async function renderSlots(){const box=$('#slots');let h='';for(let i=1;i<=3;i++){let s=null;try{s=await rd('slot'+i)}catch(e){}h+=`<div class="card row sp"><div><div class="t">Slot ${i}</div><div class="mu">${s?esc(s.info)+' · '+new Date(s.t).toLocaleDateString('pt-BR'):'Vazio'}</div></div><div class="row">${s?`<button data-c="${i}" class="p">Continuar</button><button data-x="${i}" aria-label="Apagar slot ${i}">Apagar</button>`:`<button data-n="${i}" class="p">Nova aventura</button>`}</div></div>`}box.innerHTML=h;
+box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>carregar(+b.dataset.c));
+box.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>novo(+b.dataset.n));
+box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){del('slot'+b.dataset.x).then(renderSlots)}else{b.dataset.ok=1;b.textContent='Confirmar?'}})}
+async function carregar(n){const s=await rd('slot'+n);if(!s)return;try{G=JSON.parse(s.json)}catch(e){return}slot=n;if(!G.pc){novo(n,G);return}abrirJogo()}
+
+/* ---------- arquivos ---------- */
+$('#fRegras').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=(await f.text()).slice(0,40000);regras=t;await wr('regras',{txt:t,nome:f.name});$('#regrasSt').textContent='Carregado: '+f.name;$('#bRegrasOff').style.display=''};
+$('#bRegrasOff').onclick=async()=>{regras='';await del('regras');$('#regrasSt').textContent='Usando as regras internas';$('#bRegrasOff').style.display='none'};
+$('#fMem').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const st=$('#memSt');let n=0;for(let i=1;i<=3;i++){if(!(await rd('slot'+i))){n=i;break}}if(!n){st.textContent='Apague um slot primeiro';return}
+const m=t.indexOf('=== DADOS DO APP');if(m>=0||t.trim().startsWith('{')){try{const js=m>=0?t.slice(t.indexOf('{',m),t.lastIndexOf('}')+1):t;G=JSON.parse(js);slot=n;save();st.textContent='Carregado no slot '+n;abrirJogo();return}catch(x){}}
+if(!sample){st.textContent='Para converter uma memória do chat, abra o app pelo Claude';return}
+st.textContent='Convertendo a memória com o Mestre…';
+try{const r=await ask(`Converta este Arquivo de Memória de um RPG de Solo Leveling em JSON. Responda SOMENTE o JSON:
+{"nome":"","sexo":"Masculino|Feminino","idade":25,"classes":["",""],"classeAtual":"","nivel":1,"xp":0,"rank":"E","rankOficial":"E","atributos":{"FOR":10,"AGI":10,"VIT":10,"INT":10,"PER":10},"livres":0,"pv":0,"mp":0,"pais":"","cidade":"","moeda":"R$","fatorWon":0.004,"dinheiro":0,"ouro":0,"local":"","familia":[{"nome":"","parentesco":"","idade":0,"ocupacao":"","saude":"","relacao":""}],"condicao":"","saude":"","associacao":{"nome":"","presidente":"","rank":""},"guildas":[{"pos":1,"nome":"","lider":"","rankLider":"","especialidade":"","atitude":""}],"ativas":[{"nome":"","tipo":"Leve|Média|Alta|Suprema|Rápida","kind":"dano|cura|buff|controle","atributo":"INT","efeito":""}],"passivas":[{"nome":"","efeito":""}],"arvore":{"ED":"","C":"","B":"","A":"","S":"","N":""},"extracao":false,"sombras":[{"nome":"","rank":"E","tipo":"comum"}],"inventario":[{"nome":"","qtd":1}],"armas":[{"nome":"","tipo":"leve|media|pesada|distancia|foco|escudo","atributo":"AGI","grau":"E"}],"armadura":"pano|leve|media|pesada","missoes":[{"nome":"","desc":"","status":"ativa"}],"npcs":[{"nome":"","desc":""}],"fatos":[""],"cena":""}
+Rank usa E,D,C,B,A,S ou N (Nacional). Use valores do arquivo; o que faltar, deixe o padrão.
+ARQUIVO:
+${t.slice(0,30000)}`);
+G=fromMemoria(r);slot=n;save();st.textContent='Carregado no slot '+n;abrirJogo();mestre('[RETOMADA] Retome a campanha exatamente de onde o Arquivo de Memória parou: '+(r.cena||''))}catch(x){st.textContent='Não foi possível converter. Tente de novo.'}};
+
+function fromMemoria(r){const g=base();const p=g.pc={nome:r.nome||'Caçador',sexo:['Masculino','Feminino'].includes(r.sexo)?r.sexo:'',idade:+r.idade||'',classes:(r.classes||['Assassino','Mago']).slice(0,2),classe:r.classeAtual||'',nv:r.nivel||1,xp:r.xp||0,rank:RK.includes(r.rank)?r.rank:'E',rankOf:RK.includes(r.rankOficial)?r.rankOficial:'E',attr:{},livres:r.livres||0,ativas:[],passivas:r.passivas||[],arvore:r.arvore||{},extr:!!r.extracao,armas:[],peito:{grau:'E',peso:['pano','leve','media','pesada'].includes(r.armadura)?r.armadura:'leve'},conjunto:true,slots:{},aprim:0};
+AT.forEach(k=>p.attr[k]=+(r.atributos||{})[k]||10);
+const cb=p.classes.map(c=>CL[c]||[14,8]);p.pvb=Math.ceil((cb[0][0]+(cb[1]||cb[0])[0])/2);p.mpb=Math.ceil((cb[0][1]+(cb[1]||cb[0])[1])/2);
+G=g;p.pv=Math.min(r.pv||pvMax(),pvMax());p.mp=Math.min(r.mp||mpMax(),mpMax());
+p.ativas=(r.ativas||[]).filter(a=>a&&a.nome).map(a=>({...a,tipo:AB[a.tipo]?a.tipo:'Leve'}));
+(r.armas||[]).slice(0,2).forEach(a=>{const gr=RK.includes(a.grau)?a.grau:'E';p.armas.push({nome:a.nome,tipo:a.tipo,attrs:[a.atributo||'FOR'],dado:['foco','escudo'].includes(a.tipo)?null:R[gr].dado.slice(),grau:gr,qualidade:'Comum',desc:'',defb:a.tipo==='escudo'?1:0})});
+while(p.armas.length<2)p.armas.push(null);
+Object.assign(g,{pais:r.pais||'',cidade:r.cidade||'',moeda:r.moeda||'R$',fator:+r.fatorWon||0.004,dinheiro:+r.dinheiro||0,ouro:+r.ouro||0,local:r.local||r.cidade||'',familia:r.familia||[],condicao:r.condicao||'',saude:r.saude||'',assoc:r.associacao||{},guildas:r.guildas||[],missoes:r.missoes||[],npcs:r.npcs||[],fatos:(r.fatos||[]).filter(Boolean)});
+g.inv=(r.inventario||[]).filter(i=>i&&i.nome);g.sombras=(r.sombras||[]).filter(s=>s&&s.nome).map(s=>mkShadow(s.nome,RK.includes(s.rank)?s.rank:'E',s.tipo||'comum'));
+gerarPortoes();return g}
+
+function base(){return{v:1,log:[],opcoes:[],inv:[],sombras:[],missoes:[],npcs:[],fatos:[],guildas:[],familia:[],dia:1,diaria:0,curtos:0,ouro:0,loja:null,portoes:[],equipInv:[],moeda:'R$',fator:0.004,dinheiro:0}}
+
+/* ---------- Claude ---------- */
+async function ask(prompt){if(!sample)throw new Error('sem IA');const r=await sample(prompt,{modelTier:'default'});const t=r.text||'';const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+
+const REGRAS=`Universo: Solo Leveling. O jogador é o único que tem o Sistema (janelas, missões, níveis). O Rank do Sistema (poder real) sobe em segredo; o Rank Oficial na Associação só muda se o jogador pedir nova medição. Caçadores NPC não evoluem de Rank. Monarcas são entidades únicas, nunca um Rank. Crie NPCs, guildas e lugares originais (só na Coreia do Sul pode usar guildas da obra). Portões: Rank pelos monstros; Portão Vermelho (sem saída até o chefe), Ruptura de Masmorra após ~7 dias, Masmorra Dupla, Masmorra Instantânea do Sistema. Inimigos 2+ Ranks acima são extremamente perigosos. Família, dinheiro e saúde do estado movem a história. Missão Diária do Sistema existe (o app controla). O jogador começa sem guilda e vive como FREELANCER: pega vagas em grupos aleatórios pelo mural da Associação (exige o Rank Oficial pedido, pagamento seguro) ou em recrutamentos independentes de outros caçadores (pagam diferente, podem ter riscos e segundas intenções). Quando ele estiver sem trabalho ativo e num momento calmo (cidade, depois de descansar ou de um dia de folga), de vez em quando inclua entre as 4 opções a de buscar um trabalho freelancer.`;
+
+function estado(){const p=P();return JSON.stringify({personagem:{nome:p.nome,sexo:p.sexo||'',idade:p.idade||'',classes:p.classes,classe:p.classe,nivel:p.nv,rankSistema:RN(p.rank),rankOficial:RN(p.rankOf),atributos:p.attr,pv:p.pv+'/'+pvMax(),mp:p.mp+'/'+mpMax(),armas:p.armas.filter(Boolean).map(w=>w.nome),ativas:p.ativas.map(a=>a.nome),passivas:p.passivas.map(a=>a.nome),extraiSombras:p.extr},sombras:G.sombras.map(s=>s.nome+' ('+s.rank+')'),dinheiro:money(G.dinheiro),ouroDoSistema:G.ouro||0,local:G.local,mapa:mapaTxt(),dia:G.dia,origem:G.pais+' / '+G.cidade,familia:G.familia.map(f=>f.nome+' ('+f.parentesco+', '+(f.saude||'saudável')+')'),condicaoFinanceira:G.condicao,saude:G.saude,associacao:G.assoc,freelancer:{guilda:G.guilda||'nenhuma (freelancer)',reputacao:G.rep||0,trabalhoAtivo:G.trabalho?G.trabalho.titulo+' — '+G.trabalho.fonte+', líder '+G.trabalho.lider+', portão Rank '+G.trabalho.rank+', papel '+PAPEIS[G.trabalho.papel].n+', grupo '+(G.trabalho.fechado?'FECHADO ('+slotsTxt(G.trabalho)+')':'em formação')+', pagamento '+money(G.trabalho.pag):'nenhum'},carga:carga()+'/'+cargaMax()+(sobre()?' SOBRECARREGADO':''),guildas:G.guildas.slice(0,10).map(g=>g.pos+'. '+g.nome+' – '+g.lider),inventario:G.inv.map(i=>i.nome+' x'+i.qtd),missoes:G.missoes.filter(m=>m.status==='ativa').map(m=>m.nome),npcs:G.npcs.slice(-12).map(n=>n.nome+': '+n.desc),fatos:G.fatos.slice(-25)})}
+
+async function mestre(acao,silent,cmb){
+if(busy)return;if(!sample){sys('[SISTEMA] A narração da IA não está disponível nesta visualização. Abra o app pelo link no Claude.');renderAll();return}
+busy=true;if(!silent){log('p',acao);if(G.mapa)G.mapa.trava=0}G.opcoes=[];renderAll();
+const hist=G.log.slice(-14).map(l=>({m:'MESTRE',p:'JOGADOR',s:'SISTEMA',r:'DADOS'}[l.t]+': '+l.x.slice(0,700))).join('\n');
+const prompt=`Você é o Mestre profissional de um RPG de mesa solo, narrando em português do Brasil.
+${regras?'REGRAS DO JOGADOR (siga-as para lore, tom e história; números, dados e combate são calculados pelo app):\n'+regras.slice(0,24000):REGRAS}
+
+COMO RESPONDER
+- Narração em 2ª pessoa, imersiva, com concordância de gênero conforme o sexo do personagem, 110 a 200 palavras. Falas de NPC com travessão e voz própria.
+- Você NUNCA rola dados nem calcula dano, PV, MP ou XP: o app faz isso.
+- Se a ação exigir um teste fora de combate, use efeitos.teste {"atributo":"FOR|AGI|VIT|INT|PER","cd":10|15|20|25|30,"motivo":""} e deixe opcoes vazio. (+5 na CD por Rank que o obstáculo estiver acima do jogador.)
+- Para começar um combate, use efeitos.combate [{"nome":"","rank":"E|D|C|B|A|S|N","tipo":"comum|elite|chefe"}] coerente com o portão/local, narre a aparição e deixe opcoes vazio.
+- Fora desses casos, dê exatamente 4 opcoes, cada uma em 1 frase com fala, expressão, postura e ação.
+- efeitos opcionais: "local", "dinheiro" (inteiro, + ou − na moeda local), "ouro" (Ouro do Sistema, só recompensa de missão do Sistema), "xp" (só missão concluída), "pv"/"mp" (inteiro, + ou −, para eventos narrativos), "itens" [{"nome","qtd"}], "remover" [{"nome","qtd"}], "equip" [{"slot":"arma|peitoral|cabeca|maos|pes|colar|anel","nome","grau":"E..S","qualidade":"Comum|Incomum|Raro|Épico|Lendário","efeito","tipoArma":"leve|pesada|distancia|foco","atributo":"FOR|AGI|INT|PER","peso":"pano|leve|media|pesada"}] (raro, grau até o Rank do Sistema), "missoes" [{"nome","desc","status":"ativa|concluida|falhou"}], "npcs" [{"nome","desc"}].
+- "sistema": janelas curtas opcionais, ex. "[ALERTA] ...".
+- "trabalho": "concluido" | "falhou" | "abandonado", SOMENTE quando o trabalho freelancer ativo terminar (o app paga e ajusta a reputação). Durante um trabalho com grupo FECHADO, narre o grupo (tanque, suporte, atacantes, coletor), o líder e o portão da vaga; com grupo em formação, o trabalho ainda não começou.
+- "guilda": nome da guilda, só se o jogador entrar oficialmente em uma.
+- "mapa": {"nome":"","tema":"masmorra|caverna|floresta|ruinas|gelo|vulcao|cidade","tamanho":"pequeno|medio|grande","pontos":["monstros|armadilha|tesouro|misterio|cacador"]} SOMENTE no momento em que o jogador ENTRAR num portão/masmorra ou numa área perigosa a ser explorada. O app mostra um mapa em grade e o jogador anda nele por conta própria.
+- "sairMapa": true SOMENTE quando o jogador sair dessa área.
+- Com mapa ativo (veja "mapa" no estado), não mova o jogador entre salas na narração: descreva só o que ele vê. Acontecimentos durante a exploração chegam como [EVENTO NO MAPA].
+- "memoria": 1 frase com o fato novo mais importante para lembrar depois (ou "").
+
+ESTADO ATUAL
+${estado()}
+
+HISTÓRICO RECENTE
+${hist}
+
+AÇÃO DO JOGADOR: ${acao}
+${cmb&&C?'\nMODO COMBATE: o jogador está lutando contra '+C.ini.filter(e=>e.pv>0).map(e=>e.nome).join(', ')+' (distância: '+cDist()+'). O que ele disse ou fez NÃO gasta ação e não muda números. Narre em 1 a 3 frases a reação dos inimigos e do ambiente. Não use efeitos, não inicie combate e deixe opcoes vazio.\n':''}
+Responda SOMENTE com JSON válido:
+{"narracao":"","sistema":[],"opcoes":["","","",""],"efeitos":{},"memoria":""}`;
+try{const r=await ask(prompt);aplicar(r,cmb)}catch(e){sys(e&&e.code==='not_granted'?'[SISTEMA] Permissão para o Mestre recusada. Toque em Tentar de novo para pedir outra vez.':'[SISTEMA] O Mestre não respondeu. Toque em Tentar de novo.');G.retry=acao}
+busy=false;save();renderAll()}
+
+function aplicar(r,cmb){G.retry=null;if(r.narracao)log('m',r.narracao);(r.sistema||[]).forEach(s=>s&&sys(s));if(cmb){if(r.memoria)G.fatos.push(String(r.memoria));return}const e=r.efeitos||{};const p=P();
+if(e.local)G.local=String(e.local);
+if(e.sairMapa&&G.mapa&&!C)sairMapa();if(e.mapa&&typeof e.mapa==='object'&&!C&&(!G.mapa||G.mapa.temp))criarMapa(e.mapa);
+if(+e.ouro){G.ouro=Math.max(0,(G.ouro||0)+Math.round(+e.ouro));sys('[SISTEMA] Ouro do Sistema '+sg(Math.round(+e.ouro)))}
+if(Number.isFinite(+e.dinheiro)&&+e.dinheiro){G.dinheiro=Math.max(0,G.dinheiro+(+e.dinheiro));sys('[SISTEMA] Dinheiro '+(e.dinheiro>0?'+':'−')+money(Math.abs(e.dinheiro)))}
+if(+e.pv){p.pv=Math.max(0,Math.min(pvMax(),p.pv+(+e.pv)));sys('[SISTEMA] PV '+sg(+e.pv))}
+if(+e.mp){p.mp=Math.max(0,Math.min(mpMax(),p.mp+(+e.mp)));sys('[SISTEMA] MP '+sg(+e.mp))}
+(e.itens||[]).forEach(i=>i&&i.nome&&addItem(String(i.nome),+i.qtd||1));
+(e.remover||[]).forEach(i=>i&&i.nome&&remItem(String(i.nome),+i.qtd||1));
+(e.equip||[]).forEach(q=>{if(!q||!q.nome)return;const gr=RK.includes(q.grau)?q.grau:'E';G.equipInv.push({...q,grau:gr});sys('[ITEM OBTIDO] '+q.nome+' · Grau '+gr+' · '+(q.qualidade||'Comum'))});
+(e.missoes||[]).forEach(m=>{if(!m||!m.nome)return;const x=G.missoes.find(y=>y.nome===m.nome);if(x)Object.assign(x,m);else G.missoes.push(m);sys('[MISSÃO] '+m.nome+' · '+(m.status||'ativa'))});
+(e.npcs||[]).forEach(n=>{if(!n||!n.nome)return;const x=G.npcs.find(y=>y.nome===n.nome);if(x)x.desc=n.desc;else G.npcs.push(n)});
+if(r.memoria){G.fatos.push(String(r.memoria));if(G.fatos.length>60)G.fatos.shift()}
+G.teste=null;G.opcoes=[];
+if(e.teste&&AT.includes(e.teste.atributo)){G.teste={a:e.teste.atributo,cd:+e.teste.cd||15,m:e.teste.motivo||''}}
+else if(Array.isArray(e.combate)&&e.combate.length){iniciarCombate(e.combate)}
+else G.opcoes=(r.opcoes||[]).filter(Boolean).slice(0,4);
+if(e.guilda){G.guilda=String(e.guilda);sys('[SISTEMA] Agora você é membro da guilda '+G.guilda+'.')}
+if(G.trabalho&&['concluido','falhou','abandonado'].includes(e.trabalho)){const t=G.trabalho;const ng=limparGrupo();if(ng)sys('[SISTEMA] '+ng+' cristal(is) do grupo entregues ao líder.');if(e.trabalho==='concluido'){G.dinheiro+=t.pag;G.rep=(G.rep||0)+1;sys('[ASSOCIAÇÃO] Trabalho concluído: '+t.titulo+'. Pagamento +'+money(t.pag)+'. Reputação freelancer '+G.rep+'.')}else{G.rep=Math.max(0,(G.rep||0)-1);sys('[ASSOCIAÇÃO] Trabalho '+(e.trabalho==='falhou'?'fracassado':'abandonado')+': '+t.titulo+'. Sem pagamento. Reputação '+G.rep+'.')}G.trabalho=null}
+if(+e.xp)ganharXP(+e.xp)}
+
+function addItem(n,q){const x=G.inv.find(i=>i.nome===n);if(x)x.qtd+=q;else G.inv.push({nome:n,qtd:q})}
+function remItem(n,q){const x=G.inv.find(i=>i.nome===n);if(!x)return false;x.qtd-=q;if(x.qtd<=0)G.inv.splice(G.inv.indexOf(x),1);return true}
+
+/* ---------- progressão ---------- */
+function ganharXP(x){const p=P();x=Math.round(x);if(x<=0)return;p.xp+=x;sys('[SISTEMA] +'+x+' XP');let up=0;
+while(p.xp>=XPN[p.rank]){p.xp-=XPN[p.rank];const a=pvMax(),b=mpMax();p.nv++;p.livres+=5;p.pv+=pvMax()-a;p.mp+=mpMax()-b;up=1;sys('[SUBIDA DE NÍVEL] Nível '+p.nv+'. +5 Pontos de Status Livres.');
+let nova=0;if(p.nv%3===0){G.pend=(G.pend||[]).concat('ativa');nova=1}if(p.nv%4===0){G.pend=(G.pend||[]).concat('passiva');nova=1}if(!nova)p.aprim++}
+if(up)gerarPendentes()}
+function checkRank(){const p=P();let i=ri(p.rank);while(i<RK.length-1){const nx=RK[i+1];const top=Math.max(...AT.map(at));if(soma()>=R[nx].min&&top>=R[p.rank].cap){p.rank=nx;i++;const nome=p.arvore&&(p.arvore[nx]||'');if(nome)p.classe=nome;sys('[SUBIDA DE RANK] Rank do Sistema: '+RN(nx)+'. Teto de atributo agora '+R[nx].cap+'.'+(nome?' Classe evoluída: '+nome+'.':'')+' Ninguém além de você sabe disso.');if('CBASN'.includes(nx))G.pend=(G.pend||[]).concat('evolucao')}else break}if(G.pend&&G.pend.length)gerarPendentes()}
+async function gerarPendentes(){if(!sample||!G.pend||!G.pend.length||G.gerando)return;G.gerando=1;const p=P();
+while(G.pend.length){const k=G.pend.shift();try{const r=await ask(k==='passiva'?promptPassiva():`RPG Solo Leveling. Crie ${k==='passiva'?'1 nova Habilidade Passiva':'1 nova Habilidade Ativa'+(k==='evolucao'?' de Evolução de Classe para o Rank '+RN(p.rank):'')} para ${p.nome} (${p.sexo||''}), classes ${p.classes.join(' + ')}, classe atual ${p.classe}, Rank ${RN(p.rank)}, nível ${p.nv}. Atributos ${JSON.stringify(p.attr)}. Ativas atuais: ${p.ativas.map(a=>a.nome).join(', ')||'nenhuma'}. Passivas: ${p.passivas.map(a=>a.nome).join(', ')||'nenhuma'}. Seja coerente e equilibrada, sem repetir.
+Responda SOMENTE JSON: ${k==='passiva'?'{"nome":"","efeito":"1 frase, efeito pequeno e concreto"}':'{"nome":"","tipo":"Leve|Média|Alta|Suprema|Rápida","kind":"dano|cura|buff|controle","atributo":"FOR|AGI|INT|PER","efeito":"1 frase"}'}`);
+if(k==='passiva'){if(!r.nome)throw 0;p.passivas.push({nome:r.nome,efeito:r.efeito,atributos:(r.atributos||[]).filter(x=>AT.includes(x)),arma:r.arma||'',nv:p.nv});sys('[NOVA PASSIVA] '+r.nome+': '+r.efeito)}else{const h={nome:r.nome,tipo:AB[r.tipo]?r.tipo:'Média',kind:['dano','cura','buff','controle'].includes(r.kind)?r.kind:'dano',atributo:AT.includes(r.atributo)?r.atributo:'INT',efeito:r.efeito};p.ativas.push(h);sys('[NOVA HABILIDADE] '+h.nome+' ('+h.tipo+'): '+h.efeito)}}catch(e){G.pend.unshift(k);break}}
+G.gerando=0;save();renderAll()}
+
+/* ---------- mundo ---------- */
+const BAIRROS=['Centro','Zona Norte','Zona Sul','Zona Leste','Zona Oeste','Porto','Distrito Industrial','Parque Central'];
+function gerarPortoes(){const i=ri(G.pc?P().rank:'E');G.portoes=[];for(let k=0;k<3;k++){const r=RK[Math.max(0,Math.min(6,i+pick([-1,0,0,0,1,1,2])))];const x=Math.random();G.portoes.push({id:G.dia+'-'+k,rank:r,tipo:x<.1?'Vermelho':x<.16?'Instável':'Comum',bairro:pick(BAIRROS),x:40+Math.random()*290,y:40+Math.random()*170})}}
+
+/* ---------- criação ---------- */
+let CR=null;
+function novo(n,g){slot=n;CR={step:0,nome:'',sexo:'',idade:'',pais:'Brasil',cidade:'',atual:'',classes:[],attr:{FOR:10,AGI:10,VIT:10,INT:10,PER:10},armas:[],armadura:'leve'};show('criar');renderCriar()}
+function renderCriar(){const el=$('#scrCriar');const s=CR.step;let h=`<div class="win"><div class="row sp"><h2 style="font-size:22px">Despertar</h2><span class="tag">Passo ${s+1} de 6</span></div>`;
+if(s===0){h+=`<p class="mu">Quem é você e de onde veio?</p><div style="display:grid;gap:10px"><label>Nome do caçador<input id="cNome" value="${esc(CR.nome)}" placeholder="Nome e sobrenome"></label><div><div style="margin-bottom:6px">Sexo</div><div class="g2"><button type="button" data-sx="Masculino" class="${CR.sexo==='Masculino'?'p':''}">Masculino</button><button type="button" data-sx="Feminino" class="${CR.sexo==='Feminino'?'p':''}">Feminino</button></div></div><label>Idade<input id="cIdade" type="number" inputmode="numeric" min="16" max="80" value="${esc(CR.idade)}" placeholder="De 16 a 80"></label><label>País de nascimento<input id="cPais" value="${esc(CR.pais)}"></label><label>Estado e cidade natal<input id="cCid" value="${esc(CR.cidade)}" placeholder="São Paulo, SP"></label><label>Cidade onde mora hoje (se for outra)<input id="cAt" value="${esc(CR.atual)}"></label><span id="cErr" style="color:var(--red)"></span></div>`}
+if(s===1){if(!CR.rol){const fam=d(6),ir=d(3),fin=d(20),sa=d(20);CR.rol={fam,ir,fin,sa}}const r=CR.rol;const FAM=['','Mora sozinho','Mora com um dos pais','Mora com pai e mãe','Pais + '+r.ir+' irmão(s)','Mãe ou pai solo + '+r.ir+' irmão(s)','Criado por avós ou tios'];const fin=r.fin<=3?'Miséria':r.fin<=8?'Pobre':r.fin<=14?'Classe baixa':r.fin<=18?'Classe média':r.fin===19?'Classe alta':'Rica';const sa=r.sa<=3?'Condição grave':r.sa<=8?'Condição crônica':'Saudável';CR.famTxt=FAM[r.fam];CR.fin=fin;CR.sa=sa;
+h+=`<p class="mu">O Sistema rolou a sua origem.</p><div class="g2"><div class="card"><div class="mu">Família 1d6</div><div class="dice">${r.fam}</div><div>${esc(FAM[r.fam])}</div></div><div class="card"><div class="mu">Finanças 1d20</div><div class="dice">${r.fin}</div><div>${fin}</div></div><div class="card"><div class="mu">Saúde 1d20</div><div class="dice">${r.sa}</div><div>${sa} <span class="mu">(${r.fam===1?'você':'um familiar'})</span></div></div><div class="card"><div class="mu">Mundo</div><div>A IA vai gerar família, Associação e as Top 10 guildas de ${esc(CR.pais)}.</div></div></div><button id="cRer" style="margin-top:10px">Rolar de novo</button>`}
+if(s===2){h+=`<p class="mu">Escolha 2 classes diferentes.</p><div class="g2">${Object.keys(CL).map(c=>`<button data-cl="${c}" class="${CR.classes.includes(c)?'p':''}">${c}<br><span class="mu">PV ${CL[c][0]} · MP ${CL[c][1]}</span></button>`).join('')}</div>`}
+if(s===3){const free=60-AT.reduce((a,k)=>a+CR.attr[k],0);h+=`<p class="mu">Distribua 10 pontos. Máximo 16 por atributo.</p><div class="row sp"><span>Pontos livres</span><span class="tag">${free}</span></div>${AT.map(k=>`<div class="at"><b class="t">${k}</b><span>${CR.attr[k]}</span><span class="mu">${sg(bonus(CR.attr[k]))} d20</span><span class="row"><button data-m="${k}" aria-label="Menos ${k}">−</button><button data-p="${k}" aria-label="Mais ${k}">+</button></span></div>`).join('')}`}
+if(s===4){h+=`<p class="mu">Escolha 2 armas (um par de adagas conta como 1) e 1 armadura. Arma fora das suas classes não soma Maestria.</p><div style="display:grid;gap:8px">${W.map(w=>{const fora=!w.cls.some(c=>CR.classes.includes(c));return`<button data-w="${w.id}" class="${CR.armas.includes(w.id)?'p':''}" style="text-align:left"><b>${w.nome}</b> <span class="mu">· ${w.dado?fmtD(...w.dado):'—'} ${w.attrs.join('/')}</span><br><span class="mu">${w.desc}${fora?' · fora das suas classes':''}</span></button>`}).join('')}</div><h3 style="margin:14px 0 8px">Armadura</h3><div style="display:grid;gap:8px">${Object.keys(ARMS).map(k=>`<button data-ar="${k}" class="${CR.armadura===k?'p':''}" style="text-align:left"><b>${ARMS[k].nome}</b> <span class="mu">· DEF ${sg(ARM.E[k][0]-(k==='pesada'?1:0))} / RD +${ARM.E[k][1]}${k==='pesada'?' · requer FOR 13':''}</span><br><span class="mu">Conjunto: ${ARMS[k].bonus}</span></button>`).join('')}</div><span id="cErr" style="color:var(--red)"></span>`}
+if(s===5){h+=`<p class="mu">O Sistema está gerando a sua família, o mundo e a sua classe.</p><div id="cGen" class="lr">Aguardando…</div>`}
+h+=`<div class="row sp" style="margin-top:16px">${s>0&&s<5?'<button id="cBack">Voltar</button>':'<span></span>'}${s<5?'<button id="cNext" class="p">Próximo</button>':''}</div></div>`;
+el.innerHTML=h;
+const nx=$('#cNext'),bk=$('#cBack');if(bk)bk.onclick=()=>{CR.step--;renderCriar()};
+if(s===0){el.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{CR.nome=$('#cNome').value;CR.idade=$('#cIdade').value;CR.pais=$('#cPais').value;CR.cidade=$('#cCid').value;CR.atual=$('#cAt').value;CR.sexo=b.dataset.sx;renderCriar()})}
+if(s===0)nx.onclick=()=>{CR.nome=$('#cNome').value.trim();CR.idade=$('#cIdade').value.trim();const ida=+CR.idade;if(!CR.sexo){$('#cErr').textContent='Escolha o sexo do personagem.';return}if(!Number.isInteger(ida)||ida<16||ida>80){$('#cErr').textContent='A idade deve ser um número de 16 a 80.';return}CR.pais=$('#cPais').value.trim();CR.cidade=$('#cCid').value.trim();CR.atual=$('#cAt').value.trim();if(!CR.nome||!CR.pais||!CR.cidade){$('#cErr').textContent='Preencha nome, país e cidade natal.';return}CR.step++;renderCriar()};
+if(s===1){$('#cRer').onclick=()=>{CR.rol=null;renderCriar()};nx.onclick=()=>{CR.step++;renderCriar()}}
+if(s===2){el.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{const c=b.dataset.cl;if(CR.classes.includes(c))CR.classes=CR.classes.filter(x=>x!==c);else if(CR.classes.length<2)CR.classes.push(c);renderCriar()});nx.onclick=()=>{if(CR.classes.length===2){CR.step++;renderCriar()}}}
+if(s===3){el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;const free=60-AT.reduce((a,x)=>a+CR.attr[x],0);if(free>0&&CR.attr[k]<16){CR.attr[k]++;renderCriar()}});el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(CR.attr[k]>10){CR.attr[k]--;renderCriar()}});nx.onclick=()=>{if(AT.reduce((a,k)=>a+CR.attr[k],0)===60){CR.step++;renderCriar()}}}
+if(s===4){el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=b.dataset.w;if(CR.armas.includes(id))CR.armas=CR.armas.filter(x=>x!==id);else if(CR.armas.length<2)CR.armas.push(id);renderCriar()});el.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{CR.armadura=b.dataset.ar;renderCriar()});nx.onclick=()=>{if(CR.armas.length!==2){$('#cErr').textContent='Escolha 2 armas.';return}if(CR.armadura==='pesada'&&CR.attr.FOR<13){$('#cErr').textContent='Placa exige FOR 13.';return}CR.step++;renderCriar();finalizar()}}}
+
+async function finalizar(){const g=base();G=g;const cb=CR.classes.map(c=>CL[c]);
+g.pc={nome:CR.nome,sexo:CR.sexo,idade:+CR.idade,classes:CR.classes.slice(),classe:CR.classes.join(' '),nv:1,xp:0,rank:'E',rankOf:'E',attr:{...CR.attr},livres:0,pvb:Math.ceil((cb[0][0]+cb[1][0])/2),mpb:Math.ceil((cb[0][1]+cb[1][1])/2),ativas:[],passivas:[],arvore:{},extr:false,armas:CR.armas.map(id=>{const w=W.find(x=>x.id===id);return{...w,grau:'E',qualidade:'Comum',fora:!w.cls.some(c=>CR.classes.includes(c))}}),peito:{grau:'E',peso:CR.armadura,nome:ARMS[CR.armadura].nome},conjunto:true,slots:{cabeca:{nome:'Capacete — '+ARMS[CR.armadura].nome},maos:{nome:'Luvas — '+ARMS[CR.armadura].nome},pes:{nome:'Botas — '+ARMS[CR.armadura].nome}},aprim:0};
+g.pc.pv=pvMax();g.pc.mp=mpMax();
+Object.assign(g,{pais:CR.pais,cidade:CR.cidade,local:CR.atual||CR.cidade,condicao:CR.fin,saude:CR.sa});
+g.inv=[{nome:'Poção de Cura (E)',qtd:2},{nome:'Poção de Mana (E)',qtd:1},{nome:'Kit do Caçador',qtd:1},{nome:'Licença de Caçador (Rank E)',qtd:1}];
+gerarPortoes();save();
+const won={'Miséria':[0,1e7],'Pobre':[3e5,0],'Classe baixa':[1e6,0],'Classe média':[5e6,0],'Classe alta':[3e7,0],'Rica':[2e8,0]}[CR.fin];
+const out=$('#cGen');
+if(!sample){out.textContent='A IA não está disponível nesta visualização: família, guildas, classe e habilidades ficam pendentes. Abra o app pelo Claude para gerar.';g.dinheiro=Math.round(won[0]*g.fator);g.pend=['ativa','passiva'];comecar();return}
+try{out.textContent='Gerando família, finanças e guildas…';
+const w=await ask(`RPG Solo Leveling. Gere o mundo inicial do jogador ${CR.nome} (${CR.sexo.toLowerCase()}, ${CR.idade} anos), nascido em ${CR.cidade}, ${CR.pais}; mora hoje em ${CR.atual||CR.cidade}.
+Rolagens: família = "${CR.famTxt}"; condição financeira = "${CR.fin}"; saúde = "${CR.sa}" (${CR.rol.fam===1?'aplica-se ao próprio jogador':'aplica-se a UM familiar sorteado'}).
+Regras: nomes típicos do país; idades dos familiares coerentes com a idade do jogador; cada familiar tem 1 chance em 6 de ser Caçador despertado (Rank E ou D). Condição grave = coma ou doença rara com despesa alta; crônica = despesa média. Associação de Caçadores do país e Top 10 guildas FICTÍCIAS (líderes fictícios, nunca pessoas reais; na Coreia do Sul pode usar as da obra). As do topo têm Rank S; as últimas, Rank A ou B. Converta o dinheiro de referência (${won[0]} wons${won[1]?' e dívida de '+won[1]+' wons':''}) para a moeda local.
+Responda SOMENTE JSON:
+{"moeda":"R$","fatorWon":0.004,"dinheiro":0,"divida":0,"familia":[{"nome":"","parentesco":"","idade":0,"ocupacao":"","personalidade":"","relacao":"","cacador":"","saude":""}],"saudeDesc":"1 frase","associacao":{"nome":"","sede":"","presidente":"","rank":""},"guildas":[{"pos":1,"nome":"","lider":"","rankLider":"S","classeLider":"","personalidade":"","sede":"","tamanho":"","forca":"","especialidade":"","reputacao":"","atitude":""}],"acompanhante":{"nome":"","relacao":"","idade":0,"desc":"1 frase: personalidade e por que veio junto"}}
+Se o jogador mora sozinho, "familia" lista só parentes vivos distantes (ou vazio).
+"acompanhante" é quem foi com o jogador ao Teste de Rank na Associação: de preferência um familiar da lista (mesmo nome); se ele mora sozinho, um amigo próximo original.`);
+Object.assign(g,{moeda:String(w.moeda||'R$').slice(0,4),fator:+w.fatorWon||0.004,dinheiro:Math.max(0,+w.dinheiro||0),familia:w.familia||[],saude:CR.sa+(w.saudeDesc?' — '+w.saudeDesc:''),assoc:w.associacao||{},guildas:(w.guildas||[]).slice(0,10),acomp:w.acompanhante&&w.acompanhante.nome?w.acompanhante:null});if(g.acomp)g.npcs.push({nome:g.acomp.nome,desc:(g.acomp.relacao||'')+' · '+(g.acomp.desc||'')});
+if(+w.divida)g.fatos.push('Dívida da família: '+money(+w.divida));
+out.textContent='Gerando a sua classe dupla e as primeiras habilidades…';
+const c=await ask(`RPG Solo Leveling. Classe dupla ${CR.classes.join(' + ')}, armas ${g.pc.armas.map(a=>a.nome).join(' e ')}, atributos ${JSON.stringify(CR.attr)}.
+Crie o nome da classe combinada para os Ranks E/D, C, B, A, S e Nacional (Monarca NUNCA é uma evolução; só existe por evento de história). Diga se a combinação pode extrair sombras (só se houver vertente necromântica/de sombras, como Mago ou Curandeiro com Assassino). Crie 1 Habilidade Ativa inicial (tipo Leve ou Média) ligada às armas e aos dois maiores atributos.
+Responda SOMENTE JSON: {"arvore":{"ED":"","C":"","B":"","A":"","S":"","N":""},"extracao":false,"ativa":{"nome":"","tipo":"Leve|Média","kind":"dano|cura|buff|controle","atributo":"FOR|AGI|INT|PER","efeito":"1 frase"}}`);
+const p=g.pc;p.arvore=c.arvore||{};p.classe=p.arvore.ED||p.classe;p.arvore.E=p.arvore.D=p.arvore.ED;p.extr=!!c.extracao;
+const a=c.ativa||{};if(!a.nome)throw 0;p.ativas=[{nome:a.nome,tipo:AB[a.tipo]?a.tipo:'Leve',kind:['dano','cura','buff','controle'].includes(a.kind)?a.kind:'dano',atributo:AT.includes(a.atributo)?a.atributo:'INT',efeito:a.efeito||''}];
+p.passivas=[];out.textContent='O narrador está criando a sua passiva…';G.pend=['passiva'];await gerarPendentes();
+comecar()}catch(e){out.textContent='A geração falhou. ';const b=document.createElement('button');b.textContent='Tentar de novo';b.onclick=()=>finalizar();out.appendChild(b)}}
+function comecar(){const p=P();const a=G.acomp;const as=(G.assoc&&G.assoc.nome)||'Associação de Caçadores';const fem=p.sexo==='Feminino';G.local=as+' · '+(G.cidade||'');G.trabalho=null;G.rep=0;G.mural=null;
+sys('[SISTEMA: PERFIL DO MUNDO] '+G.pais+' · '+G.cidade+' · '+G.condicao+' · '+G.saude);save();abrirJogo();
+mestre(`[INÍCIO] Abra a campanha com este enredo, em 3 a 4 parágrafos curtos (pode passar de 200 palavras):
+1) ${p.nome} (${fem?'caçadora':'caçador'}, ${p.idade||'?'} anos) acaba de sair da sala de Medição de Rank da ${as}, em ${G.cidade}${a?`, com ${a.nome} (${a.relacao}) esperando no saguão`:''}. O resultado no painel: Rank E, mana quase no mínimo. Mostre o peso disso.
+2) O funcionário entrega a Licença Rank E e explica, em falas, como funciona a vida de um Caçador sem guilda: trabalhar como FREELANCER, pegando vagas em grupos pelo mural da Associação ou em recrutamentos independentes de outros caçadores, com pagamento por raide.
+3) ${a?`${a.nome} reage ao resultado e`:'A pressão da vida real aparece:'} lembre a situação do estado (finanças: ${G.condicao}; saúde: ${G.saude}). No saguão, alguém ou o mural oferece a primeira vaga.
+4) Ao sair, uma janela azul que só ${fem?'ela':'ele'} vê: o Sistema desperta e ${fem?'a':'o'} chama de Jogador${fem?'a':''}.
+Dê 4 opções; pelo menos uma deve ser procurar trabalho freelancer (mural da Associação ou recrutador independente).`,true)}
+
+/* ---------- jogo ---------- */
+function show(w){['Menu','Criar','Jogo'].forEach(x=>$('#scr'+x).style.display=x.toLowerCase()===w?'':'none');$('#bMenu').style.display=w==='jogo'?'':'none';window.scrollTo(0,0)}
+function abrirJogo(){if(!G.equipInv)G.equipInv=[];show('jogo');tab='jogo';renderAll();if(G.pend&&G.pend.length)gerarPendentes()}
+const TABS=[['jogo','Jogo'],['trab','Trabalhos'],['status','Status'],['equip','Equipamento'],['itens','Inventário'],['loja','Loja'],['sombras','Sombras'],['missoes','Missões'],['mapa','Mapa'],['mundo','Mundo']];
+function renderAll(){if(!G||!G.pc)return;renderHUD();$('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</button>`).join('');$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mapa:pMapa,mundo:pMundo}[tab];$('#pane').innerHTML='';f($('#pane'))}
+function renderHUD(){const p=P(),pm=pvMax(),mm=mpMax(),xn=XPN[p.rank];$('#hud').innerHTML=`<div class="row sp"><div><div class="t" style="font-size:20px">${esc(p.nome)}</div><div class="mu">${p.sexo?esc(p.sexo)+', '+esc(p.idade)+' anos · ':''}${esc(p.classe)} · Nv.${p.nv} · ${esc(G.local)} · Dia ${G.dia}</div></div><div style="text-align:right"><span class="tag">Rank ${RN(p.rank)}</span><div class="mu" style="margin-top:4px">Oficial ${RN(p.rankOf)} · ${G.guilda?esc(G.guilda):'Freelancer'}</div></div></div>
+<div class="row sp mu"><span>PV ${p.pv}/${pm}</span><span>MP ${p.mp}/${mm}</span><span>XP ${p.xp}/${xn}</span></div>
+<div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="bar"><i style="width:${100*p.pv/pm}%;background:var(--red)"></i></div><div class="bar"><i style="width:${100*p.mp/mm}%;background:var(--mp)"></i></div><div class="bar"><i style="width:${100*p.xp/xn}%;background:var(--xp)"></i></div></div>
+<div class="row sp mu"><span>${esc(money(G.dinheiro))} · ${(G.ouro||0).toLocaleString('pt-BR')} ouro</span><span>DEF ${DEF()} · RD ${RD()} · Ini ${sg(INI())}</span></div>`}
+
+function logHTML(){return G.log.slice(-60).map(l=>`<div class="${{m:'lm',s:'ls',p:'lp',r:'lr'}[l.t]}">${esc(l.x)}</div>`).join('')}
+function pJogo(el){const p=P();let h=`<div class="win">${G.mapa?mapaPainel(false):''}<div id="log"${G.mapa?' style="max-height:34vh"':''}>${logHTML()}</div>`;
+if(busy)h+=`<div class="ls" style="margin-top:10px">O Mestre está narrando…</div>`;
+if(G.morto)h+=`<div class="ls" style="margin-top:10px;border-color:var(--red)">[SISTEMA] O Jogador morreu. Fim da jornada.</div>`;
+else if(C)h+=combatHTML();
+else if(G.teste&&!busy)h+=`<div class="card" style="margin-top:12px"><div class="t">Teste de ${G.teste.a} · CD ${G.teste.cd}</div><div class="mu">${esc(G.teste.m)}</div><div class="mu">d20 ${sg(bonus(at(G.teste.a)))} (${G.teste.a}) +${M()} (Maestria)</div><button id="bTeste" class="p" style="margin-top:8px;width:100%">Rolar d20</button></div>`;
+else if(!busy){h+=`<div id="opts">${G.opcoes.map((o,i)=>`<button data-o="${i}"><b>${i+1}.</b> ${esc(o)}</button>`).join('')}</div>`;
+if(G.retry)h+=`<button id="bRetry" class="p" style="margin-top:8px;width:100%">Tentar de novo</button>`;
+h+=`<form id="fAcao" class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="iAcao" placeholder="Escreva uma ação livre" autocomplete="off"><button class="p" type="submit">Enviar</button></form>
+<div class="row" style="margin-top:10px"><button id="bCurto">Descanso curto (${2-G.curtos})</button><button id="bLongo">Descanso longo</button></div>`}
+h+='</div>';el.innerHTML=h;ligarMapa();const lg=$('#log');lg.scrollTop=lg.scrollHeight;
+el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>mestre('Opção '+(+b.dataset.o+1)+': '+G.opcoes[+b.dataset.o]));
+const ff=$('#fFala');if(ff)ff.onsubmit=e=>{e.preventDefault();const v=$('#iFala').value.trim();if(v)mestre(v,false,true)};
+const f=$('#fAcao');if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#iAcao').value.trim();if(v)mestre(v)};
+const rt=$('#bRetry');if(rt)rt.onclick=()=>{const a=G.retry;G.retry=null;mestre(a,true)};
+const bt=$('#bTeste');if(bt)bt.onclick=()=>{const t=G.teste;const r=d20();const cb=t.a==='PER'?setOf('leve'):0;const tot=r.v+bonus(at(t.a))+M()+cb;const ok=r.v===20||(r.v!==1&&tot>=t.cd);log('r',`Teste de ${t.a}: ${r.t} ${sg(bonus(at(t.a)))} (${t.a}) +${M()} (Maestria)${cb?' +1 (couro)':''} = ${tot} vs CD ${t.cd} → ${ok?'SUCESSO':'FALHA'}${r.v===20?' (20 natural)':r.v===1?' (1 natural)':''}`);G.teste=null;mestre(`[RESULTADO DO TESTE] ${t.m}: ${ok?'sucesso':'falha'} (total ${tot} vs CD ${t.cd}). Narre a consequência.`,true)};
+const bc=$('#bCurto');if(bc)bc.onclick=()=>{if(G.curtos>=2){sys('[SISTEMA] Limite de descansos curtos atingido. Faça um descanso longo.');renderAll();return}G.curtos++;const a=Math.round(pvMax()*.25),b=Math.round(mpMax()*.3);p.pv=Math.min(pvMax(),p.pv+a);p.mp=Math.min(mpMax(),p.mp+b);sys(`[SISTEMA] Descanso curto: +${a} PV, +${b} MP.`);save();renderAll()};
+const bl=$('#bLongo');if(bl)bl.onclick=()=>{G.dia++;G.curtos=0;p.pv=pvMax();p.mp=mpMax();G.sombras.forEach(s=>s.pv=s.pvMax);gerarPortoes();const fe=esperaGrupo();if(!G.trabalho)sys('[ASSOCIAÇÃO] O mural de vagas freelancer foi atualizado.');sys(`[SISTEMA] Descanso longo. Dia ${G.dia}. PV e MP restaurados. Novos portões detectados na cidade.`);if(G.diaria<G.dia-1)sys('[ALERTA] A Missão Diária de ontem não foi cumprida.');if(fe){narrarTrabalho(G.trabalho)}else mestre('[DESCANSO LONGO] Amanhece o dia '+G.dia+'. Narre brevemente o novo dia.',true)}}
+
+function pStatus(el){const p=P();const cap=R[p.rank].cap;let h=`<div class="win"><div class="row sp"><h2 style="font-size:20px">Status</h2><span class="tag">${p.livres} pontos livres</span></div>
+${AT.map(k=>`<div class="at"><b class="t">${k}</b><span>${at(k)}${at(k)>=cap?' <span class="mu">teto</span>':''}</span><span class="mu">${sg(bonus(at(k)))} / +${dmgB(at(k))}</span><span class="row">${p.livres&&at(k)<cap?`<button data-p="${k}" aria-label="Mais ${k}">+</button>`:''}</span></div>`).join('')}
+<div class="g2" style="margin-top:12px"><div class="card"><div class="mu">Soma total</div><div class="dice" style="font-size:26px">${soma()}</div></div><div class="card"><div class="mu">Próximo Rank</div><div>${p.rank==='N'?'Rank máximo':`${RN(RK[ri(p.rank)+1])}: soma ${soma()}/${R[RK[ri(p.rank)+1]].min} · teto ${Math.max(...AT.map(at))}/${cap}`}</div></div><div class="card"><div class="mu">Maestria</div><div>+${M()}</div></div><div class="card"><div class="mu">Crítico</div><div>${critMin()}–20</div></div></div>
+<h3 style="margin:16px 0 8px">Árvore de evolução</h3><div class="mu">${['ED','C','B','A','S','N'].map(k=>`${k==='ED'?'E/D':RN(k)}: ${esc((p.arvore||{})[k]||'—')}`).join(' · ')}</div>
+<h3 style="margin:16px 0 8px">Habilidades ativas</h3><p class="mu" style="margin:-4px 0 8px">Toque numa habilidade para ver o efeito.</p>${p.ativas.map((a,i)=>`<div class="card" style="margin-bottom:8px"><button class="hb" data-bal="a${i}" aria-expanded="${balOpen==='a'+i}"><b>${esc(a.nome)}</b><span class="tag">${esc(a.tipo)} · ${abCost(a)} MP</span></button>${balOpen==='a'+i?balAtiva(a):''}${p.aprim?`<div class="row" style="margin-top:8px"><button data-ap="${i}:mais">+1 dado</button><button data-ap="${i}:desc">−20% MP</button><button data-ap="${i}:menos">−1 recarga</button></div>`:''}</div>`).join('')||'<p class="mu">Nenhuma.</p>'}
+${p.aprim?`<p class="mu">Você tem ${p.aprim} aprimoramento(s) para aplicar (máx. 3 por habilidade por Rank).</p>`:''}
+<h3 style="margin:16px 0 8px">Passivas</h3>${p.passivas.map((a,i)=>`<div class="card" style="margin-bottom:8px"><button class="hb" data-bal="p${i}" aria-expanded="${balOpen==='p'+i}"><b>${esc(a.nome)}</b><span class="tag">Passiva</span></button>${balOpen==='p'+i?balPassiva(a):''}</div>`).join('')||'<p class="mu">Nenhuma.</p>'}
+${G.pend&&G.pend.length?`<button id="bPend" class="p">Gerar habilidades pendentes (${G.pend.length})</button>`:''}</div>`;
+el.innerHTML=h;el.querySelectorAll('[data-bal]').forEach(b=>b.onclick=()=>{balOpen=balOpen===b.dataset.bal?null:b.dataset.bal;renderAll()});el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;if(p.livres>0&&at(k)<cap){const a=pvMax(),m=mpMax();p.attr[k]++;p.livres--;p.pv+=pvMax()-a;p.mp+=mpMax()-m;checkRank();save();renderAll()}});
+el.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.ap.split(':');const a=p.ativas[+i];a.ap=a.ap||{};const key=p.rank;a.ap[key]=(a.ap[key]||0);if(a.ap[key]>=3){sys('[SISTEMA] '+a.nome+' já tem 3 aprimoramentos neste Rank.');renderAll();return}a[k]=(a[k]||0)+1;a.ap[key]++;p.aprim--;sys('[SISTEMA] '+a.nome+' aprimorada.');save();renderAll()});
+const bp=$('#bPend');if(bp)bp.onclick=()=>gerarPendentes()}
+
+function balAtiva(a){const dd=abDice(a);return`<div class="bal" role="note"><div class="t" style="margin-bottom:4px">${esc(a.nome)}</div><div>${esc(a.efeito||'')}</div><div class="mu" style="margin-top:6px">${esc(a.tipo)} · ${esc(a.kind)} · atributo ${esc(a.atributo)} · ${abCost(a)} MP · recarga ${abCd(a)===99?'1 por combate':abCd(a)+' rodada(s)'}</div><div class="mu">${a.kind==='buff'?'Efeito: +2 nos ataques por 3 rodadas':a.kind==='cura'?'Cura: '+fmtD(...dd)+' +'+dmgB(at('INT'))+(hasW('cura')?' +2':''):'Dano: '+fmtD(...dd)+' '+sg(dmgB(at(a.atributo)))+' ('+a.atributo+')'+(a.kind==='controle'?' · pode atordoar':'')}</div></div>`}
+function balPassiva(a){return`<div class="bal" role="note"><div class="t" style="margin-bottom:4px">${esc(a.nome)}</div><div>${esc(a.efeito||'')}</div>${(a.atributos&&a.atributos.length)||a.arma?`<div class="mu" style="margin-top:6px">${a.atributos&&a.atributos.length?'Beneficia: '+a.atributos.map(esc).join(' e '):''}${a.arma?' · Arma: '+esc(a.arma):''}</div>`:''}</div>`}
+let balOpen=null;
+function wLine(w){if(!w)return'<span class="mu">[vazio]</span>';const i=wInfo(w);return`<b>${esc(w.nome)}</b> <span class="mu">(${esc(w.grau||'E')}/${esc(w.qualidade||'Comum')})</span><br><span class="mu">${i?`d20 ${sg(i.ab)} · ${fmtD(...i.dado)} ${sg(i.db)} (${i.k})`:esc(w.desc||'')}</span>`}
+function pEquip(el){const p=P(),a=armor();let h=`<div class="win"><h2 style="font-size:20px">[SISTEMA: EQUIPAMENTO]</h2>
+<div class="slotx"><span class="mu">Principal</span><div>${wLine(p.armas[0])}</div></div><div class="slotx"><span class="mu">Secundária</span><div>${wLine(p.armas[1])}</div></div>
+<div class="slotx"><span class="mu">Peitoral</span><div><b>${esc(p.peito.nome||'Peitoral')}</b> <span class="mu">(${p.peito.grau}, ${p.peito.peso}) DEF ${sg(a.df)} / RD +${a.rd}</span></div></div>
+${SLOTS.map(([k,n])=>`<div class="slotx"><span class="mu">${n}</span><div>${p.slots[k]?esc(p.slots[k].nome)+(p.slots[k].efeito?'<br><span class="mu">'+esc(p.slots[k].efeito)+'</span>':''):'<span class="mu">[vazio]</span>'}</div></div>`).join('')}
+<div class="slotx"><span class="mu">Conjunto</span><div>${p.conjunto?esc(ARMS[p.peito.peso].bonus):'<span class="mu">Incompleto</span>'}</div></div>
+<div class="g2" style="margin-top:10px"><div class="card">DEF <b>${DEF()}</b> · RD <b>${RD()}</b></div><div class="card">Iniciativa <b>${sg(INI())}</b></div></div>
+<button id="bSwap" style="margin-top:10px;width:100%">Trocar arma principal e secundária</button>
+<h3 style="margin:16px 0 8px">Itens de equipamento guardados</h3>${G.equipInv.map((q,i)=>`<div class="card" style="margin-bottom:8px"><b>${esc(q.nome)}</b> <span class="mu">· ${esc(q.slot)} · Grau ${esc(q.grau)} · ${esc(q.qualidade||'Comum')}</span><div class="mu">${esc(q.efeito||'')}</div>${q.slot==='arma'?`<div class="row" style="margin-top:6px"><button data-eq="${i}:0">Equipar como principal</button><button data-eq="${i}:1">Como secundária</button></div>`:`<button data-eq="${i}:x" style="margin-top:6px">Equipar</button>`}</div>`).join('')||'<p class="mu">Nada guardado. Itens vêm de masmorras, missões e do Sistema.</p>'}</div>`;
+el.innerHTML=h;$('#bSwap').onclick=()=>{p.armas.reverse();save();renderAll()};
+el.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const [i,w]=b.dataset.eq.split(':');const q=G.equipInv.splice(+i,1)[0];let old=null;
+if(q.slot==='arma'){const tp=['leve','pesada','distancia','foco'].includes(q.tipoArma)?q.tipoArma:'leve';const nw={nome:q.nome,grau:q.grau,qualidade:q.qualidade,desc:q.efeito,tipo:tp,attrs:[AT.includes(q.atributo)?q.atributo:(tp==='distancia'?'PER':tp==='foco'?'INT':'AGI')],dado:tp==='foco'?null:R[q.grau].dado.slice(),magia:tp==='foco'?1:0};old=p.armas[+w];p.armas[+w]=nw;if(old)G.equipInv.push({slot:'arma',nome:old.nome,grau:old.grau||'E',qualidade:old.qualidade,efeito:old.desc,tipoArma:old.tipo,atributo:(old.attrs||[])[0]})}
+else if(q.slot==='peitoral'){old=p.peito;p.peito={nome:q.nome,grau:q.grau,peso:['pano','leve','media','pesada'].includes(q.peso)?q.peso:'media'};p.conjunto=false;G.equipInv.push({slot:'peitoral',nome:old.nome,grau:old.grau,peso:old.peso,qualidade:'Comum'})}
+else{let k=q.slot==='anel'?(p.slots.anel1?'anel2':'anel1'):q.slot;if(!SLOTS.some(s=>s[0]===k))k='colar';old=p.slots[k];p.slots[k]={nome:q.nome,efeito:q.efeito};if(['cabeca','maos','pes'].includes(k))p.conjunto=false;if(old)G.equipInv.push({slot:k.startsWith('anel')?'anel':k,nome:old.nome,efeito:old.efeito,grau:'E'})}
+sys('[SISTEMA] Equipado: '+q.nome);save();renderAll()})}
+
+function pctPot(n){const g=(n.match(/\((\w)\)/)||[])[1]||'E';return 'ED'.includes(g)?.2:'CB'.includes(g)?.3:.4}
+const recOf=i=>i.rec||(/^Poção de Cura/.test(i.nome)?'pv':/^Poção de Mana/.test(i.nome)?'mp':'');
+function usarPocao(nome){const p=P();const x=G.inv.find(i=>i.nome===nome);if(!x)return false;const pc=x.pct||pctPot(nome);if(recOf(x)==='pv'){const v=Math.round(pvMax()*pc);p.pv=Math.min(pvMax(),p.pv+v);log('r',nome+': +'+v+' PV')}else{const v=Math.round(mpMax()*pc);p.mp=Math.min(mpMax(),p.mp+v);log('r',nome+': +'+v+' MP')}remItem(nome,1);return true}
+function pItens(el){const cr=G.inv.filter(i=>/^Cristal de mana/.test(i.nome)&&!i.grupo);const tot=cr.reduce((s,i)=>s+CRIS[(i.nome.match(/\((\w)\)/)||[])[1]||'E']*i.qtd*G.fator,0);const cg=carga(),cm=cargaMax(),ov=cg>cm;
+el.innerHTML=`<div class="win"><div class="row sp"><h2 style="font-size:20px">[SISTEMA: INVENTÁRIO]</h2><span class="tag">${esc(money(G.dinheiro))}</span></div>
+<div class="row sp mu" style="margin-top:10px"><span>Carga ${cg} / ${cm}${ov?' · SOBRECARREGADO':''}</span><span>Limite absoluto ${Math.round(cm*1.5)}</span></div><div class="bar" style="margin:4px 0 4px"><i style="width:${Math.min(100,100*cg/(cm*1.5))}%;background:${ov?'var(--red)':'var(--gold)'}"></i></div>
+<p class="mu" style="margin:0 0 8px">Carga máxima = 20 + FOR×2 + 5 por Rank do Sistema. Acima dela: −2 DEF, −2 Iniciativa e sem Movimento. Acima de 150%, nada novo entra.</p>
+${G.inv.map((i,k)=>`<div class="slotx" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(i.nome)} <span class="mu">x${i.qtd} · ${Math.round(pesoItem(i)*i.qtd*10)/10} de carga</span></span><span class="row" style="gap:6px">${recOf(i)&&!C?`<button data-u="${esc(i.nome)}">Usar</button>`:i.uso&&!C?`<button data-un="${esc(i.nome)}">Usar</button>`:''}${!i.grupo&&!/^Licença/.test(i.nome)&&!C?`<button data-dc="${k}" aria-label="Descartar 1 ${esc(i.nome)}">Descartar</button>`:''}</span>${i.efeito?`<span class="mu" style="grid-column:1/-1">${esc(i.efeito)}</span>`:''}${i.grupo?`<span class="mu" style="grid-column:1/-1">Pertence ao grupo: será entregue ao líder no fim do trabalho.</span>`:''}</div>`).join('')||'<p class="mu">Vazio.</p>'}
+${G.equipInv.length?`<div class="mu" style="margin-top:8px">Equipamentos guardados: ${Math.round(G.equipInv.reduce((s,q)=>s+pesoEquip(q),0)*10)/10} de carga (veja a aba Equipamento ou venda na Loja).</div>`:''}
+${cr.length?`<button id="bVender" class="p" style="margin-top:12px;width:100%">Vender os seus cristais de mana (${esc(money(tot))})</button>`:''}</div>`;
+el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{usarPocao(b.dataset.u);save();renderAll()});el.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{const it=G.inv.find(i=>i.nome===b.dataset.un);if(!it)return;remItem(it.nome,1);tab='jogo';mestre('Uso o item '+it.nome+' (efeito: '+(it.efeito||'')+'). Aplique o efeito na história.')});
+el.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{const it=G.inv[+b.dataset.dc];if(!it)return;remItem(it.nome,1);sys('[SISTEMA] Descartado: 1 '+it.nome+'.');save();renderAll()});
+const v=$('#bVender');if(v)v.onclick=()=>{cr.forEach(i=>remItem(i.nome,i.qtd));G.dinheiro+=Math.round(tot);sys('[SISTEMA] Cristais vendidos: +'+money(tot));save();renderAll()}}
+
+function mkShadow(nome,rank,tipo){const t=EN[rank];const m=tipo==='chefe'?5:tipo==='elite'?2:1;const pv=Math.round(t[0]*m*.8);return{nome,rank,tipo,patente:'Soldado',pat:0,kills:0,pvMax:pv,pv,atk:t[2]+(tipo==='chefe'?3:tipo==='elite'?2:0),def:t[1],d:[t[3],t[4]],b:t[5],rd:t[6]}}
+const PAT=['Soldado','Elite','Cavaleiro','Cavaleiro de Elite','Comandante','Marechal'];
+function pSombras(el){const p=P();el.innerHTML=`<div class="win"><div class="row sp"><h2 style="font-size:20px">Exército das sombras</h2><span class="tag">${G.sombras.length}/${shadowLimit()*3}</span></div><p class="mu">${p.extr?`Limite em combate: ${shadowLimit()} · Extração: 3 tentativas por alvo, após vencer o combate.`:'A sua classe ainda não extrai sombras. Uma evolução ou habilidade pode liberar isso.'}</p>${G.sombras.map(s=>`<div class="card" style="margin-bottom:8px"><div class="row sp"><b>${esc(s.nome)}</b><span class="tag">${RN(s.rank)} · ${esc(s.patente)}</span></div><div class="mu">PV ${s.pv}/${s.pvMax} · ataque ${sg(s.atk+s.pat)} · ${fmtD(...s.d)} +${s.b} · abates ${s.kills}</div></div>`).join('')}</div>`}
+
+function pMissoes(el){const done=G.diaria>=G.dia;el.innerHTML=`<div class="win"><h2 style="font-size:20px">[MISSÃO DIÁRIA]</h2><p class="mu">Prepare-se para ficar mais forte.</p>${['100 flexões','100 abdominais','100 agachamentos','Corrida de 10 km'].map(x=>`<div class="slotx" style="grid-template-columns:minmax(0,1fr) auto"><span>${x}</span><span class="tag">${done?'Concluído':'0/1'}</span></div>`).join('')}
+<p class="mu">Recompensa: recuperação total, +1 Ponto de Status Livre e 1 Caixa Aleatória. Penalidade: Zona de Penalidade.</p><button id="bDiaria" class="p" style="width:100%" ${done?'disabled':''}>${done?'Cumprida hoje':'Cumprir a Missão Diária'}</button>
+<h3 style="margin:16px 0 8px">Missões</h3>${G.missoes.map(m=>`<div class="card" style="margin-bottom:8px"><div class="row sp"><b>${esc(m.nome)}</b><span class="tag">${esc(m.status||'ativa')}</span></div><div class="mu">${esc(m.desc||'')}</div></div>`).join('')||'<p class="mu">Nenhuma missão ainda.</p>'}</div>`;
+const b=$('#bDiaria');if(b&&!done)b.onclick=()=>{const p=P();G.diaria=G.dia;p.livres++;p.pv=pvMax();p.mp=mpMax();addItem('Caixa Aleatória',1);sys('[MISSÃO DIÁRIA CONCLUÍDA] +1 Ponto de Status Livre. Recuperação total. Caixa Aleatória obtida.');tab='jogo';mestre('Cumpro a Missão Diária de treino do Sistema hoje.')}}
+
+function pMapa(el){const RC={E:'#7f8da8',D:'#4fd69c',C:'#4d94ff',B:'#a77bff',A:'#f3c24f',S:'#ff7a45',N:'#ff4d61'};const L=[['Casa',40,200],['Associação',180,40],['Mercado de cristais',300,200],['Hospital',90,70],['Sede da guilda nº 1',300,60]];
+el.innerHTML=`${G.mapa?'<div class="win" style="margin-bottom:12px">'+mapaPainel(true)+'</div>':''}<div class="win"><div class="row sp"><h2 style="font-size:20px">${esc(G.cidade||'Cidade')}</h2><span class="mu">Dia ${G.dia}</span></div>
+<svg viewBox="0 0 380 260" style="width:100%;margin-top:10px;border:1px solid #16285a;border-radius:8px;background:#050a16" role="img" aria-label="Mapa estilizado da cidade com portões">
+<path d="M0 130 H380 M190 0 V260 M0 60 L380 220" stroke="#132657" stroke-width="10" fill="none"/><path d="M0 240 C80 220 120 250 200 236 S330 220 380 240 V260 H0z" fill="#0a1a3a"/>
+${L.map((l,i)=>`<g data-l="${i}" style="cursor:pointer"><rect x="${l[1]-30}" y="${l[2]-14}" width="60" height="28" rx="4" fill="#0e1730" stroke="#2a4d9e"/><text x="${l[1]}" y="${l[2]+26}" fill="#bcd0f5" font-size="11" text-anchor="middle">${esc(l[0])}</text></g>`).join('')}
+${G.portoes.map((g,i)=>`<g data-g="${i}" style="cursor:pointer"><circle cx="${g.x}" cy="${g.y}" r="15" fill="${g.tipo==='Vermelho'?'#3a0a12':'#0b1c4d'}" stroke="${RC[g.rank]}" stroke-width="3"/><text x="${g.x}" y="${g.y+5}" fill="#fff" font-size="14" text-anchor="middle" font-family="Chakra Petch">${g.rank}</text></g>`).join('')}</svg>
+<div id="mapInfo" class="card" style="margin-top:10px">Toque num portão ou num local.</div></div>`;
+ligarMapa();const inf=$('#mapInfo');
+el.querySelectorAll('[data-g]').forEach(n=>n.onclick=()=>{const g=G.portoes[+n.dataset.g];inf.innerHTML=`<div class="row sp"><b>Portão Rank ${RN(g.rank)}</b><span class="tag">${g.tipo}</span></div><div class="mu">${esc(g.bairro)} · ${ri(g.rank)-ri(P().rank)>=2?'Muito acima do seu Rank do Sistema':ri(g.rank)>ri(P().rank)?'Acima do seu Rank':'Dentro do seu alcance'}</div><button id="bEntrar" class="p" style="margin-top:8px;width:100%">Ir até o portão</button>`;$('#bEntrar').onclick=()=>{tab='jogo';if(G.mapa)sairMapa();G.portalAtual={id:g.id,rank:g.rank,tipo:g.tipo};G.local='Portão '+g.rank+' · '+g.bairro;mestre(`Vou até o Portão Rank ${RN(g.rank)} (${g.tipo}) no bairro ${g.bairro} e tento entrar.`)}});
+el.querySelectorAll('[data-l]').forEach(n=>n.onclick=()=>{const l=L[+n.dataset.l];inf.innerHTML=`<b>${esc(l[0])}</b><button id="bIr" class="p" style="margin-top:8px;width:100%">Ir para lá</button>`;$('#bIr').onclick=()=>{tab='jogo';if(G.mapa)sairMapa();G.local=l[0];mestre('Vou até: '+l[0]+'.')}})}
+
+function pMundo(el){const a=G.assoc||{};el.innerHTML=`<div class="win"><h2 style="font-size:20px">Mundo</h2><p class="mu">${esc(G.pais)} · ${esc(G.cidade)} · ${esc(G.condicao)} · ${esc(G.saude)}</p>
+<h3 style="margin:14px 0 8px">Família</h3>${G.familia.map(f=>`<div class="card" style="margin-bottom:8px"><b>${esc(f.nome)}</b> <span class="mu">· ${esc(f.parentesco)}, ${esc(f.idade)} anos · ${esc(f.ocupacao)}</span><div class="mu">${esc(f.personalidade||'')} ${f.cacador?'· Caçador Rank '+esc(f.cacador):''} ${f.saude?'· '+esc(f.saude):''} · Relação: ${esc(f.relacao||'')}</div></div>`).join('')||'<p class="mu">Você mora sozinho.</p>'}
+<h3 style="margin:14px 0 8px">${esc(a.nome||'Associação de Caçadores')}</h3><p class="mu">${esc(a.sede||'')} · Presidente ${esc(a.presidente||'?')} (Rank ${esc(a.rank||'?')})</p>
+<h3 style="margin:14px 0 8px">Top 10 guildas</h3>${G.guildas.map(g=>`<div class="card" style="margin-bottom:8px"><div class="row sp"><b>${esc(g.pos)}. ${esc(g.nome)}</b><span class="tag">${esc(g.especialidade||'')}</span></div><div class="mu">Líder ${esc(g.lider)} (Rank ${esc(g.rankLider)}, ${esc(g.classeLider||'')}) · ${esc(g.sede||'')} · ${esc(g.forca||'')}</div><div class="mu">${esc(g.reputacao||'')} · Atitude: ${esc(g.atitude||'neutra')}</div></div>`).join('')||'<p class="mu">Ainda não geradas.</p>'}
+<h3 style="margin:14px 0 8px">NPCs conhecidos</h3>${G.npcs.map(n=>`<div class="slotx" style="grid-template-columns:120px minmax(0,1fr)"><b>${esc(n.nome)}</b><span class="mu">${esc(n.desc)}</span></div>`).join('')||'<p class="mu">Ninguém ainda.</p>'}</div>`}
+
+
+
+/* ---------- trabalhos freelancer ---------- */
+const PAY={E:5e5,D:2e6,C:8e6,B:3e7,A:1e8,S:5e8,N:1e9},RISCO={baixo:.7,'médio':1,alto:1.5};
+const PAPEIS={tanque:{n:'Tanque',share:1.1},atacante:{n:'Atacante',share:1},suporte:{n:'Suporte',share:1},coletor:{n:'Coletor',share:.4}};
+const PORD=['tanque','suporte','atacante','coletor'];
+function papelOk(k){const c=P().classes;if(k==='tanque')return c.includes('Tanque');if(k==='suporte')return c.includes('Curandeiro')||c.includes('Mago');return true}
+function pagVaga(v,k){return Math.round(PAY[v.rank]*G.fator*(RISCO[v.risco]||1)*PAPEIS[k||'atacante'].share*(v.mi||1)*(1+Math.min(.5,.05*(G.rep||0))))}
+function faltam(v){const f=[];PORD.forEach(k=>{if(k==='coletor')return;const s=v.slots[k];if(s[0]<s[1])f.push((s[1]-s[0])+' '+PAPEIS[k].n)});return f}
+function slotsTxt(v){return PORD.filter(k=>v.slots[k][1]>0).map(k=>`${PAPEIS[k].n} ${v.slots[k][0]}/${v.slots[k][1]}${k==='coletor'?' (opcional)':''}`).join(' · ')}
+function bloqVaga(v,k){if(G.trabalho)return'Você já tem um trabalho';if(C)return'Termine o combate primeiro';const s=v.slots[k];if(!s||s[0]>=s[1])return'Sem vaga de '+PAPEIS[k].n;if(!papelOk(k))return k==='tanque'?'Exige a classe Tanque':'Exige Curandeiro ou Mago';if(k!=='coletor'&&v.fonte==='Associação'&&ri(v.req)>ri(P().rankOf))return'A Associação exige Rank Oficial '+RN(v.req);return''}
+function normVaga(v,p){const top=Math.min(5,ri(p.rankOf)+2);const rk=RK.includes(v.rank)&&ri(v.rank)<=top?v.rank:p.rankOf;const sl={};PORD.forEach(k=>{const a=(v.slots||{})[k]||[0,0];let tot=Math.max(0,Math.min(6,+a[1]||0)),fil=Math.max(0,Math.min(tot,+a[0]||0));if((k==='tanque'||k==='suporte')&&tot<1)tot=1;if(k==='atacante'&&tot<2)tot=2;sl[k]=[Math.min(fil,tot),tot]});
+if(!PORD.some(k=>sl[k][0]<sl[k][1]))sl.atacante[0]=sl.atacante[1]-1;
+return{...v,fonte:v.fonte==='Independente'?'Independente':'Associação',rank:rk,req:RK.includes(v.req)?v.req:rk,risco:RISCO[v.risco]?v.risco:'médio',slots:sl,mi:v.fonte==='Independente'?+(0.8+Math.random()*.6).toFixed(2):1}}
+async function gerarMural(){const p=P();if(!sample){sys('[SISTEMA] O mural precisa da IA. Abra o app pelo Claude.');renderAll();return}G.muralBusy=1;renderAll();const n=Math.min(6,4+Math.floor((G.rep||0)/3));
+try{const r=await ask(`RPG Solo Leveling. Crie AGORA o mural de vagas freelancer do dia ${G.dia} em ${G.cidade}, ${G.pais}: ${n} vagas ORIGINAIS para formar grupos de raide.
+Jogador: ${p.nome}, Rank Oficial ${RN(p.rankOf)} (é o que os outros veem), classes ${p.classes.join(' + ')}, reputação ${G.rep||0}. Guildas: ${G.guildas.slice(0,10).map(g=>g.nome).join(', ')}. NPCs: ${G.npcs.slice(-8).map(x=>x.nome).join(', ')||'nenhum'}. Fatos: ${G.fatos.slice(-6).join(' | ')||'início'}.
+Regras do mundo:
+- Todo grupo precisa de pelo menos 1 Tanque e 1 Suporte para fechar; os Atacantes completam; o Coletor é opcional (alguém fraco que só recolhe cristais e carrega peso, e ganha menos).
+- Metade das vagas é da "Associação": ela mesma monta o grupo para um portão oficial; "req" é o Rank Oficial mínimo (portões do Rank Oficial do jogador ou 1 acima).
+- Metade é "Independente": um caçador LÍDER que já conseguiu a licença de um portão oficial na Associação e está recrutando o resto do grupo por conta própria. Ele decide quem entra (não confere o Rank à risca), define a divisão e pode ter intenções escondidas.
+- Em "slots", cada papel é [vagas já preenchidas, total]. Deixe sempre alguma vaga aberta; às vezes falta justamente o Tanque ou o Suporte.
+Responda SOMENTE JSON: {"vagas":[{"titulo":"","fonte":"Associação|Independente","lider":"nome, Rank, classe e jeito (independente) ou funcionário responsável (Associação)","licenca":"descrição curta da licença/portão","rank":"E","req":"E","risco":"baixo|médio|alto","local":"","slots":{"tanque":[0,1],"suporte":[0,1],"atacante":[2,3],"coletor":[0,1]},"grupo":"quem já está no grupo, em poucas palavras","descricao":"2 frases","detalhe":"1 frase que o jogador pode perceber (ou '')"}]}`);
+G.mural={dia:G.dia,vagas:(r.vagas||[]).filter(v=>v&&v.titulo).slice(0,6).map(v=>normVaga(v,p))};sys('[ASSOCIAÇÃO] Mural de vagas do dia '+G.dia+' disponível.')}catch(e){sys('[SISTEMA] O mural não respondeu. Tente de novo.')}
+G.muralBusy=0;save();renderAll()}
+function tentaFechar(t,ch){PORD.forEach(k=>{if(k==='coletor')return;const s=t.slots[k];while(s[0]<s[1]&&Math.random()<ch)s[0]++});return faltam(t).length===0}
+function narrarTrabalho(t){mestre(`[TRABALHO FREELANCER — GRUPO FECHADO] Vaga "${t.titulo}" (${t.fonte}). Líder/responsável: ${t.lider}. Licença: ${t.licenca||'portão oficial'}. Portão Rank ${RN(t.rank)} em ${t.local||'local a definir'}. Meu papel: ${PAPEIS[t.papel].n}. Composição: ${slotsTxt(t)}. ${t.slots.coletor[0]>0?'O grupo tem coletor.':'O grupo não tem coletor: cada um carrega os cristais.'} Risco: ${t.risco}. Grupo: ${t.grupo||''}. Pagamento combinado: ${money(t.pag)}. ${t.descricao||''} ${t.detalhe||''} Narre o encontro com o grupo completo e a preparação para entrar no portão.`,true)}
+function aceitar(i,k){const v=G.mural.vagas[i];if(bloqVaga(v,k))return;const t={...v,slots:JSON.parse(JSON.stringify(v.slots)),papel:k,pag:pagVaga(v,k),dia:G.dia,espera:0};t.slots[k][0]++;G.mural.vagas.splice(i,1);
+log('p','Aceito a vaga "'+v.titulo+'" como '+PAPEIS[k].n+'.');const ok=faltam(t).length===0||tentaFechar(t,.65);t.fechado=ok;G.trabalho=t;G.local=v.local||G.local;
+if(ok){sys('[ASSOCIAÇÃO] Grupo fechado: '+v.titulo+' · '+slotsTxt(t)+' · pagamento '+money(t.pag)+'.');tab='jogo';narrarTrabalho(t)}else{sys('[ASSOCIAÇÃO] Você entrou no grupo "'+v.titulo+'", mas ainda faltam: '+faltam(t).join(', ')+'. O grupo pode fechar até o próximo descanso longo (cancela após 2 dias).');save();renderAll()}}
+function esperaGrupo(){const t=G.trabalho;if(!t||t.fechado)return'';t.espera++;if(tentaFechar(t,.8)){t.fechado=true;sys('[ASSOCIAÇÃO] O grupo "'+t.titulo+'" fechou: '+slotsTxt(t)+'.');return' O grupo freelancer "'+t.titulo+'" fechou e marcou a entrada no portão para hoje.'}
+if(t.espera>=2){sys('[ASSOCIAÇÃO] O grupo "'+t.titulo+'" não fechou e foi cancelado. Sem penalidade.');G.trabalho=null;return''}sys('[ASSOCIAÇÃO] O grupo "'+t.titulo+'" ainda procura: '+faltam(t).join(', ')+'.');return''}
+function pTrab(el){const p=P(),M=G.mural,ok=M&&M.dia===G.dia,t=G.trabalho;
+el.innerHTML=`<div class="win"><div class="row sp"><h2 style="font-size:20px">Trabalhos freelancer</h2><span class="tag">Reputação ${G.rep||0}</span></div>
+<p class="mu">${G.guilda?'Membro da guilda '+esc(G.guilda)+'.':'Sem guilda: você entra em grupos avulsos.'} Rank Oficial ${RN(p.rankOf)}. Um grupo só fecha com pelo menos 1 Tanque e 1 Suporte. O Coletor é opcional: luta pouco, ganha 40% e leva os cristais.</p>
+<div class="row" style="gap:6px;margin-bottom:10px">${PORD.map(k=>`<span class="tag" style="${papelOk(k)?'':'opacity:.45'}">${PAPEIS[k].n} ×${PAPEIS[k].share}</span>`).join('')}</div>
+${t?`<div class="card" style="border-color:var(--gl);margin-bottom:12px"><div class="row sp"><b>${t.fechado?'Trabalho ativo':'Grupo em formação'}: ${esc(t.titulo)}</b><span class="tag">${esc(t.fonte)}</span></div><div class="mu">Seu papel: ${PAPEIS[t.papel].n} · ${esc(t.lider||'')} · Portão Rank ${RN(t.rank)} · ${esc(money(t.pag))}</div><div class="mu">${slotsTxt(t)}${t.fechado?'':' · faltam '+faltam(t).join(', ')}</div><div class="mu">${t.fechado?'O Mestre encerra o trabalho na história.':'Faça um descanso longo para ver se o grupo fecha.'} Abandonar custa 1 de reputação${t.fechado?'':' (sem custo antes de fechar)'}.</div><button id="bAband" style="margin-top:8px">${G.confAb?'Confirmar saída':'Sair do grupo'}</button></div>`:''}
+${G.muralBusy?'<div class="ls">Consultando o mural e os recrutadores…</div>':!ok?'<button id="bMural" class="p" style="width:100%">Consultar o mural de hoje</button>':''}
+${ok?M.vagas.map((v,i)=>`<div class="card" style="margin-bottom:8px"><button class="hb" data-vg="${i}"><span><b>${esc(v.titulo)}</b><br><span class="mu">Portão Rank ${RN(v.rank)} · risco ${esc(v.risco)} · faltam ${esc(faltam(v).join(', ')||'só coletor')}</span></span><span class="tag">${esc(v.fonte)}</span></button>${balOpen==='v'+i?`<div class="bal"><div>${esc(v.descricao)}</div><div class="mu" style="margin-top:6px">${v.fonte==='Independente'?'Líder':'Responsável'}: ${esc(v.lider||'')}<br>Licença: ${esc(v.licenca||'')}<br>Grupo: ${esc(v.grupo||'')}<br>Composição: ${slotsTxt(v)}<br>Local: ${esc(v.local||'')}<br>Requisito: Rank Oficial ${RN(v.req)}${v.fonte==='Independente'?' (o líder decide)':''}${v.detalhe?'<br>Você nota: '+esc(v.detalhe):''}</div></div>`:''}<div style="display:grid;gap:6px;margin-top:8px">${PORD.filter(k=>v.slots[k][0]<v.slots[k][1]).map(k=>{const why=bloqVaga(v,k);return`<button data-ac="${i}:${k}" ${why?'disabled':''} style="text-align:left"><b>Entrar como ${PAPEIS[k].n}</b> · ${esc(money(pagVaga(v,k)))}${why?`<br><span class="mu">${esc(why)}</span>`:''}</button>`}).join('')}</div></div>`).join('')||'<p class="mu">Nenhuma vaga restante hoje.</p>':''}</div>`;
+const b=$('#bMural');if(b)b.onclick=gerarMural;
+const ab=$('#bAband');if(ab)ab.onclick=()=>{if(!G.confAb){G.confAb=1;renderAll();return}G.confAb=0;const x=G.trabalho;G.trabalho=null;limparGrupo();if(x.fechado){G.rep=Math.max(0,(G.rep||0)-1);sys('[ASSOCIAÇÃO] Trabalho abandonado: '+x.titulo+'. Reputação '+G.rep+'.');tab='jogo';mestre('[TRABALHO ABANDONADO] Desisto do trabalho "'+x.titulo+'". Narre a reação do líder e do grupo.',true)}else{sys('[ASSOCIAÇÃO] Você saiu do grupo em formação "'+x.titulo+'".');save();renderAll()}};
+el.querySelectorAll('[data-vg]').forEach(x=>x.onclick=()=>{balOpen=balOpen==='v'+x.dataset.vg?null:'v'+x.dataset.vg;renderAll()});
+el.querySelectorAll('[data-ac]').forEach(x=>x.onclick=()=>{const [i,k]=x.dataset.ac.split(':');aceitar(+i,k)})}
+
+/* ---------- carga ---------- */
+const PCR={E:1,D:1.5,C:2,B:3,A:4,S:5,N:6};
+function pesoItem(i){const n=i.nome;const m=n.match(/^Cristal de mana \((\w)\)/);if(m)return PCR[m[1]]||1;if(/^Licença/.test(n))return 0;if(/^Kit do Caçador/.test(n))return 3;if(i.rec||/^Poção/.test(n))return .5;if(/Caixa/.test(n))return 1;return i.peso!=null?i.peso:.5}
+function pesoEquip(q){if(q.slot==='arma')return q.tipoArma==='pesada'?6:q.tipoArma==='foco'?2:3;if(q.slot==='peitoral')return{pano:2,leve:4,media:8,pesada:12}[q.peso]||6;if(['colar','anel','anel1','anel2'].includes(q.slot))return .2;return 1.5}
+const carga=()=>Math.round((G.inv.reduce((s,i)=>s+pesoItem(i)*i.qtd,0)+(G.equipInv||[]).reduce((s,q)=>s+pesoEquip(q),0))*10)/10;
+const cargaMax=()=>20+at('FOR')*2+5*ri(P().rank);
+const sobre=()=>G&&G.pc&&carga()>cargaMax();
+function cabe(w){return carga()+w<=cargaMax()*1.5}
+function limparGrupo(){const n=G.inv.filter(i=>i.grupo).reduce((s,i)=>s+i.qtd,0);G.inv=G.inv.filter(i=>!i.grupo);return n}
+function dropCristal(e){const t=G.trabalho;const nome='Cristal de mana ('+e.rank+')';
+if(t&&t.fechado){if(t.slots.coletor[0]>0&&t.papel!=='coletor'){log('r','O coletor do grupo recolhe o cristal de '+e.nome+'.');return}const q=t.papel==='coletor'?3:1;const gn=nome+' — do grupo';const w=PCR[e.rank]*q;if(!cabe(w)){sys('[ALERTA] Carga no limite: o cristal de '+e.nome+' ficou para trás.');return}const x=G.inv.find(i=>i.nome===gn);if(x)x.qtd+=q;else G.inv.push({nome:gn,qtd:q,grupo:1});log('r',`Você guarda ${q} cristal(is) do grupo (+${w} de carga).`);return}
+if(!cabe(PCR[e.rank])){sys('[ALERTA] Carga no limite: o cristal de '+e.nome+' ficou para trás.');return}addItem(nome,1)}
+
+/* ---------- loja ---------- */
+const PB={E:100,D:300,C:1000,B:3000,A:10000,S:30000,N:100000},PQ={Comum:1,Incomum:2,Raro:4,'Épico':10};
+const preco=i=>Math.round(PB[i.grau]*(PQ[i.qualidade]||1)*(i.categoria==='consumivel'?.5:1));
+const CATS=['consumivel','arma','peitoral','cabeca','maos','pes','colar','anel'];
+async function gerarLoja(){const p=P();if(!sample){sys('[SISTEMA] A Loja precisa da IA. Abra o app pelo Claude.');renderAll();return}G.lojaBusy=1;renderAll();const t=top2();
+try{const r=await ask(`RPG Solo Leveling. Você é a Loja do Sistema. Crie AGORA o estoque de hoje: 6 itens ORIGINAIS (nada da obra), ligados à aventura recente e ao jogador.
+Jogador: ${p.nome}, classe ${p.classe} (${p.classes.join(' + ')}), Rank do Sistema ${RN(p.rank)}, nível ${p.nv}, armas ${armasTxt()}, maiores atributos ${t[0]} e ${t[1]}.
+Aventura recente: local ${G.local}; fatos: ${G.fatos.slice(-8).join(' | ')||'início da jornada'}; inimigos e cenas: ${G.log.filter(l=>l.t==='m').slice(-3).map(l=>l.x.slice(0,300)).join(' / ')}.
+Regras: grau no máximo ${RN(p.rank)==='Nacional'?'S':p.rank} (1 item pode ser 1 grau acima); qualidade Comum, Incomum ou Raro${ri(p.rank)>=2?' (no máximo 1 Épico)':''}; pelo menos 2 consumíveis (recupera "pv" ou "mp", ou efeito narrativo com recupera "") e pelo menos 2 equipamentos que combinem com a classe, as armas e os dois maiores atributos. Efeitos pequenos e concretos, com número.
+Responda SOMENTE JSON: {"itens":[{"nome":"","categoria":"consumivel|arma|peitoral|cabeca|maos|pes|colar|anel","grau":"E","qualidade":"Comum|Incomum|Raro|Épico","efeito":"1 frase","recupera":"pv|mp|","tipoArma":"leve|pesada|distancia|foco","atributo":"FOR|AGI|INT|PER","peso":"pano|leve|media|pesada"}]}`);
+const lim=Math.min(ri(p.rank)+1,5);G.loja={dia:G.dia,itens:(r.itens||[]).filter(i=>i&&i.nome&&CATS.includes(i.categoria)).slice(0,8).map(i=>({...i,grau:RK.includes(i.grau)&&ri(i.grau)<=lim?i.grau:p.rank==='N'?'S':p.rank,qualidade:PQ[i.qualidade]?i.qualidade:'Comum'}))};sys('[LOJA DO SISTEMA] Estoque do dia '+G.dia+' disponível.')}catch(e){sys('[SISTEMA] A Loja não respondeu. Tente de novo.')}
+G.lojaBusy=0;save();renderAll()}
+function comprar(i){const it=G.loja.itens[i];const v=preco(it);if((G.ouro||0)<v)return;const w=it.categoria==='consumivel'?.5:pesoEquip({slot:it.categoria,tipoArma:it.tipoArma,peso:it.peso});if(!cabe(w)){sys('[LOJA DO SISTEMA] Carga no limite: libere espaço antes de comprar.');renderAll();return}G.ouro-=v;G.loja.itens.splice(i,1);
+if(it.categoria==='consumivel'){const g=it.grau;const x=G.inv.find(y=>y.nome===it.nome);if(x)x.qtd++;else G.inv.push({nome:it.nome,qtd:1,efeito:it.efeito,rec:['pv','mp'].includes(it.recupera)?it.recupera:'',pct:'ED'.includes(g)?.2:'CB'.includes(g)?.3:.4,uso:!['pv','mp'].includes(it.recupera)})}
+else G.equipInv.push({slot:it.categoria,nome:it.nome,grau:it.grau,qualidade:it.qualidade,efeito:it.efeito,tipoArma:it.tipoArma,atributo:it.atributo,peso:it.peso});
+sys('[LOJA DO SISTEMA] Comprado: '+it.nome+' por '+v+' de ouro.');save();renderAll()}
+function pLoja(el){const p=P();const L=G.loja;const ok=L&&L.dia===G.dia;
+el.innerHTML=`<div class="win"><div class="row sp"><h2 style="font-size:20px">[LOJA DO SISTEMA]</h2><span class="tag">${(G.ouro||0).toLocaleString('pt-BR')} ouro</span></div><p class="mu">Os itens são criados pelo Sistema a cada dia, de acordo com a sua aventura. O Ouro vem de monstros derrotados e de missões do Sistema.</p>
+${G.lojaBusy?'<div class="ls">O Sistema está montando o estoque…</div>':!ok?`<button id="bLoja" class="p" style="width:100%">${L?'Abrir o estoque de hoje':'Abrir a Loja'}</button>`:''}
+${ok?L.itens.map((it,i)=>{const v=preco(it);const acima=ri(it.grau)>ri(p.rank);return`<div class="card" style="margin-bottom:8px"><button class="hb" data-li="${i}"><b>${esc(it.nome)}</b><span class="tag">${v.toLocaleString('pt-BR')} ouro</span></button>${balOpen==='l'+i?`<div class="bal"><div class="t">${esc(it.nome)}</div><div>${esc(it.efeito)}</div><div class="mu" style="margin-top:6px">${esc(it.categoria)} · Grau ${esc(it.grau)} · ${esc(it.qualidade)}${it.categoria==='arma'?' · '+esc(it.tipoArma||'')+' '+esc(it.atributo||''):''}${it.categoria==='peitoral'?' · '+esc(it.peso||''):''}${acima?' · acima do seu Rank: −2 e efeitos bloqueados':''}</div></div>`:''}<button data-buy="${i}" style="width:100%;margin-top:8px" ${(G.ouro||0)<v?'disabled':''}>Comprar</button></div>`}).join('')||'<p class="mu">Estoque esgotado. Volta amanhã.</p>':''}
+${G.equipInv.length?`<h3 style="margin:14px 0 8px">Vender equipamento guardado (30%)</h3>${G.equipInv.map((q,i)=>`<div class="slotx" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(q.nome)} <span class="mu">${esc(q.grau||'E')}</span></span><button data-sell="${i}">${Math.round(preco({grau:RK.includes(q.grau)?q.grau:'E',qualidade:q.qualidade,categoria:'x'})*.3)} ouro</button></div>`).join('')}`:''}</div>`;
+const b=$('#bLoja');if(b)b.onclick=gerarLoja;
+el.querySelectorAll('[data-li]').forEach(x=>x.onclick=()=>{balOpen=balOpen==='l'+x.dataset.li?null:'l'+x.dataset.li;renderAll()});
+el.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>comprar(+x.dataset.buy));
+el.querySelectorAll('[data-sell]').forEach(x=>x.onclick=()=>{const q=G.equipInv.splice(+x.dataset.sell,1)[0];const v=Math.round(preco({grau:RK.includes(q.grau)?q.grau:'E',qualidade:q.qualidade,categoria:'x'})*.3);G.ouro=(G.ouro||0)+v;sys('[LOJA DO SISTEMA] Vendido: '+q.nome+' por '+v+' de ouro.');save();renderAll()})}
+
+/* ---------- mapa tático (portões e áreas de perigo) ---------- */
+const ARTE={}; /* banco de imagens: tema (chão) ou tema+'_parede' -> url de imagem enviada ao app */
+const TEMAS={masmorra:{n:'Masmorra',c1:'#1b2238',c2:'#202944',pa:'#363f5e',to:'#56648c',de:'#2d6bff',ag:'#123a6b'},
+caverna:{n:'Caverna',c1:'#2a2119',c2:'#31261c',pa:'#46372a',to:'#6b553d',de:'#4fd6c8',ag:'#14425e'},
+floresta:{n:'Floresta',c1:'#17301c',c2:'#1b3820',pa:'#0c2010',to:'#2f6b3a',de:'#9be37a',ag:'#174d6b'},
+ruinas:{n:'Ruínas',c1:'#29292f',c2:'#303037',pa:'#4a4853',to:'#6e6b7a',de:'#c9a96e',ag:'#1e3f55'},
+gelo:{n:'Gelo',c1:'#1d3346',c2:'#223c52',pa:'#6f97b8',to:'#cfe6ff',de:'#aaeeff',ag:'#8fd0ff'},
+vulcao:{n:'Vulcão',c1:'#2b1512',c2:'#321a15',pa:'#4a2018',to:'#7a3424',de:'#ff7a45',ag:'#ff5a1f'},
+cidade:{n:'Cidade',c1:'#22252c',c2:'#272b33',pa:'#3b4150',to:'#5a6275',de:'#f3c24f',ag:'#1f3a55'}};
+const EVTXT={monstros:'monstros (emboscada ou grupo patrulhando)',armadilha:'uma armadilha ou perigo do ambiente',tesouro:'algo valioso (baú, cristais ou item)',misterio:'algo estranho e misterioso',cacador:'outro caçador ou grupo de caçadores',chefe:'a sala do CHEFE do portão',ruido:'um som ou sinal de perigo próximo',achado:'um detalhe do ambiente (pista, restos, marcas)'};
+const MS=24;let andarT=null;
+function rng(s){s=(s>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+const mWalk=(m,x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h&&(m.t[y][x]==='.'||m.t[y][x]==='E');
+const cheb=(a,b,x,y)=>Math.max(Math.abs(a-x),Math.abs(b-y));
+function mNb(m,x,y){const r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(!mWalk(m,nx,ny))continue;if(dx&&dy&&(!mWalk(m,x+dx,y)||!mWalk(m,x,y+dy)))continue;r.push([nx,ny])}return r}
+function mBfs(m,sx,sy,blk){const n=m.w*m.h,d=new Int16Array(n).fill(-1),p=new Int32Array(n).fill(-1);const q=[sy*m.w+sx];d[q[0]]=0;
+for(let i=0;i<q.length;i++){const k=q[i],x=k%m.w,y=(k/m.w)|0;for(const [nx,ny] of mNb(m,x,y)){const j=ny*m.w+nx;if(d[j]>=0||(blk&&blk.has(j)))continue;d[j]=d[k]+1;p[j]=k;q.push(j)}}return{d,p}}
+function temaDoLocal(){const l=(G.local||'').toLowerCase();return /florest|mata|bosque|selva/.test(l)?'floresta':/cavern|mina|gruta/.test(l)?'caverna':/gelo|neve|glacial/.test(l)?'gelo':/vulc|lava|fogo|inferno/.test(l)?'vulcao':/ruína|ruina|templo|castelo/.test(l)?'ruinas':/portão|portao|masmorra|calabou/.test(l)?'masmorra':'cidade'}
+function gerarMapa(o){const tema=TEMAS[o.tema]?o.tema:'masmorra';const [w,h]=o.arena?[13,10]:o.tamanho==='pequeno'?[20,14]:o.tamanho==='grande'?[34,22]:[26,18];
+const R=rng(Math.floor(Math.random()*1e9)),ri2=(a,b)=>a+Math.floor(R()*(b-a+1));const g=[...Array(h)].map(()=>Array(w).fill('#'));const rooms=[];
+if(o.arena){for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)g[y][x]='.';for(let k=0;k<6;k++){const x=ri2(3,w-3),y=ri2(1,h-2);g[y][x]='#'}rooms.push({x:1,y:Math.floor(h/2),w:1,h:1})}
+else{for(let t=0;t<300&&rooms.length<Math.floor(w*h/55);t++){const rw=ri2(4,8),rh=ri2(4,6),x=ri2(1,w-rw-1),y=ri2(1,h-rh-1);if(rooms.some(r=>x<r.x+r.w+1&&x+rw+1>r.x&&y<r.y+r.h+1&&y+rh+1>r.y))continue;rooms.push({x,y,w:rw,h:rh})}
+rooms.sort((a,b)=>a.x-b.x);rooms.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)g[y][x]='.'});
+const c=r=>[r.x+(r.w>>1),r.y+(r.h>>1)];const tunel=(a,b)=>{const [x1,y1]=c(a),[x2,y2]=c(b);if(R()<.5){for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)g[y1][x]='.';for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++)g[y][x2]='.'}else{for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++)g[y][x1]='.';for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)g[y2][x]='.'}};
+for(let i=1;i<rooms.length;i++)tunel(rooms[i-1],rooms[i]);if(rooms.length>4)tunel(rooms[0],rooms[2]);
+rooms.slice(1,-1).forEach(r=>{if(R()<.45){const x=r.x+1+ri2(0,r.w-3),y=r.y+1+ri2(0,r.h-3);g[y][x]='~';if(g[y][x+1]==='.'&&x+1<r.x+r.w-1)g[y][x+1]='~'}})}
+const c0=[rooms[0].x+(rooms[0].w>>1),rooms[0].y+(rooms[0].h>>1)];g[c0[1]][c0[0]]='E';
+const ev=[];if(!o.arena){const last=rooms[rooms.length-1];ev.push({x:last.x+(last.w>>1),y:last.y+(last.h>>1),tipo:'chefe',ok:0});
+const extra=(Array.isArray(o.pontos)?o.pontos:[]).filter(t=>EVTXT[t]&&t!=='chefe');rooms.slice(1,-1).forEach((r,i)=>{if(R()<.8){const t=extra[i]||['monstros','monstros','armadilha','tesouro','misterio','cacador','monstros'][ri2(0,6)];let x,y,k=0;do{x=ri2(r.x,r.x+r.w-1);y=ri2(r.y,r.y+r.h-1)}while(g[y][x]!=='.'&&k++<20);ev.push({x,y,tipo:t,ok:0})}})}
+return{nome:String(o.nome||'Área desconhecida').slice(0,60),tema,rank:RK.includes(o.rank)?o.rank:'E',w,h,t:g.map(r=>r.join('')),px:c0[0],py:c0[1],ev,vis:'0'.repeat(w*h),trava:0,passos:0,ult:0,trail:[]}}
+function revelar(m,x,y,r){x=x??m.px;y=y??m.py;r=r||4;const a=m.vis.split('');for(let j=Math.max(0,y-r);j<=Math.min(m.h-1,y+r);j++)for(let i=Math.max(0,x-r);i<=Math.min(m.w-1,x+r);i++)if((i-x)**2+(j-y)**2<=r*r+1)a[j*m.w+i]='1';m.vis=a.join('')}
+function criarMapa(o){const pa=G.portalAtual;const id=String((pa&&pa.id)||o.nome||'area');G.mapas=G.mapas||{};
+if(!o.arena&&G.mapas[id]){G.mapa=G.mapas[id];delete G.mapas[id];G.mapa.trava=0;sys('[SISTEMA] Mapa recuperado: '+G.mapa.nome+'.');return}
+const m=gerarMapa({...o,rank:(pa&&pa.rank)||(G.trabalho&&G.trabalho.rank)||P().rank});m.id=id;m.vermelho=!!(pa&&pa.tipo==='Vermelho');if(o.arena)m.temp=1;G.mapa=m;revelar(m);
+if(!o.arena)sys('[SISTEMA] Mapa da área gerado: '+m.nome+'. Toque no mapa para explorar.')}
+function sairMapa(){const m=G.mapa;if(!m)return;clearTimeout(andarT);if(!m.temp){G.mapas=G.mapas||{};G.mapas[m.id]=m;const ks=Object.keys(G.mapas);while(ks.length>5)delete G.mapas[ks.shift()]}G.mapa=null;G.portalAtual=null}
+function mapaTxt(){const m=G.mapa;if(!m)return'nenhum';return`${m.nome} (${TEMAS[m.tema].n}, Rank ${RN(m.rank)}), ${m.passos} passos explorados, chefe ${m.chefeOk?'derrotado':'ainda vivo'}${m.vermelho?', PORTÃO VERMELHO (sem saída até o chefe cair)':''}`}
+const ocup=()=>new Set(C?C.ini.filter(e=>e.pv>0&&e.x!=null).map(e=>e.y*G.mapa.w+e.x):[]);
+const movMax=()=>sobre()?0:4+Math.max(0,bonus(at('AGI')));
+function cDist(){if(!C)return'longe';if(!C.grid||!G.mapa)return C.dist;const e=alvo();return e&&cheb(e.x,e.y,G.mapa.px,G.mapa.py)<=1?'perto':'longe'}
+function mapaCombate(){if(!G.mapa)criarMapa({nome:G.local||'Área de combate',tema:temaDoLocal(),arena:1});const m=G.mapa;C.grid=1;C.movRest=0;clearTimeout(andarT);
+const B=mBfs(m,m.px,m.py);let op=[];for(let k=0;k<B.d.length;k++)if(B.d[k]>=3&&B.d[k]<=6)op.push(k);if(op.length<C.ini.length)for(let k=0;k<B.d.length;k++)if(B.d[k]>=2)op.push(k);
+C.ini.forEach(e=>{if(!op.length){e.x=m.px;e.y=m.py;return}const i=Math.floor(Math.random()*op.length);const k=op.splice(i,1)[0];e.x=k%m.w;e.y=(k/m.w)|0;op=op.filter(j=>cheb(j%m.w,(j/m.w)|0,e.x,e.y)>0);revelar(m,e.x,e.y,1)})}
+function moverInimigo(e){const m=G.mapa;let n=0;const B=mBfs(m,m.px,m.py);const oc=ocup();oc.delete(e.y*m.w+e.x);
+while(n<4&&cheb(e.x,e.y,m.px,m.py)>1){const cur=B.d[e.y*m.w+e.x];let best=null,bd=cur<0?1e9:cur;for(const [nx,ny] of mNb(m,e.x,e.y)){const j=ny*m.w+nx;if(oc.has(j)||(nx===m.px&&ny===m.py)||B.d[j]<0)continue;if(B.d[j]<bd){bd=B.d[j];best=[nx,ny]}}if(!best)break;e.x=best[0];e.y=best[1];n++}
+return{adj:cheb(e.x,e.y,m.px,m.py)<=1,n}}
+function mapaSVG(m,full){const T=TEMAS[m.tema];const VW=full?m.w:Math.min(m.w,13),VH=full?m.h:Math.min(m.h,9);
+const cx=Math.max(0,Math.min(m.w-VW,m.px-(VW>>1))),cy=Math.max(0,Math.min(m.h-VH,m.py-(VH>>1)));
+const art=ARTE[m.tema],artP=ARTE[m.tema+'_parede'];let s=`<svg viewBox="${cx*MS} ${cy*MS} ${VW*MS} ${VH*MS}" role="img" aria-label="Mapa de ${esc(m.nome)}"><defs>${art?`<pattern id="txC" patternUnits="userSpaceOnUse" width="192" height="192"><image href="${art}" width="192" height="192" preserveAspectRatio="xMidYMid slice"/></pattern>`:''}${artP?`<pattern id="txP" patternUnits="userSpaceOnUse" width="192" height="192"><image href="${artP}" width="192" height="192" preserveAspectRatio="xMidYMid slice"/></pattern>`:''}<radialGradient id="glP"><stop offset="0" stop-color="#4d94ff" stop-opacity=".9"/><stop offset="1" stop-color="#4d94ff" stop-opacity="0"/></radialGradient></defs>`;
+let reach=null;if(C&&C.grid&&C.turnoIni&&C.movRest>0&&!C.pend&&!C.fim){const oc=ocup();reach=mBfs(m,m.px,m.py,oc).d}
+for(let y=cy;y<cy+VH;y++)for(let x=cx;x<cx+VW;x++){const k=y*m.w+x,X=x*MS,Y=y*MS;if(m.vis[k]!=='1'){s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="#03060d" data-mx="${x}" data-my="${y}"/>`;continue}
+const ch=m.t[y][x],hs=((x*73856093)^(y*19349663))>>>0,lit=C||(x-m.px)**2+(y-m.py)**2<=17;s+=`<g data-mx="${x}" data-my="${y}"${lit?'':' opacity=".45"'}>`;
+if(ch==='#'){if(m.tema==='floresta')s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${T.c2}"/><circle cx="${X+12}" cy="${Y+12}" r="12" fill="${T.pa}"/><circle cx="${X+10}" cy="${Y+9}" r="8" fill="${T.to}" opacity=".8"/>`;
+else s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${artP?'url(#txP)':T.pa}"/><rect x="${X}" y="${Y}" width="${MS}" height="5" fill="${T.to}" opacity="${artP?.5:1}"/>`}
+else if(ch==='~')s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${T.ag}"/><path d="M${X+3} ${Y+9}q4.5 -4 9 0t9 0M${X+3} ${Y+17}q4.5 -4 9 0t9 0" stroke="#ffffff55" fill="none"/>`;
+else{s+=`<rect x="${X}" y="${Y}" width="${MS}" height="${MS}" fill="${art?'url(#txC)':hs%3?T.c1:T.c2}" stroke="#ffffff0a"/>`;if(!art&&hs%9===0)s+=`<rect x="${X+4+hs%12}" y="${Y+6+hs%10}" width="3" height="3" fill="${T.de}" opacity=".35"/>`;
+if(ch==='E')s+=`<circle cx="${X+12}" cy="${Y+12}" r="13" fill="url(#glP)"/><ellipse cx="${X+12}" cy="${Y+12}" rx="7" ry="10" fill="none" stroke="#9fc2ff" stroke-width="2"/>`}
+if(reach&&reach[k]>0&&reach[k]<=C.movRest)s+=`<rect x="${X+1}" y="${Y+1}" width="${MS-2}" height="${MS-2}" fill="#2d6bff" fill-opacity=".22" stroke="#4d94ff" stroke-opacity=".6"/>`;s+='</g>'}
+m.ev.forEach(e=>{if(e.tipo==='chefe'&&!e.ok&&m.vis[e.y*m.w+e.x]==='1')s+=`<circle cx="${e.x*MS+12}" cy="${e.y*MS+12}" r="16" fill="#ff4d61" opacity=".25" pointer-events="none"><animate attributeName="r" values="12;18;12" dur="2s" repeatCount="indefinite"/></circle>`});
+if(!C&&G.trabalho&&G.trabalho.fechado){m.trail.slice(0,3).forEach(([x,y])=>{s+=`<circle cx="${x*MS+12}" cy="${y*MS+12}" r="7" fill="#3b4150" stroke="#9aa6c2" pointer-events="none"/>`})}
+if(C&&C.grid)C.ini.forEach(e=>{if(e.pv<=0||e.x==null)return;const X=e.x*MS,Y=e.y*MS,on=C.alvo===e.id;s+=`<g data-a="${e.id}" style="cursor:pointer"><circle cx="${X+12}" cy="${Y+12}" r="${e.tipo==='chefe'?11:9}" fill="#5a0f1c" stroke="${on?'#ff4d61':'#a3394a'}" stroke-width="${on?3:1.5}"/><text x="${X+12}" y="${Y+16}" fill="#fff" font-size="11" text-anchor="middle" pointer-events="none">${esc(e.nome[0]||'?')}</text><rect x="${X+2}" y="${Y+21}" width="20" height="2.5" fill="#300"/><rect x="${X+2}" y="${Y+21}" width="${20*e.pv/e.pvMax}" height="2.5" fill="#ff4d61"/></g>`});
+const X=m.px*MS,Y=m.py*MS;s+=`<circle cx="${X+12}" cy="${Y+12}" r="12" fill="url(#glP)" pointer-events="none"/><circle cx="${X+12}" cy="${Y+12}" r="9" fill="#1546c4" stroke="#cfe0ff" stroke-width="2" pointer-events="none"/><text x="${X+12}" y="${Y+16}" fill="#fff" font-size="11" text-anchor="middle" pointer-events="none">${esc((P().nome||'?')[0])}</text>`;
+return s+'</svg>'}
+function mapaStatus(){const m=G.mapa;if(C&&!C.fim)return C.pend?'Reaja ao ataque logo abaixo.':C.turnoIni?`Seu turno · ${C.movRest||0} quadrado(s) de movimento · toque num inimigo para mirar`:'Turno dos inimigos…';
+if(m.trava)return'⚠ Algo aconteceu. Responda no texto para voltar a andar.';if(busy)return'O Mestre está narrando…';if(G.teste)return'Role o teste para continuar.';return'Toque num quadrado iluminado para andar.'}
+function mapaPainel(full){const m=G.mapa;const naE=!C&&m.passos>0&&m.t[m.py][m.px]==='E';const bloq=m.vermelho&&!m.chefeOk;
+return`<div class="mapa"><div class="row sp" style="margin-bottom:6px"><b class="t">${esc(m.nome)}</b><span class="tag">${TEMAS[m.tema].n} · Rank ${RN(m.rank)}${m.vermelho?' · Vermelho':''}</span></div><div id="mapBox">${mapaSVG(m,full)}</div><div class="mu" id="mapSt" style="margin-top:6px">${mapaStatus()}</div>${naE?`<button id="bSairMapa" class="p" style="width:100%;margin-top:8px" ${bloq||busy?'disabled':''}>${bloq?'Portão Vermelho: a saída só abre após o chefe cair':'Sair por aqui'}</button>`:''}</div>`}
+function desenharMapa(){const b=$('#mapBox');if(b&&G.mapa)b.innerHTML=mapaSVG(G.mapa,tab==='mapa');const st=$('#mapSt');if(st&&G.mapa)st.textContent=mapaStatus()}
+function ligarMapa(){const b=$('#mapBox');if(b)b.onclick=ev=>{const c=ev.target.closest('[data-mx]');if(!c||!G.mapa)return;toqueMapa(+c.dataset.mx,+c.dataset.my)};
+const s=$('#bSairMapa');if(s)s.onclick=()=>{const m=G.mapa;sairMapa();tab='jogo';mestre(`Saio de ${m.nome} e volto para fora.`)}}
+function toqueMapa(x,y){const m=G.mapa;if(C){if(!C.grid||C.fim||C.pend||!C.turnoIni||!(C.movRest>0))return;const B=mBfs(m,m.px,m.py,ocup());const dd=B.d[y*m.w+x];if(dd<1||dd>C.movRest)return;C.movRest-=dd;m.px=x;m.py=y;revelar(m);log('r',`Movimento: você se desloca ${dd} quadrado(s).`);save();renderAll();return}
+if(busy||m.trava||G.teste||G.morto||!mWalk(m,x,y)||m.vis[y*m.w+x]!=='1')return;const B=mBfs(m,m.px,m.py);let k=y*m.w+x;if(B.d[k]<1)return;const path=[];while(k!==m.py*m.w+m.px){path.unshift(k);k=B.p[k]}
+clearTimeout(andarT);const step=()=>{if(G.mapa!==m||!path.length||m.trava||busy){save();renderAll();return}const j=path.shift();passo(m,j%m.w,(j/m.w)|0);if(m.trava)return;desenharMapa();andarT=setTimeout(step,130)};step()}
+function passo(m,x,y){m.trail.unshift([m.px,m.py]);if(m.trail.length>4)m.trail.length=4;m.px=x;m.py=y;m.passos++;revelar(m);
+const ev=m.ev.find(e=>!e.ok&&cheb(e.x,e.y,x,y)<=(e.tipo==='chefe'?2:1));if(ev){disparar(m,ev.tipo,ev);return}
+const dif=Math.max(0,ri(m.rank)-ri(P().rank));if(!m.temp&&m.passos-m.ult>=5&&Math.random()<.05+.02*dif)disparar(m,pick(['monstros','ruido','achado','monstros']))}
+function disparar(m,tipo,ev){if(!sample||busy)return;if(ev)ev.ok=1;m.trava=1;m.ult=m.passos;if(tipo==='chefe')m.lutaChefe=1;tab='jogo';
+mestre(`[EVENTO NO MAPA] Avançando por ${m.nome} (${TEMAS[m.tema].n}, portão Rank ${RN(m.rank)}), o jogador encontra: ${EVTXT[tipo]||tipo}. Narre o acontecimento de forma viva. Se forem monstros ou o chefe, inicie combate com efeitos.combate coerente com o Rank ${RN(m.rank)}${tipo==='chefe'?' (inclua 1 inimigo tipo "chefe")':''}; se for armadilha ou perigo, peça um teste; nos outros casos dê 4 opções.`,true)}
+
+/* ---------- combate ---------- */
+function iniciarCombate(lista){const p=P();C={ini:[],rod:1,alvo:0,esq:false,reac:false,used:{r:false,m:false},dist:'longe',pend:null,cat:'p',turnoIni:0,cds:{},buff:0,medo:0,expo:false,inv:[],extr:{},fim:null};
+C.ini=lista.slice(0,6).map((e,i)=>{const r=RK.includes(e.rank)?e.rank:p.rank;const t=EN[r];const tp=['elite','chefe'].includes(e.tipo)?e.tipo:'comum';const m=tp==='chefe'?5:tp==='elite'?2:1;return{id:i,nome:String(e.nome||'Monstro'),rank:r,tipo:tp,pvMax:t[0]*m,pv:t[0]*m,def:t[1]+(tp==='chefe'?2:0),atk:t[2]+(tp==='chefe'?3:tp==='elite'?2:0),d:[t[3],t[4]],b:t[5],rd:t[6],cond:{}}});
+mapaCombate();sys('[ALERTA] Combate iniciado: '+C.ini.map(e=>e.nome+' (Rank '+RN(e.rank)+(e.tipo!=='comum'?', '+e.tipo:'')+')').join(', '));
+const pi=d20();const pT=pi.v+INI();let txt=`Iniciativa: você ${pi.t} ${sg(INI())} = ${pT}`;C.ini.forEach(e=>{e.iv=d(20)+ri(e.rank);txt+=` · ${e.nome} ${e.iv}`});log('r',txt);
+C.ord=C.ini.map(e=>({k:'e',e,v:e.iv})).concat([{k:'p',v:pT+0.5}]).sort((a,b)=>b.v-a.v);C.pos=0;
+const top=Math.max(...C.ini.map(e=>ri(e.rank)));const dif=top-ri(p.rank);if(dif>=2){const cd=10+5*(dif-1);const r=d20();const bb=Math.max(bonus(at('INT')),bonus(at('VIT')));const tot=r.v+bb+M();if(tot>=cd){log('r',`Pressão de Rank: Teste de Vontade ${r.t} ${sg(bb)} +${M()} = ${tot} vs CD ${cd} → resistiu`)}else{C.medo=d(4);log('r',`Pressão de Rank: Teste de Vontade ${r.t} ${sg(bb)} +${M()} = ${tot} vs CD ${cd} → MEDO por ${C.medo} rodada(s): desvantagem nos ataques`)}}
+avancar()}
+const vivos=()=>C.ini.filter(e=>e.pv>0);
+function alvo(){let e=C.ini[C.alvo];if(!e||e.pv<=0){e=vivos()[0];if(e)C.alvo=e.id}return e}
+function avancar(){while(C&&!C.fim){if(!vivos().length){vitoria();return}if(P().pv<=0){critico();return}
+if(C.pend){renderAll();return}
+if(C.pos>=C.ord.length){novaRodada();continue}const a=C.ord[C.pos];if(a.k==='p'){if(!C.turnoIni){C.turnoIni=1;C.used={r:false,m:false};C.cat='p';C.movRest=movMax()}renderAll();return}
+if(a.e.pv>0&&inimigoAge(a.e)){renderAll();return}C.pos++}renderAll()}
+function novaRodada(){const p=P();C.rod++;C.pos=0;C.reac=false;const rg=Math.max(1,bonus(at('INT')));p.mp=Math.min(mpMax(),p.mp+rg);for(const k in C.cds)if(C.cds[k]>0&&C.cds[k]<99)C.cds[k]--;if(C.buff)C.buff--;if(C.medo)C.medo--;
+C.ini.forEach(e=>{if(e.pv>0&&e.cond.sang){const r=rollD(...R[p.rank].dado);e.pv=Math.max(0,e.pv-r.s);e.cond.sang--;log('r',`${e.nome} sangra: ${r.t} = ${r.s}`)}});
+log('r',`— Rodada ${C.rod} — (+${rg} MP de regeneração · reação disponível)`)}
+function atkRoll(bon,alv,mode){const r=d20(mode);const tot=r.v+bon;const cm=critMin();const crit=r.v>=cm;const hit=r.v!==1&&(crit||tot>=alv.def);return{r,tot,crit,hit,n1:r.v===1}}
+function aplicaDano(e,dice,flat,crit,txt){let raw=dice.s+flat;if(crit)raw=Math.floor(raw*1.5);const fin=Math.max(1,raw-e.rd);e.pv=Math.max(0,e.pv-fin);log('r',`${txt}\nDano: ${dice.t} ${sg(flat)}${crit?' ×1,5 (crítico)':''} = ${raw} − ${e.rd} (RD) = ${fin}. ${e.nome}: ${e.pv}/${e.pvMax} PV${e.pv<=0?' · DERROTADO':''}`);if(e.pv<=0)e.killer=e.killer||'p';return fin}
+function modo(e){let m=0;if(C.medo)m--;if(e.cond.expo){m++;e.cond.expo=0}return m>0?1:m<0?-1:0}
+function armaAtual(){const w=P().armas[0];if(w&&w.dado)return w;return{nome:'Ataque desarmado',tipo:'leve',attrs:['FOR'],dado:[1,4],grau:'E',fora:false}}
+const temLanca=()=>{const w=P().armas[0];return !!(w&&(w.id==='lanca'||/lança/i.test(w.nome)))};
+function foraAlcance(){const w=armaAtual();return w.tipo!=='distancia'&&cDist()==='longe'?(C.grid?'Fora de alcance: use Movimento e fique ao lado do alvo':'Fora de alcance: use Movimento › Aproximar'):''}
+function blkVal(){const w=P().armas[0];return Math.max(1,bonus(at('FOR'))+(w&&w.id==='longa'?1:0)+(hasW('defb')?2:0))}
+function golpe(e,reac){const w=armaAtual();const i=wInfo(w);const n=w.par&&!reac?2:1;const pen=(w.tipo==='distancia'&&cDist()==='perto')?-2:0;
+for(let k=0;k<n&&e.pv>0;k++){const ab=i.ab+(w.par&&!reac?-2:0)+(C.buff?2:0)+pen;const a=atkRoll(ab,e,modo(e));const head=`${reac?'REAÇÃO — ':''}${w.nome}${n>1?' (golpe '+(k+1)+')':''} vs ${e.nome}: ${a.r.t} ${sg(ab)}${pen?' (−2 à queima-roupa)':''} = ${a.tot} vs DEF ${e.def} → ${a.crit&&a.hit?'CRÍTICO':a.hit?'ACERTO':'ERRO'}`;
+if(a.hit){const dd=rollD(...i.dado,w.tipo==='pesada');aplicaDano(e,dd,k===0?i.db:0,a.crit,head);if(a.crit&&w.bleed)e.cond.sang=1;if(a.crit&&w.expose)e.cond.expo=1}else{log('r',head+(a.n1?' (falha crítica: você fica Exposto)':''));if(a.n1)C.expo=true}}}
+function acaoAtacar(){const e=alvo();if(!e)return;const why=foraAlcance();if(why){log('r',why);renderAll();return}golpe(e,false);fimTurno()}
+function habBloq(h,i){const p=P();if(h.tipo==='Rápida'&&C.used.r)return'Ação rápida já usada';if(C.cds[i])return C.cds[i]===99?'Já usada neste combate':'Recarga: '+C.cds[i]+' rodada(s)';if(p.mp<abCost(h))return'MP insuficiente';if(['dano','controle'].includes(h.kind)&&['FOR','AGI'].includes(h.atributo)&&cDist()==='longe'&&armaAtual().tipo!=='distancia')return'Fora de alcance';return''}
+function acaoHab(idx){const p=P(),h=p.ativas[idx];const why=habBloq(h,idx);if(why){log('r',h.nome+': '+why+'.');renderAll();return}const cost=abCost(h);
+p.mp-=cost;C.cds[idx]=abCd(h);const dd=abDice(h);const k=h.atributo||'INT';const bon=(k==='INT'?magB():bonus(at(k))+M())+(C.buff?2:0);
+if(h.kind==='cura'){const r=rollD(...dd);const v=r.s+dmgB(at('INT'))+(hasW('cura')?2:0);p.pv=Math.min(pvMax(),p.pv+v);log('r',`${h.nome} (−${cost} MP): ${r.t} +${dmgB(at('INT'))}${hasW('cura')?' +2':''} = +${v} PV`)}
+else if(h.kind==='buff'){C.buff=3;log('r',`${h.nome} (−${cost} MP): +2 nos ataques por 3 rodadas`)}
+else{const e=alvo();if(e){const a=atkRoll(bon,e,modo(e));const head=`${h.nome} (−${cost} MP) vs ${e.nome}: ${a.r.t} ${sg(bon)} = ${a.tot} vs DEF ${e.def} → ${a.crit&&a.hit?'CRÍTICO':a.hit?'ACERTO':'ERRO'}`;
+if(a.hit){aplicaDano(e,rollD(...dd),dmgB(at(k)),a.crit,head);if(h.kind==='controle'&&e.pv>0){const cd=10+bonus(at(k))+M();const s=d(20)+Math.floor(e.atk/2);if(s<cd){e.cond.atord=1;log('r',`${e.nome} resiste? ${s} vs CD ${cd} → ATORDOADO`)}else log('r',`${e.nome} resiste: ${s} vs CD ${cd}`)}}else log('r',head)}}
+if(h.tipo==='Rápida'){C.used.r=true;drops();save();avancar()}else fimTurno()}
+function drops(){C.ini.forEach(e=>{if(e.pv<=0&&!e.xpd){e.xpd=1;dropCristal(e)}})}
+function fimTurno(){drops();
+C.inv.forEach(s=>{const e=alvo();if(!e||s.pv<=0)return;const r=d20();const tot=r.v+s.atk+s.pat;const hit=r.v!==1&&(r.v===20||tot>=e.def);if(hit){const dd=rollD(...s.d);const fin=Math.max(1,dd.s+s.b-e.rd);e.pv=Math.max(0,e.pv-fin);log('r',`Sombra ${s.nome}: ${r.t} +${s.atk+s.pat} = ${tot} → acerta, ${fin} de dano. ${e.nome}: ${e.pv}/${e.pvMax}`);if(e.pv<=0){e.killer='s';s.kills++;if(s.kills%10===0&&s.pat<5){s.pat++;s.patente=PAT[s.pat];s.pvMax=Math.round(s.pvMax*1.1);sys('[SISTEMA] '+s.nome+' subiu para '+s.patente)}}}else log('r',`Sombra ${s.nome}: ${r.t} → erra`)});
+drops();C.turnoIni=0;C.pos++;save();avancar()}
+function inimigoAge(e){if(e.cond.atord){e.cond.atord=0;log('r',`${e.nome} está atordoado e perde o turno.`);return false}
+const alvos=C.inv.filter(s=>s.pv>0);if(alvos.length&&Math.random()<.4){const s=pick(alvos);const r=d20();const tot=r.v+e.atk;if(r.v!==1&&(r.v===20||tot>=s.def)){const dd=rollD(...e.d);const fin=Math.max(1,dd.s+e.b-s.rd);s.pv=Math.max(0,s.pv-fin);log('r',`${e.nome} ataca a sombra ${s.nome}: ${r.t} +${e.atk} = ${tot} → ${fin} de dano${s.pv<=0?'. A sombra se desfaz (volta após descanso curto).':''}`)}else log('r',`${e.nome} ataca a sombra ${s.nome}: ${r.t} → erra`);return false}
+let carga=false;if(C.grid&&G.mapa){const mv=moverInimigo(e);if(!mv.adj){if(mv.n)log('r',`${e.nome} avança ${mv.n} quadrado(s) na sua direção.`);return false}if(mv.n){carga=true;log('r',`${e.nome} avança até você (investida: ataque com desvantagem).`)}}else if(C.dist==='longe'){C.dist='perto';carga=true;log('r',`${e.nome} avança até você (investida: ataque com desvantagem).`)}
+if(!C.reac){C.pend={id:e.id,carga,alc:carga&&temLanca()};return true}
+atkInimigo(e,carga,{});return false}
+function atkInimigo(e,carga,mod){const p=P();let m=(C.expo?1:0)-(carga?1:0);C.expo=false;const r=d20(m>0?1:m<0?-1:0);const tot=r.v+e.atk;const df=DEF()+(mod.esq?2:0);const crit=r.v===20;const hit=r.v!==1&&(crit||tot>=df);
+let t=`${e.nome} ataca você: ${r.t} ${sg(e.atk)} = ${tot} vs DEF ${df}${mod.esq?' (esquiva +2)':''} → ${crit?'CRÍTICO':hit?'ACERTO':'ERRO'}`;
+if(hit){const dd=rollD(...e.d);let raw=dd.s+e.b;if(crit)raw=Math.floor(raw*1.5);const rd=RD()+(mod.blk||0);const fin=Math.max(1,raw-rd);p.pv=Math.max(0,p.pv-fin);t+=`\nDano: ${dd.t} +${e.b}${crit?' ×1,5':''} = ${raw} − ${rd} (RD${mod.blk?' com bloqueio +'+mod.blk:''}) = ${fin}. Você: ${p.pv}/${pvMax()} PV`}log('r',t)}
+function reagir(k){const pd=C.pend;if(!pd)return;const e=C.ini[pd.id];
+if(k==='alc'){C.reac=true;C.pend=null;golpe(e,true);drops();if(e.pv>0)atkInimigo(e,pd.carga,{});else log('r',e.nome+' cai antes de alcançar você.');C.pos++;save();avancar();return}
+C.pend=null;if(k!=='nada'){C.reac=true;log('r',k==='esq'?'Reação: Esquiva (+2 DEF).':'Reação: Bloqueio (+'+blkVal()+' RD).')}
+atkInimigo(e,pd.carga,{esq:k==='esq',blk:k==='blk'?blkVal():0});C.pos++;save();avancar()}
+function vitoria(){const p=P();let xp=0;C.ini.forEach(e=>{let x=XPM[e.rank]*(e.tipo==='chefe'?5:e.tipo==='elite'?2:1);if(ri(e.rank)<=ri(p.rank)-2)x*=.1;if(e.killer==='s')x*=.5;xp+=x});C.ini.forEach(e=>{if(!e.xpd){e.xpd=1;dropCristal(e)}});
+let ou=0;C.ini.forEach(e=>{let x=XPM[e.rank]*(e.tipo==='chefe'?5:e.tipo==='elite'?2:1);if(ri(e.rank)<=ri(p.rank)-2)x*=.1;ou+=x});ou=Math.round(ou);if(G.mapa&&G.mapa.lutaChefe){G.mapa.chefeOk=1;G.mapa.lutaChefe=0}G.ouro=(G.ouro||0)+ou;C.fim='v';C.xp=Math.round(xp);sys('[SISTEMA] Vitória. Cristais de mana coletados. +'+ou+' de Ouro do Sistema.');ganharXP(C.xp);save();renderAll()}
+function critico(){const p=P();let s=0,f=0,t='ESTADO CRÍTICO — testes de VIT (CD 10):';while(s<3&&f<3){const r=d20();const tot=r.v+bonus(at('VIT'));if(r.v===20){s=3;t+=`\n${r.t} → 20 natural, você desperta!`;break}if(tot>=10)s++;else f++;t+=`\n${r.t} ${sg(bonus(at('VIT')))} = ${tot} → ${tot>=10?'sucesso':'falha'} (${s}/3 · ${f}/3)`}log('r',t);
+if(s>=3){p.pv=1;C.fim='c';sys('[SISTEMA] Você sobreviveu com 1 PV.')}else{G.morto=true;C.fim='m';sys('[SISTEMA] Sinais vitais do Jogador: zero.')}save();renderAll()}
+function concluir(){const r=C.fim,xp=C.xp||0;const nomes=C.ini.map(e=>e.nome).join(', ');const ex=C.extOk||[];C=null;if(G.mapa&&G.mapa.temp)G.mapa=null;
+if(r==='v')mestre(`[FIM DE COMBATE] Vitória contra ${nomes}. ${xp} XP ganhos.${ex.length?' Sombras extraídas: '+ex.join(', ')+'.':''} Narre o fim da luta e a situação seguinte.`,true);
+else if(r==='f')mestre(`[FUGA] Você escapou do combate contra ${nomes}. Narre a fuga.`,true);
+else if(r==='c')mestre(`[ESTADO CRÍTICO] Você caiu diante de ${nomes}, mas sobreviveu com 1 PV. Narre como escapou ou foi salvo.`,true);
+else{save();renderAll()}}
+function extrair(id){const p=P(),e=C.ini[id];C.extr[id]=C.extr[id]||0;if(C.extr[id]>=3)return;const lim=shadowLimit()*3;if(G.sombras.length>=lim){log('r','Exército cheio ('+lim+').');renderAll();return}
+const cost=Math.round(10*R[e.rank].mult*(e.tipo==='chefe'?4:e.tipo==='elite'?2:1));if(p.mp<cost){log('r','MP insuficiente para extrair ('+cost+').');renderAll();return}
+p.mp-=cost;C.extr[id]++;const r=d20();const bon=bonus(at('INT'))+M();const cd=10+SOUL[e.rank]+(e.tipo==='chefe'?5:e.tipo==='elite'?2:0);const tot=r.v+bon;const ok=r.v===20||(r.v!==1&&tot>=cd);if(r.v===1)p.mp=Math.max(0,p.mp-cost);
+log('r',`EXTRAÇÃO (${C.extr[id]}/3) — ${e.nome}: ${r.t} ${sg(bon)} = ${tot} vs CD ${cd} → ${ok?'SUCESSO':'FALHA'}${r.v===1?' (1 natural: o dobro de MP gasto)':''}`);
+if(ok){C.extr[id]=9;const s=mkShadow(e.nome,e.rank,e.tipo);G.sombras.push(s);C.extOk=(C.extOk||[]).concat(e.nome);sys('[SISTEMA] Levante-se. '+e.nome+' agora serve a você.')}else if(C.extr[id]>=3)sys('[SISTEMA] A essência de '+e.nome+' se dissipou.');save();renderAll()}
+function combatHTML(){const p=P();if(C.fim){let h=`<div class="card" style="margin-top:12px"><div class="t">${C.fim==='v'?'Vitória':C.fim==='c'?'Sobreviveu':C.fim==='f'?'Fuga':'Derrota'}</div>`;if(C.fim==='v'&&p.extr){h+=`<p class="mu">Extrair sombras (3 tentativas cada):</p>`+C.ini.map(e=>C.extr[e.id]>=3?'':`<button data-x="${e.id}" style="width:100%;margin-bottom:6px">Extrair ${esc(e.nome)} · ${Math.round(10*R[e.rank].mult*(e.tipo==='chefe'?4:e.tipo==='elite'?2:1))} MP (${3-(C.extr[e.id]||0)} restantes)</button>`).join('')}h+=`<button id="bFim" class="p" style="width:100%;margin-top:6px">${C.fim==='m'?'Encerrar':'Continuar'}</button></div>`;return h}
+const st=[C.medo?'Medo ('+C.medo+')':'',C.buff?'Fortalecido ('+C.buff+')':''].filter(Boolean).join(' · ');
+let h=`<div style="margin-top:12px" class="row sp"><span class="t">Rodada ${C.rod}</span><span class="tag">${C.grid?'Alvo: ':'Distância: '}${cDist()==='perto'?'Perto':'Longe'}</span></div>${st?`<div class="mu">${st}</div>`:''}<div class="g2" style="margin-top:8px">${C.ini.map(e=>`<div class="en ${e.pv<=0?'dead':''} ${C.alvo===e.id&&e.pv>0?'on':''}" data-a="${e.id}"><b>${esc(e.nome)}</b><div class="mu">Rank ${RN(e.rank)} · ${e.tipo} · DEF ${e.def}</div><div class="bar" style="margin-top:6px"><i style="width:${100*e.pv/e.pvMax}%;background:var(--red)"></i></div><div class="mu">${e.pv}/${e.pvMax}${e.cond.atord?' · atordoado':''}${e.cond.sang?' · sangrando':''}</div></div>`).join('')}</div><p class="mu" style="margin:6px 0 0">Toque num inimigo para escolhê-lo como alvo.</p>`;
+if(C.inv.length)h+=`<div class="mu" style="margin-top:6px">Sombras em campo: ${C.inv.map(s=>esc(s.nome)+' '+s.pv+'/'+s.pvMax).join(' · ')}</div>`;
+if(C.pend){const e=C.ini[C.pend.id];h+=`<div class="bal" style="border-color:var(--red);margin-top:14px"><div class="t">Reação — ${esc(e.nome)} ${C.pend.carga?'avança e ':''}vai atacar você</div><div class="mu">Você tem 1 reação por rodada.${C.pend.carga?' A investida dá desvantagem ao ataque dele.':''}</div><div style="display:grid;gap:8px;margin-top:10px">${C.pend.alc?'<button data-act="rx:alc">Golpe de alcance (lança)<br><span class="mu">Você ataca antes dele chegar</span></button>':''}<button data-act="rx:esq">Esquivar<br><span class="mu">+2 DEF contra este ataque</span></button><button data-act="rx:blk">Bloquear<br><span class="mu">+${blkVal()} na RD contra este golpe</span></button><button data-act="rx:nada">Não reagir<br><span class="mu">Guarda a reação para outro ataque</span></button></div></div>`;return h+falaHTML()}
+const cats=[['p','Ação principal',false,'Encerra o turno'],['r','Ação rápida',C.used.r,'1 por turno'],['m','Movimento',C.grid?!(C.movRest>0):C.used.m||sobre(),C.grid?(C.movRest||0)+' quadrado(s)':sobre()?'Sobrecarregado':'1 por turno'],['x','Reação',C.reac,'1 por rodada']];
+h+=`<div class="g2" style="margin-top:12px">${cats.map(c=>`<button data-act="cat:${c[0]}" class="${C.cat===c[0]?'p':''}" style="text-align:left"><b>${c[1]}</b><br><span class="mu">${c[2]?'Usada':'Disponível'} · ${c[3]}</span></button>`).join('')}</div>`;
+const B=(act,t,sub,dis)=>`<button data-act="${act}" ${dis?'disabled':''} style="text-align:left;flex:1"><b>${t}</b>${sub?`<br><span class="mu">${sub}</span>`:''}</button>`;
+let L='';
+if(C.cat==='p'){const w=armaAtual(),i=wInfo(w),fa=foraAlcance();L+=B('atk','Ataque básico — '+esc(w.nome),fa||`d20 ${sg(i.ab+(C.buff?2:0))} · ${fmtD(...i.dado)} ${sg(i.db)}${w.par?' · 2 golpes com −2':''}`,!!fa);
+p.ativas.forEach((a,k)=>{if(a.tipo==='Rápida')return;const why=habBloq(a,k);L+=`<div><div class="row" style="flex-wrap:nowrap">${B('hab:'+k,esc(a.nome),(why?why+' · ':'')+a.tipo+' · '+abCost(a)+' MP',!!why)}<button data-bi="${k}" aria-label="Ver efeito de ${esc(a.nome)}" style="flex:none;width:48px">?</button></div>${C.info===k?balAtiva(a):''}</div>`});
+L+=B('fug','Fugir','Teste de AGI; se falhar, perde o turno')}
+if(C.cat==='r'){const u=C.used.r;const w2=p.armas[1];L+=B('troca','Trocar arma',u?'Ação rápida já usada':'Passa a usar: '+esc(w2?w2.nome:'mãos livres'),u);
+const pc=G.inv.find(i=>recOf(i)==='pv'),pm=G.inv.find(i=>recOf(i)==='mp');L+=B('cura','Usar '+esc(pc?pc.nome:'poção de cura'),pc?'x'+pc.qtd:'Nenhuma no inventário',u||!pc);L+=B('mana','Usar '+esc(pm?pm.nome:'poção de mana'),pm?'x'+pm.qtd:'Nenhuma no inventário',u||!pm);
+if(p.extr){const c=Math.round(5*R[p.rank].mult);const s=G.sombras.find(s=>s.pv>0&&!C.inv.includes(s));L+=B('inv','Invocar sombra',!s?'Nenhuma sombra disponível':C.inv.length>=shadowLimit()?'Limite em campo atingido':esc(s.nome)+' · '+c+' MP',u||!s||C.inv.length>=shadowLimit()||p.mp<c)}
+p.ativas.forEach((a,k)=>{if(a.tipo!=='Rápida')return;const why=habBloq(a,k);L+=`<div><div class="row" style="flex-wrap:nowrap">${B('hab:'+k,esc(a.nome),(why?why+' · ':'')+'Rápida · '+abCost(a)+' MP',!!why)}<button data-bi="${k}" aria-label="Ver efeito de ${esc(a.nome)}" style="flex:none;width:48px">?</button></div>${C.info===k?balAtiva(a):''}</div>`})}
+if(C.cat==='m'&&C.grid){L+=`<div class="card">${sobre()?'Sobrecarregado: você não consegue se mover.':'Toque num quadrado destacado no mapa acima para se mover. Restam <b>'+(C.movRest||0)+'</b> de '+movMax()+' quadrados neste turno.'}<div class="mu" style="margin-top:6px">Armas corpo a corpo exigem ficar ao lado do alvo. Armas à distância atacam de longe; ao lado sofrem −2. Inimigos que precisam andar até você atacam com desvantagem.</div></div>`}
+else if(C.cat==='m'){const u=C.used.m||sobre();L+=C.dist==='longe'?B('mov','Aproximar',u?'Movimento já usado':'Fica ao alcance de armas corpo a corpo',u):B('mov','Recuar',u?'Movimento já usado':'Inimigos precisam avançar de novo (atacam com desvantagem)',u);L+=`<p class="mu" style="margin:0">Armas à distância atacam de longe; de perto sofrem −2.</p>`}
+if(C.cat==='x'){L+=`<div class="card">${C.reac?'Reação já usada nesta rodada.':'Reação disponível.'}<div class="mu" style="margin-top:6px">Quando um inimigo avançar ou atacar, o jogo pausa e você escolhe: Esquivar (+2 DEF), Bloquear (+${blkVal()} RD)${temLanca()?' ou Golpe de alcance com a lança':''}.</div></div>`}
+h+=`<div style="display:grid;gap:8px;margin-top:10px">${L}</div>`;
+if(p.passivas.length)h+=`<div class="mu" style="margin-top:10px">Passivas: ${p.passivas.map((a,i)=>`<button data-bp="${i}" style="min-height:36px;padding:4px 10px;margin:4px 4px 0 0">${esc(a.nome)}</button>`).join('')}</div>${C.infoP!=null&&p.passivas[C.infoP]?balPassiva(p.passivas[C.infoP]):''}`;
+return h+falaHTML()}
+function falaHTML(){return`<form id="fFala" class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="iFala" placeholder="Diga ou descreva algo (não gasta ação)" autocomplete="off" ${busy?'disabled':''}><button type="submit" ${busy?'disabled':''}>Falar</button></form>`}
+document.addEventListener('click',ev=>{if(!C)return;const t=ev.target.closest('button,[data-a]');if(!t||t.disabled)return;const p=P();
+if(t.dataset.a!==undefined&&!C.fim){C.alvo=+t.dataset.a;renderAll();return}
+if(t.dataset.bi!==undefined){C.info=C.info===+t.dataset.bi?null:+t.dataset.bi;renderAll();return}
+if(t.dataset.bp!==undefined){C.infoP=C.infoP===+t.dataset.bp?null:+t.dataset.bp;renderAll();return}
+if(t.id==='bFim'){concluir();return}if(t.dataset.x!==undefined){extrair(+t.dataset.x);return}if(C.fim)return;
+const act=t.dataset.act;if(!act)return;const [k,v]=act.split(':');
+if(k==='cat'){C.cat=v;renderAll();return}
+if(k==='rx'){reagir(v);return}
+if(C.pend)return;
+if(k==='atk')acaoAtacar();
+else if(k==='hab')acaoHab(+v);
+else if(k==='fug'){const top=Math.max(...vivos().map(e=>ri(e.rank)));const cd=12+3*Math.max(0,top-ri(p.rank));const r=d20();const tot=r.v+bonus(at('AGI'))+M();log('r',`Fuga: ${r.t} ${sg(bonus(at('AGI')))} +${M()} = ${tot} vs CD ${cd} → ${tot>=cd?'ESCAPOU':'FALHOU'}`);if(tot>=cd){C.fim='f';save();renderAll()}else fimTurno()}
+else if(k==='troca'){p.armas.reverse();C.used.r=true;log('r','Ação rápida: arma trocada para '+(p.armas[0]?p.armas[0].nome:'mãos livres'));renderAll()}
+else if(k==='cura'||k==='mana'){const it=G.inv.find(i=>recOf(i)===(k==='cura'?'pv':'mp'));if(it){usarPocao(it.nome);C.used.r=true;renderAll()}}
+else if(k==='inv'){const c=Math.round(5*R[p.rank].mult);const s=G.sombras.find(s=>s.pv>0&&!C.inv.includes(s));if(s&&p.mp>=c){p.mp-=c;C.inv.push(s);C.used.r=true;log('r',`Ação rápida: ${s.nome} surge das sombras (−${c} MP).`);renderAll()}}
+else if(k==='mov'){C.used.m=true;C.dist=C.dist==='longe'?'perto':'longe';log('r',C.dist==='perto'?'Movimento: você avança e fica cara a cara com os inimigos.':'Movimento: você recua e abre distância.');renderAll()}});
+
+/* ---------- menu do jogo ---------- */
+function memoriaTxt(){const p=P();const L=[];L.push('ARQUIVO DE MEMÓRIA — Solo Leveling RPG','Personagem: '+p.nome+' | Sexo: '+(p.sexo||'')+' | Idade: '+(p.idade||'')+' | Classes: '+p.classes.join(' + ')+' | Classe atual: '+p.classe,'Nível: '+p.nv+' | XP: '+p.xp+' / '+XPN[p.rank]+' | Rank do Sistema: '+RN(p.rank)+' | Rank Oficial: '+RN(p.rankOf),'Origem: '+G.pais+' | '+G.cidade+' | Moeda '+G.moeda,'Família: '+(G.familia.map(f=>f.nome+' ('+f.parentesco+', '+f.idade+', '+f.ocupacao+(f.saude?', '+f.saude:'')+')').join('; ')||'mora sozinho'),'Guilda: '+(G.guilda||'nenhuma (freelancer)')+' | Reputação freelancer: '+(G.rep||0)+' | Trabalho ativo: '+(G.trabalho?G.trabalho.titulo+' ('+G.trabalho.fonte+', papel '+PAPEIS[G.trabalho.papel].n+', '+(G.trabalho.fechado?'grupo fechado':'em formação')+', '+money(G.trabalho.pag)+')':'nenhum')+' | Carga: '+carga()+'/'+cargaMax(),'Condição Financeira: '+G.condicao+' | Dinheiro: '+money(G.dinheiro)+' | Ouro do Sistema: '+(G.ouro||0),'Saúde: '+G.saude,'Associação: '+((G.assoc||{}).nome||'')+' (presidente '+((G.assoc||{}).presidente||'')+')','Top 10 Guildas: '+G.guildas.map(g=>g.pos+'. '+g.nome+' — '+g.lider).join('; '),'Atributos: '+AT.map(k=>k+' '+at(k)).join(' | ')+' | Soma '+soma()+' | Pontos Livres '+p.livres,'PV: '+p.pv+'/'+pvMax()+' | MP: '+p.mp+'/'+mpMax()+' | DEF '+DEF()+' | RD '+RD()+' | Iniciativa '+sg(INI()),'Habilidades Ativas: '+p.ativas.map(a=>a.nome+' ('+a.tipo+', '+abCost(a)+' MP): '+a.efeito).join('; '),'Passivas: '+p.passivas.map(a=>a.nome+': '+a.efeito).join('; '),'Árvore de Evolução: '+Object.entries(p.arvore||{}).filter(x=>x[0]!=='E'&&x[0]!=='D').map(x=>x[0]+' '+x[1]).join(' · '),'Sombras: '+(G.sombras.map(s=>s.nome+' ('+s.rank+', '+s.patente+')').join('; ')||'nenhuma'),'Equipamento: '+p.armas.filter(Boolean).map(w=>w.nome+' ('+(w.grau||'E')+')').join(', ')+'; '+(p.peito.nome||'')+' ('+p.peito.grau+')','Inventário: '+G.inv.map(i=>i.nome+' x'+i.qtd).join('; '),'Missões: '+G.missoes.map(m=>m.nome+' ['+(m.status||'ativa')+']').join('; ')+' | Missão Diária: '+(G.diaria>=G.dia?'cumprida':'pendente'),'NPCs: '+G.npcs.map(n=>n.nome+': '+n.desc).join('; '),'Local e dia: '+G.local+' · Dia '+G.dia,'Fatos importantes: '+G.fatos.join(' | '),'Última narração: '+((G.log.filter(l=>l.t==='m').slice(-1)[0]||{}).x||''),'COMANDO DE RETOMADA: "Retomar campanha Solo Leveling RPG v2.1 a partir deste Arquivo de Memória, na última cena narrada."','','=== DADOS DO APP (não editar) ===',JSON.stringify(G));return L.join('\n')}
+$('#bMenu').onclick=()=>{const m=$('#modal');if(m.style.display!=='none'){m.style.display='none';return}m.style.display='';m.innerHTML=`<div class="win"><div class="row sp"><h2 style="font-size:20px">Menu</h2><button id="mX" aria-label="Fechar menu">Fechar</button></div><div style="display:grid;gap:8px;margin-top:10px"><button id="mExp" class="p">Exportar memória (.txt)</button><button id="mCopy">Copiar memória</button><button id="mSair">Voltar aos saves</button></div><textarea id="mTxt" rows="6" style="margin-top:10px;display:none" readonly></textarea><p class="mu" id="mSt"></p></div>`;m.scrollIntoView({behavior:'smooth'});
+$('#mX').onclick=()=>m.style.display='none';
+$('#mExp').onclick=async()=>{const txt=memoriaTxt();if(dl){try{await dl.save({filename:'memoria-'+P().nome.replace(/[^\wÀ-ú ]/g,'').replace(/ +/g,'-')+'.txt',data:txt});$('#mSt').textContent='Arquivo salvo.';return}catch(e){}}$('#mTxt').style.display='';$('#mTxt').value=txt;$('#mSt').textContent='O download não está disponível aqui. Copie o texto acima e salve como memoria.txt.'};
+$('#mCopy').onclick=async()=>{const txt=memoriaTxt();try{await navigator.clipboard.writeText(txt);$('#mSt').textContent='Copiado.'}catch(e){$('#mTxt').style.display='';$('#mTxt').value=txt;$('#mTxt').select();$('#mSt').textContent='Selecione o texto e copie.'}};
+$('#mSair').onclick=()=>{save();m.style.display='none';G=null;C=null;show('menu');renderSlots()}};
+
+/* combate: botão fim e alvos fora do turno tratados no listener */
+if(window.claude&&claude.hot&&claude.hot.snapshot)claude.hot.snapshot(()=>({G,slot}));
+const start=h=>{if(h&&h.G){G=h.G;slot=h.slot||1}boot();if(G&&G.pc)abrirJogo()};
+if(window.claude&&claude.hot&&claude.hot.ready)claude.hot.ready(start);else start((window.claude&&claude.hot&&claude.hot.data)||{});
+}
+</script>
+</body>
+</html>
