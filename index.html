@@ -116,7 +116,27 @@ body:has(#scrJogo[style*="none"]) #top .wrap{max-width:640px}
 
 <section id="scrJogo" style="display:none">
 <style>
-#hud{display:grid;gap:6px}
+#hud{display:grid;gap:8px;padding:14px}
+body:has(#scrJogo:not([style*="none"])) .wrap{max-width:1240px}
+.jogoGrid{grid-template-columns:250px minmax(0,1fr)!important}
+#side{display:grid;gap:12px;position:sticky;top:72px;align-self:start}
+#side #tabs{position:static}
+.mapa:not(.full) svg{max-height:min(46vh,480px)}
+.mapa.full svg{max-height:82vh}
+.hTop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.hName{font-size:20px;overflow-wrap:anywhere}
+.hb3{display:grid;grid-template-columns:1fr;gap:6px}
+.hb3 .lb{display:flex;justify-content:space-between;font-size:13px;color:var(--mu)}
+.hb3 .bar{height:8px}
+.hSt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
+.hSt div{border:1px solid #1c3577;border-radius:6px;padding:4px 2px;background:#081025;font-size:12px;color:var(--mu)}
+.hSt b{display:block;color:var(--ink);font-family:"Chakra Petch",sans-serif;font-size:15px}
+.jogoGrid.mini #side{display:contents}
+.jogoGrid.mini #hud{grid-column:2;grid-row:1}
+.jogoGrid.mini #tabs{grid-column:1;grid-row:1/span 2;align-self:start;position:sticky;top:72px}
+.jogoGrid.mini #pane{grid-column:2;grid-row:2}
+.jogoGrid.mini .hb3,.jogoGrid.mini .hSt{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){#side{display:contents}#hud{grid-column:1/-1;padding:10px 12px}.hb3{grid-template-columns:repeat(3,minmax(0,1fr))}.hName{font-size:18px}#tabs{position:sticky;top:60px;align-self:start}.jogoGrid.mini #hud{grid-column:1/-1;grid-row:auto}.jogoGrid.mini #tabs{grid-row:auto}.jogoGrid.mini #pane{grid-row:auto}.jogoGrid:not(.mini) .hb3{grid-template-columns:repeat(3,minmax(0,1fr))}.jogoGrid{grid-template-columns:84px minmax(0,1fr)!important}.jogoGrid.mini{grid-template-columns:30px minmax(0,1fr)!important}}
 .jogoGrid{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
 #tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:10px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px;box-shadow:0 0 16px #2d6bff33}
 #tabs button{width:100%;text-align:left;background:transparent;border:1px solid transparent;border-left:3px solid transparent;border-radius:6px;padding:9px 10px;min-height:42px;font-family:"Chakra Petch",sans-serif;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:9px}
@@ -151,8 +171,7 @@ body:has(#scrJogo[style*="none"]) #top .wrap{max-width:640px}
 .cota{margin-top:12px;border:1px solid var(--red);border-radius:10px;padding:12px 14px;background:linear-gradient(180deg,#2a0a14,#140610);box-shadow:0 0 18px #ff4d6155;font-family:"Chakra Petch",sans-serif;color:#ffd9de}.cota .t{color:#ff8a98;letter-spacing:.5px}
 .dice{font-family:"Chakra Petch",sans-serif;font-size:34px;color:#fff;text-shadow:0 0 14px var(--gl)}
 </style>
-<div class="win" id="hud"></div>
-<div class="jogoGrid"><nav id="tabs" aria-label="Abas do Sistema"></nav>
+<div class="jogoGrid"><aside id="side"><div class="win" id="hud"></div><nav id="tabs" aria-label="Abas do Sistema"></nav></aside>
 <div id="pane"></div></div>
 </section>
 
@@ -1062,13 +1081,15 @@ function abrirJogo(){if(!G.equipInv)G.equipInv=[];show('jogo');tab='jogo';render
 const TABS=[['jogo','Jogo','⚔'],['trab','Trabalhos','✉'],['status','Status','◈'],['equip','Equipamento','⛨'],['itens','Inventário','▣'],['loja','Loja','◆'],['sombras','Sombras','☾'],['missoes','Missões','✧'],['mundo','Mundo','◎']];
 let menuMin=false;try{menuMin=localStorage.getItem('menuMin')==='1'}catch(e){}
 function renderAll(){if(!G||!G.pc)return;renderHUD();const jg=$('.jogoGrid');if(jg)jg.classList.toggle('mini',menuMin);$('#tabs').classList.toggle('mini',menuMin);$('#tabs').innerHTML=`<button class="tgl" data-tg="1" aria-expanded="${!menuMin}" aria-label="${menuMin?'Abrir menu':'Recolher menu'}" title="${menuMin?'Abrir menu':'Recolher menu'}">${menuMin?'›':'‹'}</button>`+(menuMin?'':TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}><span class="ic" aria-hidden="true">${t[2]}</span><span>${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</span></button>`).join(''));$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.tg){menuMin=!menuMin;try{localStorage.setItem('menuMin',menuMin?'1':'0')}catch(e){}renderAll();return}tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mundo:pMundo}[tab]||pJogo;$('#pane').innerHTML='';f($('#pane'))}
-function renderHUD(){const p=P(),pm=pvMax(),mm=mpMax(),xn=XPN[p.rank];$('#hud').innerHTML=`<div class="row sp"><div><div class="t" style="font-size:20px">${esc(p.nome)}</div><div class="mu">${p.sexo?esc(p.sexo)+', '+esc(p.idade)+' anos · ':''}${esc(p.classe)} · Nv.${p.nv} · ${esc(G.local)} · Dia ${G.dia}</div></div><div style="text-align:right"><span class="tag">Rank ${RN(p.rank)}</span><div class="mu" style="margin-top:4px">Oficial ${RN(p.rankOf)} · ${G.guilda?esc(G.guilda):'Freelancer'}</div></div></div>
-<div class="row sp mu"><span>PV ${p.pv}/${pm}</span><span>MP ${p.mp}/${mm}</span><span>XP ${p.xp}/${xn}</span></div>
-<div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="bar"><i style="width:${100*p.pv/pm}%;background:var(--red)"></i></div><div class="bar"><i style="width:${100*p.mp/mm}%;background:var(--mp)"></i></div><div class="bar"><i style="width:${100*p.xp/xn}%;background:var(--xp)"></i></div></div>
-<div class="row sp mu"><span>${esc(money(G.dinheiro))} · ${(G.ouro||0).toLocaleString('pt-BR')} ouro</span><span>DEF ${DEF()} · RD ${RD()} · Ini ${sg(INI())}</span></div>`}
+function renderHUD(){const p=P(),pm=pvMax(),mm=mpMax(),xn=XPN[p.rank];const B=(l,v,m,c)=>`<div><div class="lb"><span>${l}</span><span>${v}/${m}</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,100*v/m))}%;background:${c}"></i></div></div>`;
+$('#hud').innerHTML=`<div class="hTop"><div><div class="t hName">${esc(p.nome)}</div><div class="mu">${esc(p.classe)} · Nv.${p.nv}</div></div><span class="tag">Rank ${RN(p.rank)}</span></div>
+<div class="mu" style="font-size:13px">${p.sexo?esc(p.sexo)+', '+esc(p.idade)+' anos · ':''}Oficial ${RN(p.rankOf)} · ${G.guilda?esc(G.guilda):'Freelancer'}<br>${esc(G.local)} · Dia ${G.dia}</div>
+<div class="hb3">${B('PV',p.pv,pm,'var(--red)')}${B('MP',p.mp,mm,'var(--mp)')}${B('XP',p.xp,xn,'var(--xp)')}</div>
+<div class="hSt"><div><b>${DEF()}</b>DEF</div><div><b>${RD()}</b>RD</div><div><b>${sg(INI())}</b>Ini</div></div>
+<div class="mu" style="font-size:13px">${esc(money(G.dinheiro))} · ${(G.ouro||0).toLocaleString('pt-BR')} ouro</div>`}
 
 function logHTML(){return G.log.slice(-60).map(l=>`<div class="${{m:'lm',s:'ls',p:'lp',r:'lr'}[l.t]}">${esc(l.x)}</div>`).join('')}
-function pJogo(el){const p=P();let h=`<div class="win">${G.mapa?mapaPainel(mapaFull):''}<div id="log"${G.mapa?' style="max-height:34vh"':''}>${logHTML()}</div>`;
+function pJogo(el){const p=P();let h=`${G.mapa?`<div class="win mapWin" style="margin-bottom:12px">${mapaPainel(mapaFull)}</div>`:''}<div class="win"><div class="secT" style="margin-bottom:8px"><h2>História</h2></div><div id="log"${G.mapa?' style="max-height:40vh"':''}>${logHTML()}</div>`;
 if(cota&&!busy)h+=`<div class="cota" role="alert"><div class="t">⚠ JOGADAS ESGOTADAS POR AGORA</div><div style="margin-top:4px">Você usou toda a sua cota do Claude neste período. Seu progresso está salvo.</div><div class="mu" style="margin-top:4px">Quando a cota renovar, volte e toque em Tentar de novo para continuar de onde parou.</div></div>`;
 if(busy)h+=`<div class="ls" style="margin-top:10px">O Mestre está narrando…</div>`;
 if(G.morto)h+=`<div class="ls" style="margin-top:10px;border-color:var(--red)">[SISTEMA] O Jogador morreu. Fim da jornada.</div>`;
@@ -1331,7 +1352,7 @@ mestre(`[INTERAÇÃO NO MAPA] O jogador toca numa runa antiga que brilha em ${m.
 function mapaStatus(){const m=G.mapa;if(C&&!C.fim)return C.pend?'Reaja ao ataque logo abaixo.':C.turnoIni?`Seu turno · ${C.movRest||0} quadrado(s) de movimento · toque num inimigo para mirar`:'Turno dos inimigos…';
 if(m.trava)return'⚠ Algo aconteceu. Responda no texto para voltar a andar.';if(busy)return'O Mestre está narrando…';if(G.teste)return'Role o teste para continuar.';if((m.obj||[]).some(o=>!o.ok&&cheb(o.x,o.y,m.px,m.py)<=1))return'Há algo ao seu alcance: toque no objeto para interagir.';return'Toque num quadrado iluminado para andar.'}
 function mapaPainel(full){const m=G.mapa;const naE=!C&&m.passos>0&&m.t[m.py][m.px]==='E';const bloq=m.vermelho&&!m.chefeOk;
-return`<div class="mapa"><div id="mapTip" class="mapTip" role="tooltip"></div><div class="row sp" style="margin-bottom:6px"><b class="t">${esc(m.nome)}</b><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag">${TEMAS[m.tema].n}${m.seguro?'':' · Rank '+RN(m.rank)}${m.vermelho?' · Vermelho':''}</span><button id="bMapaZoom" style="min-height:32px;padding:2px 10px" aria-label="${full?'Aproximar o mapa':'Ver o mapa inteiro'}" title="${full?'Aproximar':'Ver o mapa inteiro'}">${full?'−':'+'}</button></span></div><div id="mapBox">${mapaSVG(m,full)}</div><div class="mu" id="mapSt" style="margin-top:6px">${mapaStatus()}</div>${naE?`<button id="bSairMapa" class="p" style="width:100%;margin-top:8px" ${bloq||busy?'disabled':''}>${bloq?'Portão Vermelho: a saída só abre após o chefe cair':'Sair por aqui'}</button>`:''}</div>`}
+return`<div class="mapa${full?' full':''}"><div id="mapTip" class="mapTip" role="tooltip"></div><div class="row sp" style="margin-bottom:6px"><b class="t">${esc(m.nome)}</b><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag">${TEMAS[m.tema].n}${m.seguro?'':' · Rank '+RN(m.rank)}${m.vermelho?' · Vermelho':''}</span><button id="bMapaZoom" style="min-height:32px;padding:2px 10px" aria-label="${full?'Aproximar o mapa':'Ver o mapa inteiro'}" title="${full?'Aproximar':'Ver o mapa inteiro'}">${full?'−':'+'}</button></span></div><div id="mapBox">${mapaSVG(m,full)}</div><div class="mu" id="mapSt" style="margin-top:6px">${mapaStatus()}</div>${naE?`<button id="bSairMapa" class="p" style="width:100%;margin-top:8px" ${bloq||busy?'disabled':''}>${bloq?'Portão Vermelho: a saída só abre após o chefe cair':'Sair por aqui'}</button>`:''}</div>`}
 function desenharMapa(){const b=$('#mapBox');if(b&&G.mapa)b.innerHTML=mapaSVG(G.mapa,mapaFull);const st=$('#mapSt');if(st&&G.mapa)st.textContent=mapaStatus()}
 function mostrarTip(el){const t=$('#mapTip'),box=$('.mapa');if(!t||!box||!el)return;const id=el.dataset.tip;let nome,pv,pm,ex,l=[];
 if(id==='p'){const p=P();nome=p.nome;pv=p.pv;pm=pvMax();ex='MP '+p.mp+'/'+mpMax();if(C){if(C.medo)l.push('Medo ('+C.medo+' rod.): desvantagem nos ataques');if(C.buff)l.push('Fortalecido ('+C.buff+' rod.): +2 nos ataques');if(C.expo)l.push('Exposto: o próximo ataque contra você tem vantagem')}if(sobre())l.push('Sobrecarregado: −2 na DEF e na Iniciativa')}
