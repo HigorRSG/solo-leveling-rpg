@@ -78,6 +78,7 @@ body:has(#scrJogo[style*="none"]) #top .wrap{max-width:640px}
 .drop .lb:hover{box-shadow:0 0 18px #2d6bffaa}
 .drop:focus-within .lb{outline:2px solid var(--gl);outline-offset:2px}
 .vh{position:absolute!important;width:1px!important;height:1px!important;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.notif .ai{font-size:13px;color:#93a6cc;margin-top:8px}.notif .ai.ok{color:var(--ok)}.notif .ai.off{color:#ff8a98}
 .foot{text-align:center;margin:22px 0 6px;font-size:12px;color:#5d6f96;letter-spacing:1px}
 </style>
 <header id="top"><div class="wrap row sp"><div id="logo" class="t">[ <b>SISTEMA</b> ]</div><div class="row"><span id="saveSt" class="mu"></span><button id="bMenu" aria-label="Abrir menu do jogo" style="display:none">Menu</button></div></div></header>
@@ -98,7 +99,7 @@ body:has(#scrJogo[style*="none"]) #top .wrap{max-width:640px}
 </svg>
 <div style="position:relative"><h1>Sistema do caçador</h1><p>Um portão se abriu. Só você recebeu o chamado.</p></div>
 </div>
-<div class="win notif"><span class="hd"><i>!</i>NOTIFICAÇÃO</span><p>Você adquiriu as qualificações para se tornar um <b style="color:#9fc2ff">Jogador</b>.</p></div>
+<div class="win notif"><span class="hd"><i>!</i>NOTIFICAÇÃO</span><p>Você adquiriu as qualificações para se tornar um <b style="color:#9fc2ff">Jogador</b>.</p><p id="aiSt" class="ai" role="status">● Conectando ao Mestre de IA…</p><p id="aiHelp" class="mu" style="display:none;font-family:inherit;font-size:13px"></p></div>
 <div class="win" style="margin-top:14px">
 <div class="secT"><h2>Saves</h2><span class="mu" id="dbInfo">Conectando…</span></div>
 <div id="slots" style="margin-top:12px;display:grid;gap:10px"></div>
@@ -121,6 +122,12 @@ body:has(#scrJogo[style*="none"]) #top .wrap{max-width:640px}
 #tabs button{width:100%;text-align:left;background:transparent;border:1px solid transparent;border-left:3px solid transparent;border-radius:6px;padding:9px 10px;min-height:42px;font-family:"Chakra Petch",sans-serif;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:9px}
 #tabs button:hover{background:#0e1a3a;border-color:#1c3577}
 #tabs button.on{background:linear-gradient(90deg,#1546c4,#0e2a78);border-left-color:#9fc2ff;box-shadow:0 0 10px #2d6bff66}
+@media(max-width:480px){#top .wrap{flex-wrap:nowrap;gap:6px}#top .wrap>.row{flex-wrap:nowrap;gap:6px}#logo{font-size:17px;white-space:nowrap}#saveSt{font-size:11px;white-space:nowrap}#bMenu{min-height:38px;padding:6px 10px}}
+#tabs .tgl{justify-content:center;min-height:30px;padding:2px;font-size:18px;color:#9fc2ff;border:1px solid #1c3577;border-left-width:1px}
+#tabs .tgl:hover{background:#0e1a3a;color:#fff}
+.jogoGrid.mini{grid-template-columns:30px minmax(0,1fr)!important;gap:8px!important}
+#tabs.mini{padding:0!important;background:transparent;border:0;box-shadow:none}
+#tabs.mini .tgl{min-height:64px;border-radius:0 8px 8px 0;background:linear-gradient(180deg,#1546c4,#0e2a78);border-color:#7fb0ff;color:#fff;box-shadow:0 0 12px #2d6bff66;font-size:20px}
 #tabs .ic{width:18px;text-align:center;color:#9fc2ff;flex:none}
 #tabs button.on .ic{color:#fff}
 @media(max-width:600px){.jogoGrid{grid-template-columns:84px minmax(0,1fr);gap:8px}#tabs{padding:4px;gap:3px}#tabs button{font-size:11px;padding:6px 2px;flex-direction:column;gap:2px;text-align:center;min-height:50px;border-left-width:1px}#tabs .ic{font-size:16px;width:auto}}
@@ -860,11 +867,15 @@ async function wr(k,v){if(db&&uid){try{await db.doc('data/users/'+uid+'/'+k).set
 async function del(k){if(db&&uid){try{await db.doc('data/users/'+uid+'/'+k).delete()}catch(e){}}try{localStorage.removeItem(LS+k)}catch(e){}}
 function save(){if(!G)return;clearTimeout(saveT);$('#saveSt').textContent='Salvando…';saveT=setTimeout(async()=>{const ok=await wr('slot'+slot,{json:JSON.stringify(G),info:P()?P().nome+' · Nv.'+P().nv+' · Rank '+RN(P().rank):'Em criação',t:Date.now()});$('#saveSt').textContent=ok?'Salvo na conta':'Salvo neste aparelho'},600)}
 
+const IA_MSG='O Mestre de IA não está disponível nesta tela. Para jogar com narração, entre na sua conta do Claude e abra o link do jogo em claude.ai (no navegador do celular ou do PC) ou no app do Claude atualizado. Na primeira jogada, toque em Permitir quando o Claude pedir. Depois feche e abra o link de novo.';
+let samP=null;
+function iaSt(off){const e=$('#aiSt');if(!e)return;if(sample){e.className='ai ok';e.textContent='● Mestre de IA conectado';const hp=$('#aiHelp');if(hp)hp.style.display='none'}else if(off){e.className='ai off';e.textContent='● Mestre de IA indisponível nesta tela';const hp=$('#aiHelp');if(hp){hp.style.display='';hp.textContent=IA_MSG}}else{e.className='ai';e.textContent='● Conectando ao Mestre de IA…'}}
+async function getSample(){if(sample)return sample;if(samP)await Promise.race([samP,new Promise(r=>setTimeout(r,20000))]);return sample}
 async function boot(){
-renderSlots();
-const use=window.claude&&window.claude.use;
+renderSlots();iaSt();
+const use=window.claude&&window.claude.use;if(!use)iaSt(1);
 if(use){
-claude.use('sample').then(s=>{sample=s}).catch(()=>{});
+samP=claude.use('sample').then(s=>{sample=s;iaSt();return s}).catch(()=>null).then(s=>{if(!s)iaSt(1);return s});
 claude.use('downloads').then(s=>{dl=s}).catch(()=>{});
 const timer=setTimeout(()=>{$('#dbInfo').textContent='Saves neste aparelho';renderSlots()},10000);
 try{const [dbx,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(dbx&&us){db=dbx;uid=await us.id()}}catch(e){}
@@ -913,7 +924,7 @@ const REGRAS=($('#regrasTxt')||{textContent:''}).textContent.trim();
 function estado(){const p=P();return JSON.stringify({personagem:{nome:p.nome,sexo:p.sexo||'',idade:p.idade||'',classes:p.classes,classe:p.classe,nivel:p.nv,rankSistema:RN(p.rank),rankOficial:RN(p.rankOf),atributos:p.attr,pv:p.pv+'/'+pvMax(),mp:p.mp+'/'+mpMax(),armas:p.armas.filter(Boolean).map(w=>w.nome),ativas:p.ativas.map(a=>a.nome),passivas:p.passivas.map(a=>a.nome),extraiSombras:p.extr},sombras:G.sombras.map(s=>s.nome+' ('+s.rank+')'),dinheiro:money(G.dinheiro),ouroDoSistema:G.ouro||0,local:G.local,mapa:mapaTxt(),dia:G.dia,origem:G.pais+' / '+G.cidade,familia:G.familia.map(f=>f.nome+' ('+f.parentesco+', '+(f.saude||'saudável')+')'),condicaoFinanceira:G.condicao,saude:G.saude,associacao:G.assoc,freelancer:{guilda:G.guilda||'nenhuma (freelancer)',reputacao:G.rep||0,trabalhoAtivo:G.trabalho?G.trabalho.titulo+' — '+G.trabalho.fonte+', líder '+G.trabalho.lider+', portão Rank '+G.trabalho.rank+', papel '+PAPEIS[G.trabalho.papel].n+', grupo '+(G.trabalho.fechado?'FECHADO ('+slotsTxt(G.trabalho)+')':'em formação')+', pagamento '+money(G.trabalho.pag):'nenhum'},carga:carga()+'/'+cargaMax()+(sobre()?' SOBRECARREGADO':''),guildas:G.guildas.slice(0,10).map(g=>g.pos+'. '+g.nome+' – '+g.lider),inventario:G.inv.map(i=>i.nome+' x'+i.qtd),missoes:G.missoes.filter(m=>m.status==='ativa').map(m=>m.nome),npcs:G.npcs.slice(-12).map(n=>n.nome+': '+n.desc),fatos:G.fatos.slice(-25)})}
 
 async function mestre(acao,silent,cmb){
-if(busy)return;if(!sample){sys('[SISTEMA] A narração da IA não está disponível nesta visualização. Abra o app pelo link no Claude.');renderAll();return}
+if(busy)return;if(!sample){busy=true;await getSample();busy=false}if(!sample){sys('[SISTEMA] '+IA_MSG);renderAll();return}
 busy=true;if(!silent){log('p',acao);if(G.mapa)G.mapa.trava=0}G.opcoes=[];renderAll();
 const hist=G.log.slice(-14).map(l=>({m:'MESTRE',p:'JOGADOR',s:'SISTEMA',r:'DADOS'}[l.t]+': '+l.x.slice(0,700))).join('\n');
 const prompt=`Você é o Mestre profissional de um RPG de mesa solo, narrando em português do Brasil.
@@ -1017,7 +1028,7 @@ g.inv=[{nome:'Poção de Cura (E)',qtd:2},{nome:'Poção de Mana (E)',qtd:1},{no
 gerarPortoes();save();
 const won={'Miséria':[0,1e7],'Pobre':[3e5,0],'Classe baixa':[1e6,0],'Classe média':[5e6,0],'Classe alta':[3e7,0],'Rica':[2e8,0]}[CR.fin];
 const out=$('#cGen');
-if(!sample){out.textContent='A IA não está disponível nesta visualização: família, guildas, classe e habilidades ficam pendentes. Abra o app pelo Claude para gerar.';g.dinheiro=Math.round(won[0]*g.fator);g.pend=['ativa','passiva'];comecar();return}
+if(!sample){out.textContent='Conectando ao Mestre de IA…';await getSample()}if(!sample){out.textContent='Família, guildas, classe e habilidades ficaram pendentes. '+IA_MSG;g.dinheiro=Math.round(won[0]*g.fator);g.pend=['ativa','passiva'];comecar();return}
 try{out.textContent='Gerando família, finanças e guildas…';
 const w=await ask(`RPG Solo Leveling. Gere o mundo inicial do jogador ${CR.nome} (${CR.sexo.toLowerCase()}, ${CR.idade} anos), nascido em ${CR.cidade}, ${CR.pais}; mora hoje em ${CR.atual||CR.cidade}.
 Rolagens: família = "${CR.famTxt}"; condição financeira = "${CR.fin}"; saúde = "${CR.sa}" (${CR.rol.fam===1?'aplica-se ao próprio jogador':'aplica-se a UM familiar sorteado'}).
@@ -1049,7 +1060,8 @@ Dê 4 opções; pelo menos uma deve ser procurar trabalho freelancer (mural da A
 function show(w){['Menu','Criar','Jogo'].forEach(x=>$('#scr'+x).style.display=x.toLowerCase()===w?'':'none');$('#bMenu').style.display=w==='jogo'?'':'none';window.scrollTo(0,0)}
 function abrirJogo(){if(!G.equipInv)G.equipInv=[];show('jogo');tab='jogo';renderAll();if(G.pend&&G.pend.length)gerarPendentes()}
 const TABS=[['jogo','Jogo','⚔'],['trab','Trabalhos','✉'],['status','Status','◈'],['equip','Equipamento','⛨'],['itens','Inventário','▣'],['loja','Loja','◆'],['sombras','Sombras','☾'],['missoes','Missões','✧'],['mundo','Mundo','◎']];
-function renderAll(){if(!G||!G.pc)return;renderHUD();$('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}><span class="ic" aria-hidden="true">${t[2]}</span><span>${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</span></button>`).join('');$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mundo:pMundo}[tab]||pJogo;$('#pane').innerHTML='';f($('#pane'))}
+let menuMin=false;try{menuMin=localStorage.getItem('menuMin')==='1'}catch(e){}
+function renderAll(){if(!G||!G.pc)return;renderHUD();const jg=$('.jogoGrid');if(jg)jg.classList.toggle('mini',menuMin);$('#tabs').classList.toggle('mini',menuMin);$('#tabs').innerHTML=`<button class="tgl" data-tg="1" aria-expanded="${!menuMin}" aria-label="${menuMin?'Abrir menu':'Recolher menu'}" title="${menuMin?'Abrir menu':'Recolher menu'}">${menuMin?'›':'‹'}</button>`+(menuMin?'':TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}><span class="ic" aria-hidden="true">${t[2]}</span><span>${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</span></button>`).join(''));$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.tg){menuMin=!menuMin;try{localStorage.setItem('menuMin',menuMin?'1':'0')}catch(e){}renderAll();return}tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mundo:pMundo}[tab]||pJogo;$('#pane').innerHTML='';f($('#pane'))}
 function renderHUD(){const p=P(),pm=pvMax(),mm=mpMax(),xn=XPN[p.rank];$('#hud').innerHTML=`<div class="row sp"><div><div class="t" style="font-size:20px">${esc(p.nome)}</div><div class="mu">${p.sexo?esc(p.sexo)+', '+esc(p.idade)+' anos · ':''}${esc(p.classe)} · Nv.${p.nv} · ${esc(G.local)} · Dia ${G.dia}</div></div><div style="text-align:right"><span class="tag">Rank ${RN(p.rank)}</span><div class="mu" style="margin-top:4px">Oficial ${RN(p.rankOf)} · ${G.guilda?esc(G.guilda):'Freelancer'}</div></div></div>
 <div class="row sp mu"><span>PV ${p.pv}/${pm}</span><span>MP ${p.mp}/${mm}</span><span>XP ${p.xp}/${xn}</span></div>
 <div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="bar"><i style="width:${100*p.pv/pm}%;background:var(--red)"></i></div><div class="bar"><i style="width:${100*p.mp/mm}%;background:var(--mp)"></i></div><div class="bar"><i style="width:${100*p.xp/xn}%;background:var(--xp)"></i></div></div>
@@ -1312,7 +1324,7 @@ return`<g transform="translate(${X+12} ${Y+12}) scale(${k})" pointer-events="non
 function interagir(m,o){o.ok=1;
 if(o.tipo==='cristal'){const q=1+Math.floor(Math.random()*3);addItem('Cristal de mana ('+m.rank+')',q);sys(`[SISTEMA] Você arrancou ${q} Cristal(is) de mana (${RN(m.rank)}) da rocha.`);save();renderAll();return}
 if(o.tipo==='alavanca'){m.t=m.t.map(r=>r.replace(/S/g,'.'));sys('[SISTEMA] Um mecanismo antigo range dentro das paredes. Uma passagem secreta se abriu em '+m.nome+'.');save();renderAll();return}
-if(!sample){o.ok=0;sys('[SISTEMA] O Mestre não está disponível nesta visualização.');renderAll();return}
+if(!sample){o.ok=0;sys('[SISTEMA] '+IA_MSG);renderAll();return}
 m.trava=1;tab='jogo';
 if(o.tipo==='bau'){const mim=Math.random()<.2;mestre(`[INTERAÇÃO NO MAPA] O jogador abre um baú em ${m.nome} (portão Rank ${RN(m.rank)}). ${mim?'É um MÍMICO: narre o susto e inicie combate com efeitos.combate (1 inimigo elite "Mímico" do Rank do portão).':'Descreva o conteúdo e dê efeitos.itens coerentes com o Rank (cristais, poções ou materiais; raramente efeitos.equip). Depois dê 4 opções.'}`,true);return}
 mestre(`[INTERAÇÃO NO MAPA] O jogador toca numa runa antiga que brilha em ${m.nome} (portão Rank ${RN(m.rank)}). Crie um efeito misterioso e criativo coerente com o universo (visão do passado do portão, bênção temporária, maldição leve, mensagem do Sistema, enigma). Se fizer sentido peça um teste com efeitos.teste; senão dê 4 opções.`,true)}
