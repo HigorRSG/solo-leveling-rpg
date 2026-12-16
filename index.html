@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sistema do caçador</title>
-<meta name="claude:search" content="Um RPG solo inspirado em Solo Leveling, jogado contra um Mestre de IA dentro de janelas azuis no estilo do Sistema. O jogador cria um caçador, distribui atributos, escolhe armas, explora portões em mapas táticos e luta em combates por turnos com dado d20. Tem abas de status, equipamento, inventário, sombras, missões e mundo, saves e importação de arquivos de regras e memória.">
+<meta name="claude:search" content="Um RPG solo inspirado em Solo Leveling, jogado contra um Mestre de IA dentro de janelas azuis no estilo do Sistema. O jogador cria um caçador, distribui atributos, escolhe armas, explora portões em mapas táticos e luta em combates por turnos com dado d20. Tem abas de status, equipamento, inventário, poder oculto, missões e mundo, saves e importação de arquivos de regras e memória.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -195,9 +195,10 @@ body:has(#scrJogo:not([style*="none"])) .wrap{max-width:1240px}
 </main>
 
 <script type="text/plain" id="regrasTxt">
+
 ====================================================================
 SOLO LEVELING RPG - ARQUIVO BASE COMPLETO v2.1
-(DUAL CLASS, RANKS, FORMULAS, COMBATE, SOMBRAS, INIMIGOS E MEMORIA)
+(CLASSE UNICA OU DUPLA, PODER OCULTO, RANKS, FORMULAS, COMBATE, INIMIGOS E MEMORIA)
 ====================================================================
 
 [0. COMO USAR ESTE ARQUIVO]
@@ -312,8 +313,9 @@ Soma Total = FOR + AGI + VIT + INT + PER
    (gênero das palavras) seguem essas escolhas.
 1. Todos os atributos começam em 10 (Soma 50).
 2. Distribuir 10 Pontos Livres (Soma 60). Máximo de 16 em qualquer atributo no Nível 1.
-3. Escolher 2 classes (Classe Dupla) e as armas de cada uma.
-4. PV Base e MP Base = média das duas classes (arredondar para cima):
+3. Escolher 1 classe (Classe Única / Especialista) ou 2 classes (Classe Dupla) e as armas.
+4. PV Base e MP Base = valores da classe (Classe Única) ou média das duas classes (arredondar
+   para cima):
      Classe      | PV Base | MP Base | Atributo principal
      Tanque      |   20    |    5    | VIT / FOR
      Lutador     |   18    |    5    | FOR
@@ -323,8 +325,8 @@ Soma Total = FOR + AGI + VIT + INT + PER
      Mago        |   10    |   15    | INT
    Ex.: Mago + Assassino → PV Base 11 | MP Base 12
 5. Equipamento inicial de grau E: o jogador escolhe 2 armas e 1 conjunto de armadura: Pano, Couro, Malha ou Placa (item 24).
-6. Gerar 1 Habilidade Ativa e 1 Passiva iniciais, a Árvore de Evolução de Classe (ver 14) e
-   abrir a cena inicial com 4 opções.
+6. Gerar 1 Habilidade Ativa e 1 Passiva iniciais, a Árvore de Evolução de Classe (ver 14),
+   despertar o Poder Oculto (item 28) e abrir a cena inicial com 4 opções.
 
 [7. PV, MP, DEF E RD]
 - PV Máximo = PV Base + (VIT × 2) + (Nível × 3)
@@ -469,10 +471,18 @@ Custo de MP = Custo Base × Multiplicador de MP do Rank do Sistema (tabela do it
   Nome | Tipo (Leve/Média/Alta/Suprema/Rápida/Passiva) | Custo MP | Recarga | Atributo |
   Dano/Efeito | Aprimoramentos
 
-[16. CLASSES DUPLAS, ALTERNANCIA E EVOLUCAO]
-- O jogador combina 2 classes e alterna entre as armas delas com uma Ação Rápida.
+[16. CLASSE UNICA OU DUPLA, ALTERNANCIA E EVOLUCAO]
+- O jogador escolhe 1 classe (Especialista) ou combina 2 classes (Classe Dupla).
+- Classe Dupla: alterna entre as armas das duas classes com uma Ação Rápida. Vantagem:
+  VERSATILIDADE (Maestria com as armas das duas classes e habilidades das duas vertentes).
+- Classe Única: vantagem de ESPECIALIZAÇÃO, para equilibrar a versatilidade da dupla
+  (a dupla nunca recebe penalidade):
+  * Especialização: +1 no d20 dos ataques com armas da própria classe e das habilidades, e +1 na
+    CD de habilidades de controle e do Poder Oculto. Sobe para +2 no Rank B e +3 no Rank S.
+  * +1 uso da Liberação do Poder Oculto por combate (item 28).
+  * PV Base e MP Base são os da própria classe (sem média).
 - O Mestre gera automaticamente as habilidades (respeitando o item 15) e a Árvore de Evolução
-  para QUALQUER combinação dupla, com nomes para os Ranks E/D, C, B, A, S e Nacional.
+  para QUALQUER classe única ou combinação dupla, com nomes para os Ranks E/D, C, B, A, S e Nacional.
 - O título de MONARCA não é uma evolução automática: na obra, Monarcas são entidades únicas.
   Só pode ser obtido por um evento de história único (ex.: Missão Secreta de Mudança de Classe),
   no máximo uma vez por campanha.
@@ -486,7 +496,8 @@ Custo de MP = Custo Base × Multiplicador de MP do Rank do Sistema (tabela do it
   * Evento único (opcional): Monarca das Sombras
 
 [17. EXTRACAO E GESTAO DE SOMBRAS]
-- Só pode extrair quem tiver classe, evolução ou habilidade necromântica/de sombras.
+- Só pode extrair quem tiver o Poder Oculto "Herança do Monarca das Sombras", exclusivo da
+  combinação Assassino + Mago (item 28).
 - Alvo: inimigo derrotado cuja essência ainda não se dissipou (em geral minutos a poucas horas).
 - 3 tentativas por alvo. Ao falhar as 3, a essência se dissipa para sempre.
 - Cada tentativa é uma Ação Principal e custa: 10 MP × multiplicador do Rank do ALVO
@@ -495,7 +506,7 @@ Custo de MP = Custo Base × Multiplicador de MP do Rank do Sistema (tabela do it
   vs CD da Alma = 10 + Bônus d20 do maior atributo do alvo (Elite +2 | Chefe +5)
   20 natural = sucesso automático | 1 natural = perde a tentativa e o dobro do MP.
 - Limite de sombras invocadas ao mesmo tempo = Bônus d20 de INT + Maestria (mínimo 1)
-  + bônus de títulos/passivas.
+  + 1 a cada 2 estágios do Poder Oculto (Rank C +1, A +2, Nacional +3) + bônus de títulos/passivas.
 - Exército guardado = 3 × Limite de invocação.
 - Invocar 1 sombra: Ação Rápida, custo Leve (5 × multiplicador do Rank do Sistema).
   Invocação em Massa: Ação Principal, custo Alto (30 × multiplicador), invoca até o limite.
@@ -564,7 +575,7 @@ Fichas de referência (inimigo comum). Elite = PV ×2 e +2 no ataque. Chefe = PV
 0. Perguntar ao jogador o país e o estado/cidade onde nasceu, e gerar Família, Condição
    Financeira, Saúde e as Top 10 Guildas do país (item 23).
 1. Criar a ficha seguindo o item 6 (Nível 1, Rank do Sistema E, Rank Oficial E).
-2. Registrar a Árvore de Evolução da classe dupla (item 16).
+2. Registrar a Árvore de Evolução da classe única ou dupla (item 16) e o Poder Oculto (item 28).
 2.1 Apresentar o Arsenal Inicial, o jogador escolhe 2 armas e 1 armadura, e mostrar o
    [SISTEMA: EQUIPAMENTO] preenchido (item 24).
 3. Gerar somente 1 Ativa e 1 Passiva iniciais, no formato do item 15.
@@ -814,6 +825,31 @@ Fim da cena: 4 opções, e pelo menos uma deve ser buscar um trabalho freelancer
 - Acima de 150% da carga máxima nada novo entra: o item fica para trás.
 - O jogador pode descartar itens a qualquer momento fora de combate.
 
+[28. PODER OCULTO]
+- Todo Jogador recebe do Sistema um PODER OCULTO único, gerado pelo Mestre no despertar, de
+  acordo com a(s) classe(s), as armas e os dois maiores atributos. Ele tem nome, essência
+  (origem e natureza), uma LIBERAÇÃO (a forma ativa) e 7 estágios de evolução, um por Rank do
+  Sistema (E, D, C, B, A, S, Nacional). O estágio sobe junto com o Rank do Sistema.
+- Homenagem à obra: a combinação Assassino + Mago desperta sempre a "Herança do Monarca das
+  Sombras" (extração e exército, item 17). Nenhum outro poder pode usar sombras, necromancia,
+  extração de almas ou o título Monarca.
+- Tipos de poder (o Mestre escolhe o que combina com o personagem):
+  * Golpe oculto (dano): ataque d20 + bônus do atributo do poder + Maestria + Especialização
+    contra a DEF de um alvo, de qualquer distância. Dano = Dados do Poder + Bônus de Dano.
+  * Restauração (cura): recupera Dados do Poder + Bônus de Dano do atributo e remove o Medo.
+  * Forma despertada (buff): +2 nos ataques e na DEF por 3 rodadas (+3 no Rank B, +4 no Rank S).
+  * Domínio (controle): todos os inimigos testam contra CD = 10 + bônus do atributo + Maestria
+    + Especialização; quem falha fica Atordoado.
+  * Invocação: convoca aliados temporários de outra natureza (espíritos, feras, golens...), com
+    a ficha de um inimigo comum do Rank do Sistema: 1 no Rank E/D, 2 no C/B, 3 no A ou acima.
+    Somem no fim do combate. Abates feitos por eles contam como do jogador.
+  * Exército das sombras (só Monarca): a Liberação é a Invocação em Massa (item 17).
+- Dados do Poder = Dado de Rank × (2 + estágio ÷ 2, arredondado para baixo), sendo o estágio
+  0 no Rank E e 6 no Nacional. Ex.: Rank E = 2d8 | C = 3 × 2d8 = 6d8 | S = 5 × 6d10.
+- Liberação: Ação Principal. Custo: 10 MP × multiplicador do Rank (Monarca: 30 × multiplicador).
+  Usos por combate: 1, +1 a partir do Rank B, +1 para Classe Única.
+- Os estágios descrevem como o poder cresce na história. Os números ficam nesta regra.
+
 ====================================================================
 </script>
 <script>
@@ -866,7 +902,7 @@ const pvMax=()=>P().pvb+at('VIT')*2+P().nv*3;
 const mpMax=()=>P().mpb+at('INT')*2+P().nv*3;
 const armor=()=>{const a=P().peito;const v=ARM[a.grau][a.peso];let df=v[0]-(a.peso==='pesada'?1:0);if(ri(a.grau)>ri(P().rank))df-=2;return{df,rd:v[1]}};
 const hasW=f=>P().armas.some(w=>w&&w[f]);
-const DEF=()=>10+bonus(at('AGI'))+armor().df+(hasW('defb')?1:0)+(C&&C.esq?2:0)-(sobre()?2:0);
+const DEF=()=>10+bonus(at('AGI'))+armor().df+(hasW('defb')?1:0)+(C&&C.esq?2:0)+(C&&C.ocB?C.ocBv||2:0)-(sobre()?2:0);
 const RD=()=>Math.max(0,bonus(at('VIT')))+armor().rd;
 const INI=()=>bonus(at('AGI'))+(P().peito.peso==='pano'&&P().conjunto?2:0)-(sobre()?2:0);
 const critMin=()=>{const p=at('PER');return p>=85?17:p>=51?18:p>=26?19:20};
@@ -877,7 +913,7 @@ const fmtD=(n,f)=>n+'d'+f;
 function rollD(n,f,adv){let a=[],s=0;for(let i=0;i<n;i++){let x=d(f);if(adv){const y=d(f);x=Math.max(x,y)}a.push(x);s+=x}return{a,s,t:fmtD(n,f)+(adv?' (vant.)':'')+' ('+a.join('+')+(a.length>1?'='+s:'')+')'}}
 function d20(mode){const a=d(20);if(!mode)return{v:a,t:'d20 ('+a+')'};const b=d(20);const v=mode>0?Math.max(a,b):Math.min(a,b);return{v,t:'d20 '+(mode>0?'vant.':'desv.')+' ('+a+','+b+'→'+v+')'}}
 
-function wInfo(w){if(!w||!w.dado)return null;const k=bestAttr(w)||'FOR';let ab=bonus(at(k))+(w.fora?0:M())+(w.atk||0)+(k==='PER'?setOf('leve'):0);if(ri(w.grau||'E')>ri(P().rank))ab-=2;return{k,ab,db:dmgB(at(k)),dado:w.dado}}
+function wInfo(w){if(!w||!w.dado)return null;const k=bestAttr(w)||'FOR';let ab=bonus(at(k))+(w.fora?0:M()+ESP())+(w.atk||0)+(k==='PER'?setOf('leve'):0);if(ri(w.grau||'E')>ri(P().rank))ab-=2;return{k,ab,db:dmgB(at(k)),dado:w.dado}}
 const setOf=k=>P().peito.peso===k&&P().conjunto?1:0;const panoSet=()=>setOf('pano')&&P().classes.some(c=>c==='Mago'||c==='Curandeiro')?1:0;
 function magB(){return bonus(at('INT'))+M()+(hasW('magia')?1:0)+panoSet()}
 function abCost(h){const t=AB[h.tipo]||AB.Leve;let c=Math.round(t.c*R[P().rank].mult*Math.pow(.8,h.desc||0));if(h.tipo==='Leve'&&hasW('desconto'))c=Math.max(1,c-1);return c}
@@ -888,7 +924,45 @@ function armasTxt(){return P().armas.filter(Boolean).map(w=>w.nome+' ('+(w.attrs
 function promptPassiva(extra){const p=P(),t=top2();return `RPG Solo Leveling. Crie NA HORA 1 Habilidade Passiva original para ${p.nome}. Classe atual: ${p.classe} (classes ${p.classes.join(' + ')}), Rank ${RN(p.rank)}, nível ${p.nv}. Armas: ${armasTxt()}. Os dois maiores atributos atuais são ${t[0]} (${at(t[0])}) e ${t[1]} (${at(t[1])}).
 A passiva DEVE combinar com a classe e com as armas e beneficiar esses dois atributos (ex.: bônus em ataques com a arma que usa um deles, efeito ligado ao outro). Efeito pequeno, concreto e com número, coerente com o Rank. Não repita: ${p.passivas.map(a=>a.nome).join(', ')||'nenhuma'}.${extra||''}
 Responda SOMENTE JSON: {"nome":"","efeito":"1 ou 2 frases com o efeito exato","atributos":["${t[0]}","${t[1]}"],"arma":"nome da arma que ela beneficia ou ''"}`}
-function shadowLimit(){return Math.max(1,bonus(at('INT'))+M())}
+function shadowLimit(){const p=P();return Math.max(1,bonus(at('INT'))+M())+(p.oculto&&p.oculto.tipo==='sombras'?Math.floor(ri(p.rank)/2):0)}
+/* ---------- poder oculto ---------- */
+const OC_T={dano:'Golpe oculto',cura:'Restauração',buff:'Forma despertada',controle:'Domínio',invocacao:'Invocação',sombras:'Exército das sombras'};
+const OC_RK=['E','D','C','B','A','S','N'];
+const monarca=cl=>Array.isArray(cl)&&cl.includes('Assassino')&&cl.includes('Mago');
+const ESP=()=>{const p=P();return p.classes.length===1?(ri(p.rank)<=2?1:ri(p.rank)<=4?2:3):0};
+function ocMonarca(){return{nome:'Herança do Monarca das Sombras',essencia:'Uma homenagem ao Jogador original: a vontade do Monarca das Sombras dorme em você. Os mortos que você derrota podem se levantar e servir ao seu exército.',tipo:'sombras',atributo:'INT',fixo:1,liberacao:{nome:'Levantem-se',efeito:'Invocação em Massa: chama de uma vez todas as sombras disponíveis, até o limite em campo.'},
+estagios:{E:{nome:'Despertar da Sombra',efeito:'Extrai sombras de inimigos derrotados (3 tentativas por alvo).'},D:{nome:'Soldados Silenciosos',efeito:'As sombras obedecem comandos táticos: vanguarda, batedor, suporte e atirador.'},C:{nome:'Troca de Sombras',efeito:'+1 sombra em campo. Você sente onde cada sombra está e pode trocar de lugar com ela (narrativo).'},B:{nome:'Legião Crescente',efeito:'+1 sombra em campo. Sombras de elite começam como Cavaleiros.'},A:{nome:'Guarda Real',efeito:'+2 sombras em campo. Comandantes inspiram o exército.'},S:{nome:'Autoridade do Soberano',efeito:'+2 sombras em campo. Inimigos sentem a pressão do exército.'},N:{nome:'Monarca das Sombras',efeito:'+3 sombras em campo. O título só se completa por um evento único de história.'}}}}
+function ocEst(){const o=P().oculto;if(!o||!o.estagios)return null;return o.estagios[P().rank]||null}
+function ocUsos(){const p=P();return 1+(p.classes.length===1?1:0)+(ri(p.rank)>=3?1:0)}
+function ocDados(){const p=P(),st=ri(p.rank),rd=R[p.rank].dado;return[rd[0]*(2+Math.floor(st/2)),rd[1]]}
+function ocCusto(){const o=P().oculto;return Math.round((o&&o.tipo==='sombras'?30:10)*R[P().rank].mult)}
+function ocBv(){const st=ri(P().rank);return st<=2?2:st<=4?3:4}
+const ocBon=()=>C&&C.ocB?C.ocBv||2:0;
+function ocAttr(){const o=P().oculto;return o&&AT.includes(o.atributo)?o.atributo:top2()[0]}
+function ocInvN(){const st=ri(P().rank);return 1+(st>=2?1:0)+(st>=4?1:0)}
+function ocMec(o){if(!o)return'';const k=ocAttr(),dd=ocDados();const u=ocUsos()+'× por combate · Ação Principal · '+ocCusto()+' MP';
+if(o.tipo==='sombras')return`Extração de sombras após vencer um combate. Limite em campo: ${shadowLimit()} · exército guardado: ${shadowLimit()*3}. Liberação: invoca todas as sombras disponíveis até o limite. ${u}.`;
+if(o.tipo==='dano')return`Ataque com ${k} (d20 ${sg(bonus(at(k))+M()+ESP())}) contra um alvo, de qualquer distância: ${fmtD(...dd)} ${sg(dmgB(at(k)))} de dano. ${u}.`;
+if(o.tipo==='cura')return`Recupera ${fmtD(...dd)} ${sg(dmgB(at(k)))} PV e remove o Medo. ${u}.`;
+if(o.tipo==='buff')return`Por 3 rodadas: +${ocBv()} nos ataques e +${ocBv()} na DEF. ${u}.`;
+if(o.tipo==='controle')return`Todos os inimigos fazem um teste contra CD ${10+bonus(at(k))+M()+ESP()}; quem falha fica Atordoado. ${u}.`;
+if(o.tipo==='invocacao')return`Convoca ${ocInvN()} ${esc(o.invocacao||'aliado(s)')} de Rank ${RN(P().rank)} que lutam até o fim do combate. ${u}.`;return u}
+function ocPrepara(){const p=P();if(!p.oculto&&monarca(p.classes))p.oculto=ocMonarca();if(!p.oculto&&!(G.pend||[]).includes('oculto'))G.pend=(G.pend||[]).concat('oculto');p.extr=!!(p.oculto&&p.oculto.tipo==='sombras')}
+function promptOculto(){const p=P(),t=top2(),un=p.classes.length===1;return`RPG Solo Leveling. O Sistema concede a ${p.nome} (${p.sexo||''}) um PODER OCULTO único, que só ele tem. ${un?'Classe ÚNICA':'Classe dupla'}: ${p.classes.join(' + ')} (classe atual ${p.classe}). Armas: ${armasTxt()}. Maiores atributos: ${t[0]} e ${t[1]}.
+Seja criativo e original, no tom de Solo Leveling, e combine o poder com as classes, as armas e os atributos${un?' (classe única: um poder mais focado e profundo nessa vertente)':' (classe dupla: o poder une as duas vertentes)'}. PROIBIDO: sombras, necromancia, extração de almas, exército de mortos ou o título Monarca (isso é reservado à combinação Assassino + Mago).
+Escolha o "tipo" mecânico que melhor combina: "dano" (um golpe devastador num alvo), "cura" (restauração), "buff" (forma despertada: +ataque e +DEF), "controle" (atordoa todos os inimigos) ou "invocacao" (convoca aliados temporários de outra natureza: espíritos, feras, golens, armas vivas, elementais...).
+Crie 7 estágios de evolução, um por Rank do Sistema (E, D, C, B, A, S, N), cada um com nome e 1 frase de efeito narrativo que cresce em escala. Os números ficam a cargo do app.
+Responda SOMENTE JSON: {"nome":"","essencia":"2 frases: origem e natureza do poder","tipo":"dano|cura|buff|controle|invocacao","atributo":"FOR|AGI|VIT|INT|PER","invocacao":"nome do ser invocado (só no tipo invocacao)","liberacao":{"nome":"","efeito":"1 frase"},"estagios":{"E":{"nome":"","efeito":""},"D":{"nome":"","efeito":""},"C":{"nome":"","efeito":""},"B":{"nome":"","efeito":""},"A":{"nome":"","efeito":""},"S":{"nome":"","efeito":""},"N":{"nome":"","efeito":""}}}`}
+function ocNorm(r){if(!r||!r.nome)throw 0;const tp=['dano','cura','buff','controle','invocacao'].includes(r.tipo)?r.tipo:'dano';const es={};OC_RK.forEach(k=>{const x=(r.estagios||{})[k]||{};es[k]={nome:String(x.nome||''),efeito:String(x.efeito||'')}});return{nome:String(r.nome),essencia:String(r.essencia||''),tipo:tp,atributo:AT.includes(r.atributo)?r.atributo:top2()[0],invocacao:String(r.invocacao||''),liberacao:{nome:String((r.liberacao||{}).nome||'Liberação'),efeito:String((r.liberacao||{}).efeito||'')},estagios:es}}
+function acaoOculto(){const p=P(),o=p.oculto;if(!o)return;const why=ocBloq();if(why){log('r',why);renderAll();return}const cost=ocCusto();p.mp-=cost;C.ocU=(C.ocU||0)+1;const nm=(o.liberacao&&o.liberacao.nome)||o.nome;const head=`PODER OCULTO — ${nm} (−${cost} MP)`;const k=ocAttr();
+if(o.tipo==='sombras'){let n=0;for(const sb of G.sombras){if(C.inv.length>=shadowLimit())break;if(sb.pv>0&&!C.inv.includes(sb)){C.inv.push(sb);n++}}log('r',`${head}: ${n} sombra(s) se levantam do chão.`)}
+else if(o.tipo==='dano'){const e=alvo();if(e){const bon=bonus(at(k))+M()+ESP()+(C.buff?2:0)+ocBon();const a=atkRoll(bon,e,modo(e));const h=`${head} vs ${e.nome}: ${a.r.t} ${sg(bon)} = ${a.tot} vs DEF ${e.def} → ${a.crit&&a.hit?'CRÍTICO':a.hit?'ACERTO':'ERRO'}`;if(a.hit)aplicaDano(e,rollD(...ocDados()),dmgB(at(k)),a.crit,h);else log('r',h)}}
+else if(o.tipo==='cura'){const r=rollD(...ocDados());const v=r.s+dmgB(at(k));p.pv=Math.min(pvMax(),p.pv+v);C.medo=0;log('r',`${head}: ${r.t} ${sg(dmgB(at(k)))} = +${v} PV. Medo removido.`)}
+else if(o.tipo==='buff'){C.ocB=3;C.ocBv=ocBv();log('r',`${head}: +${C.ocBv} nos ataques e na DEF por 3 rodadas.`)}
+else if(o.tipo==='controle'){const cd=10+bonus(at(k))+M()+ESP();const t=[];vivos().forEach(e=>{const r=d(20)+Math.floor(e.atk/2);if(r<cd){e.cond.atord=1;t.push(e.nome+' '+r+' → ATORDOADO')}else t.push(e.nome+' '+r+' → resiste')});log('r',`${head}: CD ${cd}. ${t.join(' · ')}`)}
+else if(o.tipo==='invocacao'){const n=ocInvN();for(let i=0;i<n;i++){const sb=mkShadow((o.invocacao||'Invocação')+(n>1?' '+(i+1):''),p.rank,'comum');sb.tmp=1;sb.patente='Invocação';C.inv.push(sb)}log('r',`${head}: ${n} ${o.invocacao||'aliado(s)'} surgem para lutar ao seu lado.`)}
+fimTurno()}
+function ocBloq(){const p=P(),o=p.oculto;if(!o)return'Poder Oculto ainda não despertou';if((C.ocU||0)>=ocUsos())return'Já usado '+ocUsos()+'× neste combate';if(p.mp<ocCusto())return'MP insuficiente';if(o.tipo==='sombras'&&!G.sombras.some(sb=>sb.pv>0&&!C.inv.includes(sb)))return'Nenhuma sombra disponível';if(o.tipo==='sombras'&&C.inv.length>=shadowLimit())return'Limite em campo atingido';if(o.tipo==='dano'&&!alvo())return'Sem alvo';return''}
 
 function log(t,x){G.log.push({t,x:String(x)});if(G.log.length>120)G.log.splice(0,G.log.length-120)}
 function sys(x){log('s',x)}
@@ -956,7 +1030,7 @@ async function ask(prompt){if(!sample)throw new Error('sem IA');let r;try{r=awai
 
 const REGRAS=($('#regrasTxt')||{textContent:''}).textContent.trim();
 
-function estado(){const p=P();return JSON.stringify({personagem:{nome:p.nome,sexo:p.sexo||'',idade:p.idade||'',classes:p.classes,classe:p.classe,nivel:p.nv,rankSistema:RN(p.rank),rankOficial:RN(p.rankOf),atributos:p.attr,pv:p.pv+'/'+pvMax(),mp:p.mp+'/'+mpMax(),armas:p.armas.filter(Boolean).map(w=>w.nome),ativas:p.ativas.map(a=>a.nome),passivas:p.passivas.map(a=>a.nome),extraiSombras:p.extr},sombras:G.sombras.map(s=>s.nome+' ('+s.rank+')'),dinheiro:money(G.dinheiro),ouroDoSistema:G.ouro||0,local:G.local,mapa:mapaTxt(),dia:G.dia,origem:G.pais+' / '+G.cidade,familia:G.familia.map(f=>f.nome+' ('+f.parentesco+', '+(f.saude||'saudável')+')'),condicaoFinanceira:G.condicao,saude:G.saude,associacao:G.assoc,freelancer:{guilda:G.guilda||'nenhuma (freelancer)',reputacao:G.rep||0,trabalhoAtivo:G.trabalho?G.trabalho.titulo+' — '+G.trabalho.fonte+', líder '+G.trabalho.lider+', portão Rank '+G.trabalho.rank+', papel '+PAPEIS[G.trabalho.papel].n+', grupo '+(G.trabalho.fechado?'FECHADO ('+slotsTxt(G.trabalho)+')':'em formação')+', pagamento '+money(G.trabalho.pag):'nenhum'},carga:carga()+'/'+cargaMax()+(sobre()?' SOBRECARREGADO':''),guildas:G.guildas.slice(0,10).map(g=>g.pos+'. '+g.nome+' – '+g.lider),inventario:G.inv.map(i=>i.nome+' x'+i.qtd),missoes:G.missoes.filter(m=>m.status==='ativa').map(m=>m.nome),npcs:G.npcs.slice(-12).map(n=>n.nome+': '+n.desc),fatos:G.fatos.slice(-25)})}
+function estado(){const p=P();return JSON.stringify({personagem:{nome:p.nome,sexo:p.sexo||'',idade:p.idade||'',classes:p.classes,classe:p.classe,nivel:p.nv,rankSistema:RN(p.rank),rankOficial:RN(p.rankOf),atributos:p.attr,pv:p.pv+'/'+pvMax(),mp:p.mp+'/'+mpMax(),armas:p.armas.filter(Boolean).map(w=>w.nome),ativas:p.ativas.map(a=>a.nome),passivas:p.passivas.map(a=>a.nome),extraiSombras:p.extr,classeUnica:p.classes.length===1,poderOculto:p.oculto?{nome:p.oculto.nome,tipo:p.oculto.tipo,estagioAtual:ocEst(),liberacao:p.oculto.liberacao}:'ainda não despertou'},sombras:G.sombras.map(s=>s.nome+' ('+s.rank+')'),dinheiro:money(G.dinheiro),ouroDoSistema:G.ouro||0,local:G.local,mapa:mapaTxt(),dia:G.dia,origem:G.pais+' / '+G.cidade,familia:G.familia.map(f=>f.nome+' ('+f.parentesco+', '+(f.saude||'saudável')+')'),condicaoFinanceira:G.condicao,saude:G.saude,associacao:G.assoc,freelancer:{guilda:G.guilda||'nenhuma (freelancer)',reputacao:G.rep||0,trabalhoAtivo:G.trabalho?G.trabalho.titulo+' — '+G.trabalho.fonte+', líder '+G.trabalho.lider+', portão Rank '+G.trabalho.rank+', papel '+PAPEIS[G.trabalho.papel].n+', grupo '+(G.trabalho.fechado?'FECHADO ('+slotsTxt(G.trabalho)+')':'em formação')+', pagamento '+money(G.trabalho.pag):'nenhum'},carga:carga()+'/'+cargaMax()+(sobre()?' SOBRECARREGADO':''),guildas:G.guildas.slice(0,10).map(g=>g.pos+'. '+g.nome+' – '+g.lider),inventario:G.inv.map(i=>i.nome+' x'+i.qtd),missoes:G.missoes.filter(m=>m.status==='ativa').map(m=>m.nome),npcs:G.npcs.slice(-12).map(n=>n.nome+': '+n.desc),fatos:G.fatos.slice(-25)})}
 
 async function mestre(acao,silent,cmb){
 if(busy)return;if(!sample){busy=true;await getSample();busy=false}if(!sample){sys('[SISTEMA] '+IA_MSG);renderAll();return}
@@ -1023,9 +1097,9 @@ function ganharXP(x){const p=P();x=Math.round(x);if(x<=0)return;p.xp+=x;sys('[SI
 while(p.xp>=XPN[p.rank]){p.xp-=XPN[p.rank];const a=pvMax(),b=mpMax();p.nv++;p.livres+=5;p.pv+=pvMax()-a;p.mp+=mpMax()-b;up=1;sys('[SUBIDA DE NÍVEL] Nível '+p.nv+'. +5 Pontos de Status Livres.');
 let nova=0;if(p.nv%3===0){G.pend=(G.pend||[]).concat('ativa');nova=1}if(p.nv%4===0){G.pend=(G.pend||[]).concat('passiva');nova=1}if(!nova)p.aprim++}
 if(up)gerarPendentes()}
-function checkRank(){const p=P();let i=ri(p.rank);while(i<RK.length-1){const nx=RK[i+1];const top=Math.max(...AT.map(at));if(soma()>=R[nx].min&&top>=R[p.rank].cap){p.rank=nx;i++;const nome=p.arvore&&(p.arvore[nx]||'');if(nome)p.classe=nome;sys('[SUBIDA DE RANK] Rank do Sistema: '+RN(nx)+'. Teto de atributo agora '+R[nx].cap+'.'+(nome?' Classe evoluída: '+nome+'.':'')+' Ninguém além de você sabe disso.');if('CBASN'.includes(nx))G.pend=(G.pend||[]).concat('evolucao')}else break}if(G.pend&&G.pend.length)gerarPendentes()}
+function checkRank(){const p=P();let i=ri(p.rank);while(i<RK.length-1){const nx=RK[i+1];const top=Math.max(...AT.map(at));if(soma()>=R[nx].min&&top>=R[p.rank].cap){p.rank=nx;i++;const nome=p.arvore&&(p.arvore[nx]||'');if(nome)p.classe=nome;sys('[SUBIDA DE RANK] Rank do Sistema: '+RN(nx)+'. Teto de atributo agora '+R[nx].cap+'.'+(nome?' Classe evoluída: '+nome+'.':'')+' Ninguém além de você sabe disso.');if('CBASN'.includes(nx))G.pend=(G.pend||[]).concat('evolucao');const oe=p.oculto&&p.oculto.estagios&&p.oculto.estagios[nx];if(oe&&oe.nome)sys('[PODER OCULTO] Novo estágio: '+oe.nome+(oe.efeito?' — '+oe.efeito:''))}else break}if(G.pend&&G.pend.length)gerarPendentes()}
 async function gerarPendentes(){if(!sample||!G.pend||!G.pend.length||G.gerando)return;G.gerando=1;const p=P();
-while(G.pend.length){const k=G.pend.shift();try{const r=await ask(k==='passiva'?promptPassiva():`RPG Solo Leveling. Crie ${k==='passiva'?'1 nova Habilidade Passiva':'1 nova Habilidade Ativa'+(k==='evolucao'?' de Evolução de Classe para o Rank '+RN(p.rank):'')} para ${p.nome} (${p.sexo||''}), classes ${p.classes.join(' + ')}, classe atual ${p.classe}, Rank ${RN(p.rank)}, nível ${p.nv}. Atributos ${JSON.stringify(p.attr)}. Ativas atuais: ${p.ativas.map(a=>a.nome).join(', ')||'nenhuma'}. Passivas: ${p.passivas.map(a=>a.nome).join(', ')||'nenhuma'}. Seja coerente e equilibrada, sem repetir.
+while(G.pend.length){const k=G.pend.shift();if(k==='oculto'){if(p.oculto)continue;if(monarca(p.classes)){p.oculto=ocMonarca();p.extr=true;continue}try{p.oculto=ocNorm(await ask(promptOculto()));p.extr=false;sys('[PODER OCULTO DESPERTADO] '+p.oculto.nome+' — '+OC_T[p.oculto.tipo]+'. Veja em Poder Oculto.')}catch(e){G.pend.unshift(k);break}continue}try{const r=await ask(k==='passiva'?promptPassiva():`RPG Solo Leveling. Crie ${k==='passiva'?'1 nova Habilidade Passiva':'1 nova Habilidade Ativa'+(k==='evolucao'?' de Evolução de Classe para o Rank '+RN(p.rank):'')} para ${p.nome} (${p.sexo||''}), classes ${p.classes.join(' + ')}, classe atual ${p.classe}, Rank ${RN(p.rank)}, nível ${p.nv}. Atributos ${JSON.stringify(p.attr)}. Ativas atuais: ${p.ativas.map(a=>a.nome).join(', ')||'nenhuma'}. Passivas: ${p.passivas.map(a=>a.nome).join(', ')||'nenhuma'}. Seja coerente e equilibrada, sem repetir.
 Responda SOMENTE JSON: ${k==='passiva'?'{"nome":"","efeito":"1 frase, efeito pequeno e concreto"}':'{"nome":"","tipo":"Leve|Média|Alta|Suprema|Rápida","kind":"dano|cura|buff|controle","atributo":"FOR|AGI|INT|PER","efeito":"1 frase"}'}`);
 if(k==='passiva'){if(!r.nome)throw 0;p.passivas.push({nome:r.nome,efeito:r.efeito,atributos:(r.atributos||[]).filter(x=>AT.includes(x)),arma:r.arma||'',nv:p.nv});sys('[NOVA PASSIVA] '+r.nome+': '+r.efeito)}else{const h={nome:r.nome,tipo:AB[r.tipo]?r.tipo:'Média',kind:['dano','cura','buff','controle'].includes(r.kind)?r.kind:'dano',atributo:AT.includes(r.atributo)?r.atributo:'INT',efeito:r.efeito};p.ativas.push(h);sys('[NOVA HABILIDADE] '+h.nome+' ('+h.tipo+'): '+h.efeito)}}catch(e){G.pend.unshift(k);break}}
 G.gerando=0;save();renderAll()}
@@ -1041,7 +1115,7 @@ function renderCriar(){const el=$('#scrCriar');const s=CR.step;let h=`<div class
 if(s===0){h+=`<p class="mu">Quem é você e de onde veio?</p><div style="display:grid;gap:10px"><label>Nome do caçador<input id="cNome" value="${esc(CR.nome)}" placeholder="Nome e sobrenome"></label><div><div style="margin-bottom:6px">Sexo</div><div class="g2"><button type="button" data-sx="Masculino" class="${CR.sexo==='Masculino'?'p':''}">Masculino</button><button type="button" data-sx="Feminino" class="${CR.sexo==='Feminino'?'p':''}">Feminino</button></div></div><label>Idade<input id="cIdade" type="number" inputmode="numeric" min="16" max="80" value="${esc(CR.idade)}" placeholder="De 16 a 80"></label><label>País de nascimento<input id="cPais" value="${esc(CR.pais)}"></label><label>Estado e cidade natal<input id="cCid" value="${esc(CR.cidade)}" placeholder="São Paulo, SP"></label><label>Cidade onde mora hoje (se for outra)<input id="cAt" value="${esc(CR.atual)}"></label><span id="cErr" style="color:var(--red)"></span></div>`}
 if(s===1){if(!CR.rol){const fam=d(6),ir=d(3),fin=d(20),sa=d(20);CR.rol={fam,ir,fin,sa}}const r=CR.rol;const FAM=['','Mora sozinho','Mora com um dos pais','Mora com pai e mãe','Pais + '+r.ir+' irmão(s)','Mãe ou pai solo + '+r.ir+' irmão(s)','Criado por avós ou tios'];const fin=r.fin<=3?'Miséria':r.fin<=8?'Pobre':r.fin<=14?'Classe baixa':r.fin<=18?'Classe média':r.fin===19?'Classe alta':'Rica';const sa=r.sa<=3?'Condição grave':r.sa<=8?'Condição crônica':'Saudável';CR.famTxt=FAM[r.fam];CR.fin=fin;CR.sa=sa;
 h+=`<p class="mu">O Sistema rolou a sua origem.</p><div class="g2"><div class="card"><div class="mu">Família 1d6</div><div class="dice">${r.fam}</div><div>${esc(FAM[r.fam])}</div></div><div class="card"><div class="mu">Finanças 1d20</div><div class="dice">${r.fin}</div><div>${fin}</div></div><div class="card"><div class="mu">Saúde 1d20</div><div class="dice">${r.sa}</div><div>${sa} <span class="mu">(${r.fam===1?'você':'um familiar'})</span></div></div><div class="card"><div class="mu">Mundo</div><div>A IA vai gerar família, Associação e as Top 10 guildas de ${esc(CR.pais)}.</div></div></div><button id="cRer" style="margin-top:10px">Rolar de novo</button>`}
-if(s===2){h+=`<p class="mu">Escolha 2 classes diferentes.</p><div class="g2">${Object.keys(CL).map(c=>`<button data-cl="${c}" class="${CR.classes.includes(c)?'p':''}">${c}<br><span class="mu">PV ${CL[c][0]} · MP ${CL[c][1]}</span></button>`).join('')}</div>`}
+if(s===2){h+=`<p class="mu">Escolha <b>1 classe</b> (especialista) ou <b>2 classes</b> (classe dupla).</p><div class="card" style="margin-bottom:10px;font-size:14px"><b>Classe dupla:</b> versatilidade. Maestria com as armas das duas classes e habilidades das duas vertentes.<br><b>Classe única:</b> especialização. +1 nos ataques e nas habilidades (sobe com o Rank) e +1 uso do Poder Oculto por combate.<br><b>Assassino + Mago:</b> desperta a Herança do Monarca das Sombras.</div><div class="g2">${Object.keys(CL).map(c=>`<button data-cl="${c}" class="${CR.classes.includes(c)?'p':''}">${c}<br><span class="mu">PV ${CL[c][0]} · MP ${CL[c][1]}</span></button>`).join('')}</div>`}
 if(s===3){const free=60-AT.reduce((a,k)=>a+CR.attr[k],0);h+=`<p class="mu">Distribua 10 pontos. Máximo 16 por atributo.</p><div class="row sp"><span>Pontos livres</span><span class="tag">${free}</span></div>${AT.map(k=>`<div class="at"><b class="t">${k}</b><span>${CR.attr[k]}</span><span class="mu">${sg(bonus(CR.attr[k]))} d20</span><span class="row"><button data-m="${k}" aria-label="Menos ${k}">−</button><button data-p="${k}" aria-label="Mais ${k}">+</button></span></div>`).join('')}`}
 if(s===4){h+=`<p class="mu">Escolha 2 armas (um par de adagas conta como 1) e 1 armadura. Arma fora das suas classes não soma Maestria.</p><div style="display:grid;gap:8px">${W.map(w=>{const fora=!w.cls.some(c=>CR.classes.includes(c));return`<button data-w="${w.id}" class="${CR.armas.includes(w.id)?'p':''}" style="text-align:left"><b>${w.nome}</b> <span class="mu">· ${w.dado?fmtD(...w.dado):'—'} ${w.attrs.join('/')}</span><br><span class="mu">${w.desc}${fora?' · fora das suas classes':''}</span></button>`}).join('')}</div><h3 style="margin:14px 0 8px">Armadura</h3><div style="display:grid;gap:8px">${Object.keys(ARMS).map(k=>`<button data-ar="${k}" class="${CR.armadura===k?'p':''}" style="text-align:left"><b>${ARMS[k].nome}</b> <span class="mu">· DEF ${sg(ARM.E[k][0]-(k==='pesada'?1:0))} / RD +${ARM.E[k][1]}${k==='pesada'?' · requer FOR 13':''}</span><br><span class="mu">Conjunto: ${ARMS[k].bonus}</span></button>`).join('')}</div><span id="cErr" style="color:var(--red)"></span>`}
 if(s===5){h+=`<p class="mu">O Sistema está gerando a sua família, o mundo e a sua classe.</p><div id="cGen" class="lr">Aguardando…</div>`}
@@ -1051,19 +1125,19 @@ const nx=$('#cNext'),bk=$('#cBack');if(bk)bk.onclick=()=>{CR.step--;renderCriar(
 if(s===0){el.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{CR.nome=$('#cNome').value;CR.idade=$('#cIdade').value;CR.pais=$('#cPais').value;CR.cidade=$('#cCid').value;CR.atual=$('#cAt').value;CR.sexo=b.dataset.sx;renderCriar()})}
 if(s===0)nx.onclick=()=>{CR.nome=$('#cNome').value.trim();CR.idade=$('#cIdade').value.trim();const ida=+CR.idade;if(!CR.sexo){$('#cErr').textContent='Escolha o sexo do personagem.';return}if(!Number.isInteger(ida)||ida<16||ida>80){$('#cErr').textContent='A idade deve ser um número de 16 a 80.';return}CR.pais=$('#cPais').value.trim();CR.cidade=$('#cCid').value.trim();CR.atual=$('#cAt').value.trim();if(!CR.nome||!CR.pais||!CR.cidade){$('#cErr').textContent='Preencha nome, país e cidade natal.';return}CR.step++;renderCriar()};
 if(s===1){$('#cRer').onclick=()=>{CR.rol=null;renderCriar()};nx.onclick=()=>{CR.step++;renderCriar()}}
-if(s===2){el.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{const c=b.dataset.cl;if(CR.classes.includes(c))CR.classes=CR.classes.filter(x=>x!==c);else if(CR.classes.length<2)CR.classes.push(c);renderCriar()});nx.onclick=()=>{if(CR.classes.length===2){CR.step++;renderCriar()}}}
+if(s===2){el.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{const c=b.dataset.cl;if(CR.classes.includes(c))CR.classes=CR.classes.filter(x=>x!==c);else if(CR.classes.length<2)CR.classes.push(c);renderCriar()});nx.onclick=()=>{if(CR.classes.length>=1){CR.step++;renderCriar()}}}
 if(s===3){el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;const free=60-AT.reduce((a,x)=>a+CR.attr[x],0);if(free>0&&CR.attr[k]<16){CR.attr[k]++;renderCriar()}});el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(CR.attr[k]>10){CR.attr[k]--;renderCriar()}});nx.onclick=()=>{if(AT.reduce((a,k)=>a+CR.attr[k],0)===60){CR.step++;renderCriar()}}}
 if(s===4){el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=b.dataset.w;if(CR.armas.includes(id))CR.armas=CR.armas.filter(x=>x!==id);else if(CR.armas.length<2)CR.armas.push(id);renderCriar()});el.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{CR.armadura=b.dataset.ar;renderCriar()});nx.onclick=()=>{if(CR.armas.length!==2){$('#cErr').textContent='Escolha 2 armas.';return}if(CR.armadura==='pesada'&&CR.attr.FOR<13){$('#cErr').textContent='Placa exige FOR 13.';return}CR.step++;renderCriar();finalizar()}}}
 
 async function finalizar(){const g=base();G=g;const cb=CR.classes.map(c=>CL[c]);
-g.pc={nome:CR.nome,sexo:CR.sexo,idade:+CR.idade,classes:CR.classes.slice(),classe:CR.classes.join(' '),nv:1,xp:0,rank:'E',rankOf:'E',attr:{...CR.attr},livres:0,pvb:Math.ceil((cb[0][0]+cb[1][0])/2),mpb:Math.ceil((cb[0][1]+cb[1][1])/2),ativas:[],passivas:[],arvore:{},extr:false,armas:CR.armas.map(id=>{const w=W.find(x=>x.id===id);return{...w,grau:'E',qualidade:'Comum',fora:!w.cls.some(c=>CR.classes.includes(c))}}),peito:{grau:'E',peso:CR.armadura,nome:ARMS[CR.armadura].nome},conjunto:true,slots:{cabeca:{nome:'Capacete — '+ARMS[CR.armadura].nome},maos:{nome:'Luvas — '+ARMS[CR.armadura].nome},pes:{nome:'Botas — '+ARMS[CR.armadura].nome}},aprim:0};
+g.pc={nome:CR.nome,sexo:CR.sexo,idade:+CR.idade,classes:CR.classes.slice(),classe:CR.classes.join(' '),nv:1,xp:0,rank:'E',rankOf:'E',attr:{...CR.attr},livres:0,pvb:Math.ceil(cb.reduce((a,x)=>a+x[0],0)/cb.length),mpb:Math.ceil(cb.reduce((a,x)=>a+x[1],0)/cb.length),ativas:[],passivas:[],arvore:{},extr:false,armas:CR.armas.map(id=>{const w=W.find(x=>x.id===id);return{...w,grau:'E',qualidade:'Comum',fora:!w.cls.some(c=>CR.classes.includes(c))}}),peito:{grau:'E',peso:CR.armadura,nome:ARMS[CR.armadura].nome},conjunto:true,slots:{cabeca:{nome:'Capacete — '+ARMS[CR.armadura].nome},maos:{nome:'Luvas — '+ARMS[CR.armadura].nome},pes:{nome:'Botas — '+ARMS[CR.armadura].nome}},aprim:0};
 g.pc.pv=pvMax();g.pc.mp=mpMax();
 Object.assign(g,{pais:CR.pais,cidade:CR.cidade,local:CR.atual||CR.cidade,condicao:CR.fin,saude:CR.sa});
 g.inv=[{nome:'Poção de Cura (E)',qtd:2},{nome:'Poção de Mana (E)',qtd:1},{nome:'Kit do Caçador',qtd:1},{nome:'Licença de Caçador (Rank E)',qtd:1}];
 gerarPortoes();save();
 const won={'Miséria':[0,1e7],'Pobre':[3e5,0],'Classe baixa':[1e6,0],'Classe média':[5e6,0],'Classe alta':[3e7,0],'Rica':[2e8,0]}[CR.fin];
 const out=$('#cGen');
-if(!sample){out.textContent='Conectando ao Mestre de IA…';await getSample()}if(!sample){out.textContent='Família, guildas, classe e habilidades ficaram pendentes. '+IA_MSG;g.dinheiro=Math.round(won[0]*g.fator);g.pend=['ativa','passiva'];comecar();return}
+if(!sample){out.textContent='Conectando ao Mestre de IA…';await getSample()}if(!sample){out.textContent='Família, guildas, classe e habilidades ficaram pendentes. '+IA_MSG;g.dinheiro=Math.round(won[0]*g.fator);g.pend=['ativa','passiva','oculto'];ocPrepara();comecar();return}
 try{out.textContent='Gerando família, finanças e guildas…';
 const w=await ask(`RPG Solo Leveling. Gere o mundo inicial do jogador ${CR.nome} (${CR.sexo.toLowerCase()}, ${CR.idade} anos), nascido em ${CR.cidade}, ${CR.pais}; mora hoje em ${CR.atual||CR.cidade}.
 Rolagens: família = "${CR.famTxt}"; condição financeira = "${CR.fin}"; saúde = "${CR.sa}" (${CR.rol.fam===1?'aplica-se ao próprio jogador':'aplica-se a UM familiar sorteado'}).
@@ -1074,13 +1148,13 @@ Se o jogador mora sozinho, "familia" lista só parentes vivos distantes (ou vazi
 "acompanhante" é quem foi com o jogador ao Teste de Rank na Associação: de preferência um familiar da lista (mesmo nome); se ele mora sozinho, um amigo próximo original.`);
 Object.assign(g,{moeda:String(w.moeda||'R$').slice(0,4),fator:+w.fatorWon||0.004,dinheiro:Math.max(0,+w.dinheiro||0),familia:w.familia||[],saude:CR.sa+(w.saudeDesc?' — '+w.saudeDesc:''),assoc:w.associacao||{},guildas:(w.guildas||[]).slice(0,10),acomp:w.acompanhante&&w.acompanhante.nome?w.acompanhante:null});if(g.acomp)g.npcs.push({nome:g.acomp.nome,desc:(g.acomp.relacao||'')+' · '+(g.acomp.desc||'')});
 if(+w.divida)g.fatos.push('Dívida da família: '+money(+w.divida));
-out.textContent='Gerando a sua classe dupla e as primeiras habilidades…';
-const c=await ask(`RPG Solo Leveling. Classe dupla ${CR.classes.join(' + ')}, armas ${g.pc.armas.map(a=>a.nome).join(' e ')}, atributos ${JSON.stringify(CR.attr)}.
-Crie o nome da classe combinada para os Ranks E/D, C, B, A, S e Nacional (Monarca NUNCA é uma evolução; só existe por evento de história). Diga se a combinação pode extrair sombras (só se houver vertente necromântica/de sombras, como Mago ou Curandeiro com Assassino). Crie 1 Habilidade Ativa inicial (tipo Leve ou Média) ligada às armas e aos dois maiores atributos.
-Responda SOMENTE JSON: {"arvore":{"ED":"","C":"","B":"","A":"","S":"","N":""},"extracao":false,"ativa":{"nome":"","tipo":"Leve|Média","kind":"dano|cura|buff|controle","atributo":"FOR|AGI|INT|PER","efeito":"1 frase"}}`);
-const p=g.pc;p.arvore=c.arvore||{};p.classe=p.arvore.ED||p.classe;p.arvore.E=p.arvore.D=p.arvore.ED;p.extr=!!c.extracao;
+out.textContent='Gerando a sua classe e as primeiras habilidades…';
+const c=await ask(`RPG Solo Leveling. ${CR.classes.length===1?'Classe única (especialista)':'Classe dupla'} ${CR.classes.join(' + ')}, armas ${g.pc.armas.map(a=>a.nome).join(' e ')}, atributos ${JSON.stringify(CR.attr)}.
+Crie o nome da classe${CR.classes.length===1?'':' combinada'} para os Ranks E/D, C, B, A, S e Nacional (Monarca NUNCA é uma evolução; só existe por evento de história). Crie 1 Habilidade Ativa inicial (tipo Leve ou Média) ligada às armas e aos dois maiores atributos.
+Responda SOMENTE JSON: {"arvore":{"ED":"","C":"","B":"","A":"","S":"","N":""},"ativa":{"nome":"","tipo":"Leve|Média","kind":"dano|cura|buff|controle","atributo":"FOR|AGI|INT|PER","efeito":"1 frase"}}`);
+const p=g.pc;p.arvore=c.arvore||{};p.classe=p.arvore.ED||p.classe;p.arvore.E=p.arvore.D=p.arvore.ED;
 const a=c.ativa||{};if(!a.nome)throw 0;p.ativas=[{nome:a.nome,tipo:AB[a.tipo]?a.tipo:'Leve',kind:['dano','cura','buff','controle'].includes(a.kind)?a.kind:'dano',atributo:AT.includes(a.atributo)?a.atributo:'INT',efeito:a.efeito||''}];
-p.passivas=[];out.textContent='O narrador está criando a sua passiva…';G.pend=['passiva'];await gerarPendentes();
+p.passivas=[];out.textContent='O narrador está criando a sua passiva e despertando o seu Poder Oculto…';G.pend=['passiva','oculto'];await gerarPendentes();ocPrepara();
 comecar()}catch(e){out.textContent='A geração falhou. ';const b=document.createElement('button');b.textContent='Tentar de novo';b.onclick=()=>finalizar();out.appendChild(b)}}
 function comecar(){const p=P();const a=G.acomp;const as=(G.assoc&&G.assoc.nome)||'Associação de Caçadores';const fem=p.sexo==='Feminino';G.local=as+' · '+(G.cidade||'');G.trabalho=null;G.rep=0;G.mural=null;
 sys('[SISTEMA: PERFIL DO MUNDO] '+G.pais+' · '+G.cidade+' · '+G.condicao+' · '+G.saude);save();abrirJogo();
@@ -1093,13 +1167,13 @@ Dê 4 opções; pelo menos uma deve ser procurar trabalho freelancer (mural da A
 
 /* ---------- jogo ---------- */
 function show(w){['Menu','Criar','Jogo'].forEach(x=>$('#scr'+x).style.display=x.toLowerCase()===w?'':'none');$('#bMenu').style.display=w==='jogo'?'':'none';window.scrollTo(0,0)}
-function abrirJogo(){if(!G.equipInv)G.equipInv=[];show('jogo');tab='jogo';renderAll();if(G.pend&&G.pend.length)gerarPendentes()}
-const TABS=[['jogo','Jogo','⚔'],['trab','Trabalhos','✉'],['status','Status','◈'],['equip','Equipamento','⛨'],['itens','Inventário','▣'],['loja','Loja','◆'],['sombras','Sombras','☾'],['missoes','Missões','✧'],['mundo','Mundo','◎']];
+function abrirJogo(){if(!G.equipInv)G.equipInv=[];if(G.pc)ocPrepara();show('jogo');tab='jogo';renderAll();if(G.pend&&G.pend.length)gerarPendentes()}
+const TABS=[['jogo','Jogo','⚔'],['trab','Trabalhos','✉'],['status','Status','◈'],['equip','Equipamento','⛨'],['itens','Inventário','▣'],['loja','Loja','◆'],['oculto','Poder Oculto','✦'],['missoes','Missões','✧'],['mundo','Mundo','◎']];
 const FS=[13,14,15,16,17,18,20,22];let fsI=-1;try{fsI=+(localStorage.getItem('fsI')??-1)}catch(e){}if(!(fsI>=0&&fsI<FS.length))fsI=innerWidth<=600?2:3;
 function aplicaFs(){document.documentElement.style.setProperty('--fs',FS[fsI]+'px')}aplicaFs();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs]');if(!b)return;fsI=Math.max(0,Math.min(FS.length-1,fsI+(+b.dataset.fs)));try{localStorage.setItem('fsI',fsI)}catch(x){}aplicaFs()});
 let menuMin=false,profMin=false;try{menuMin=localStorage.getItem('menuMin')==='1';profMin=localStorage.getItem('profMin')==='1'}catch(e){}
-function renderAll(){if(!G||!G.pc)return;renderHUD();const jg=$('.jogoGrid');if(jg){jg.classList.toggle('mini',menuMin);jg.classList.toggle('pmin',profMin)}$('#tabs').classList.toggle('mini',menuMin);$('#tabs').innerHTML=`<button class="tgl" data-tg="1" aria-expanded="${!menuMin}" aria-label="${menuMin?'Abrir menu':'Recolher menu'}" title="${menuMin?'Abrir menu':'Recolher menu'}">${menuMin?'›<span class="tl">Menu</span>':'‹'}</button>`+(menuMin?'':TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}><span class="ic" aria-hidden="true">${t[2]}</span><span>${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</span></button>`).join(''));$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.tg){menuMin=!menuMin;try{localStorage.setItem('menuMin',menuMin?'1':'0')}catch(e){}renderAll();return}tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,sombras:pSombras,missoes:pMissoes,mundo:pMundo}[tab]||pJogo;$('#pane').innerHTML='';f($('#pane'))}
+function renderAll(){if(!G||!G.pc)return;renderHUD();const jg=$('.jogoGrid');if(jg){jg.classList.toggle('mini',menuMin);jg.classList.toggle('pmin',profMin)}$('#tabs').classList.toggle('mini',menuMin);$('#tabs').innerHTML=`<button class="tgl" data-tg="1" aria-expanded="${!menuMin}" aria-label="${menuMin?'Abrir menu':'Recolher menu'}" title="${menuMin?'Abrir menu':'Recolher menu'}">${menuMin?'›<span class="tl">Menu</span>':'‹'}</button>`+(menuMin?'':TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}><span class="ic" aria-hidden="true">${t[2]}</span><span>${t[1]}${t[0]==='status'&&(P().livres||P().aprim)?' •':''}</span></button>`).join(''));$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.tg){menuMin=!menuMin;try{localStorage.setItem('menuMin',menuMin?'1':'0')}catch(e){}renderAll();return}tab=b.dataset.t;renderAll()});const f={jogo:pJogo,status:pStatus,equip:pEquip,itens:pItens,trab:pTrab,loja:pLoja,oculto:pOculto,missoes:pMissoes,mundo:pMundo}[tab]||pJogo;$('#pane').innerHTML='';f($('#pane'))}
 function fotoOk(){const f=P().foto;return typeof f==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f)?f:''}
 function avHTML(){const f=fotoOk();return`<label class="av" title="Trocar foto do personagem">${f?`<img src="${f}" alt="Foto de ${esc(P().nome)}">`:esc((P().nome||'?').trim().charAt(0).toUpperCase()||'?')}<span class="cam">foto</span><input type="file" id="fFoto" class="vh" accept="image/*" aria-label="Escolher foto do personagem"></label>`}
 async function fotoArq(f){const url=URL.createObjectURL(f);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});const S=192,c=document.createElement('canvas');c.width=c.height=S;const k=Math.max(S/img.width,S/img.height),w=img.width*k,h=img.height*k;c.getContext('2d').drawImage(img,(S-w)/2,(S-h)/2,w,h);return c.toDataURL('image/jpeg',.82)}finally{URL.revokeObjectURL(url)}}
@@ -1182,6 +1256,15 @@ const v=$('#bVender');if(v)v.onclick=()=>{cr.forEach(i=>remItem(i.nome,i.qtd));G
 
 function mkShadow(nome,rank,tipo){const t=EN[rank];const m=tipo==='chefe'?5:tipo==='elite'?2:1;const pv=Math.round(t[0]*m*.8);return{nome,rank,tipo,patente:'Soldado',pat:0,kills:0,pvMax:pv,pv,atk:t[2]+(tipo==='chefe'?3:tipo==='elite'?2:0),def:t[1],d:[t[3],t[4]],b:t[5],rd:t[6]}}
 const PAT=['Soldado','Elite','Cavaleiro','Cavaleiro de Elite','Comandante','Marechal'];
+function pOculto(el){const p=P(),o=p.oculto;const un=p.classes.length===1;const cur=ri(p.rank);
+let h=`<div class="win"><div class="row sp"><h2 style="font-size:20px">Poder Oculto</h2>${o?`<span class="tag">${esc(OC_T[o.tipo]||'')}</span>`:''}</div>`;
+if(!o){h+=`<p class="mu">O Sistema ainda está despertando o seu poder oculto.</p><button id="bOcGen" class="p" ${busy||G.gerando||!sample?'disabled':''}>${sample?'Despertar agora':'Precisa do Mestre de IA conectado'}</button></div>`;el.innerHTML=h;const b=$('#bOcGen');if(b)b.onclick=()=>{if(!(G.pend||[]).includes('oculto'))G.pend=(G.pend||[]).concat('oculto');gerarPendentes()};return}
+h+=`<div class="card" style="margin-top:10px;border-color:var(--gl);background:linear-gradient(180deg,#0e1f52,#0a1328)"><div class="t" style="font-size:22px;color:#cfe0ff">${esc(o.nome)}</div><p style="margin:6px 0 0">${esc(o.essencia||'')}</p></div>
+<h3 style="margin:16px 0 8px">Liberação: ${esc((o.liberacao&&o.liberacao.nome)||'')}</h3><p style="margin:0">${esc((o.liberacao&&o.liberacao.efeito)||'')}</p><p class="mu" style="margin:6px 0 0">${ocMec(o)}</p>
+${un?`<div class="card" style="margin-top:12px"><b>Especialização de classe única</b><div class="mu">+${ESP()} nos ataques com armas da sua classe e nas habilidades, +${ESP()} na CD de controle e +1 uso da Liberação por combate. Sobe para +2 no Rank B e +3 no Rank S.</div></div>`:''}
+<h3 style="margin:16px 0 8px">Evolução</h3><div style="display:grid;gap:6px">${OC_RK.map((k,i)=>{const e=(o.estagios||{})[k]||{};const on=i<=cur;return`<div class="card" style="${i===cur?'border-color:var(--gl);box-shadow:0 0 10px #2d6bff44':on?'':'opacity:.55'}"><div class="row sp"><b>${on?esc(e.nome||'—'):'??? (bloqueado)'}</b><span class="tag">Rank ${RN(k)}</span></div>${on?`<div class="mu">${esc(e.efeito||'')}</div>`:''}</div>`}).join('')}</div>`;
+if(o.tipo==='sombras'){h+=`<h3 style="margin:16px 0 8px">Exército das sombras <span class="tag">${G.sombras.length}/${shadowLimit()*3}</span></h3><p class="mu" style="margin:0 0 8px">Limite em combate: ${shadowLimit()} · Extração: 3 tentativas por alvo, após vencer o combate · Invocar 1 sombra é Ação Rápida.</p>${G.sombras.map(s=>`<div class="card" style="margin-bottom:8px"><div class="row sp"><b>${esc(s.nome)}</b><span class="tag">${RN(s.rank)} · ${esc(s.patente)}</span></div><div class="mu">PV ${s.pv}/${s.pvMax} · ataque ${sg(s.atk+s.pat)} · ${fmtD(...s.d)} +${s.b} · abates ${s.kills}</div></div>`).join('')||'<p class="mu">Nenhuma sombra ainda.</p>'}`}
+el.innerHTML=h+'</div>'}
 function pSombras(el){const p=P();el.innerHTML=`<div class="win"><div class="row sp"><h2 style="font-size:20px">Exército das sombras</h2><span class="tag">${G.sombras.length}/${shadowLimit()*3}</span></div><p class="mu">${p.extr?`Limite em combate: ${shadowLimit()} · Extração: 3 tentativas por alvo, após vencer o combate.`:'A sua classe ainda não extrai sombras. Uma evolução ou habilidade pode liberar isso.'}</p>${G.sombras.map(s=>`<div class="card" style="margin-bottom:8px"><div class="row sp"><b>${esc(s.nome)}</b><span class="tag">${RN(s.rank)} · ${esc(s.patente)}</span></div><div class="mu">PV ${s.pv}/${s.pvMax} · ataque ${sg(s.atk+s.pat)} · ${fmtD(...s.d)} +${s.b} · abates ${s.kills}</div></div>`).join('')}</div>`}
 
 function pMissoes(el){const done=G.diaria>=G.dia;el.innerHTML=`<div class="win"><h2 style="font-size:20px">[MISSÃO DIÁRIA]</h2><p class="mu">Prepare-se para ficar mais forte.</p>${['100 flexões','100 abdominais','100 agachamentos','Corrida de 10 km'].map(x=>`<div class="slotx" style="grid-template-columns:minmax(0,1fr) auto"><span>${x}</span><span class="tag">${done?'Concluído':'0/1'}</span></div>`).join('')}
@@ -1419,7 +1502,7 @@ function avancar(){while(C&&!C.fim){if(!vivos().length){vitoria();return}if(P().
 if(C.pend){renderAll();return}
 if(C.pos>=C.ord.length){novaRodada();continue}const a=C.ord[C.pos];if(a.k==='p'){if(!C.turnoIni){C.turnoIni=1;C.used={r:false,m:false};C.cat='p';C.movRest=movMax()}renderAll();return}
 if(a.e.pv>0&&inimigoAge(a.e)){renderAll();return}C.pos++}renderAll()}
-function novaRodada(){const p=P();C.rod++;C.pos=0;C.reac=false;const rg=Math.max(1,bonus(at('INT')));p.mp=Math.min(mpMax(),p.mp+rg);for(const k in C.cds)if(C.cds[k]>0&&C.cds[k]<99)C.cds[k]--;if(C.buff)C.buff--;if(C.medo)C.medo--;
+function novaRodada(){const p=P();C.rod++;C.pos=0;C.reac=false;const rg=Math.max(1,bonus(at('INT')));p.mp=Math.min(mpMax(),p.mp+rg);for(const k in C.cds)if(C.cds[k]>0&&C.cds[k]<99)C.cds[k]--;if(C.buff)C.buff--;if(C.ocB)C.ocB--;if(C.medo)C.medo--;
 C.ini.forEach(e=>{if(e.pv>0&&e.cond.sang){const r=rollD(...R[p.rank].dado);e.pv=Math.max(0,e.pv-r.s);e.cond.sang--;log('r',`${e.nome} sangra: ${r.t} = ${r.s}`)}});
 log('r',`— Rodada ${C.rod} — (+${rg} MP de regeneração · reação disponível)`)}
 function atkRoll(bon,alv,mode){const r=d20(mode);const tot=r.v+bon;const cm=critMin();const crit=r.v>=cm;const hit=r.v!==1&&(crit||tot>=alv.def);return{r,tot,crit,hit,n1:r.v===1}}
@@ -1430,20 +1513,20 @@ const temLanca=()=>{const w=P().armas[0];return !!(w&&(w.id==='lanca'||/lança/i
 function foraAlcance(){const w=armaAtual();return w.tipo!=='distancia'&&cDist()==='longe'?(C.grid?'Fora de alcance: use Movimento e fique ao lado do alvo':'Fora de alcance: use Movimento › Aproximar'):''}
 function blkVal(){const w=P().armas[0];return Math.max(1,bonus(at('FOR'))+(w&&w.id==='longa'?1:0)+(hasW('defb')?2:0))}
 function golpe(e,reac){const w=armaAtual();const i=wInfo(w);const n=w.par&&!reac?2:1;const pen=(w.tipo==='distancia'&&cDist()==='perto')?-2:0;
-for(let k=0;k<n&&e.pv>0;k++){const ab=i.ab+(w.par&&!reac?-2:0)+(C.buff?2:0)+pen;const a=atkRoll(ab,e,modo(e));const head=`${reac?'REAÇÃO — ':''}${w.nome}${n>1?' (golpe '+(k+1)+')':''} vs ${e.nome}: ${a.r.t} ${sg(ab)}${pen?' (−2 à queima-roupa)':''} = ${a.tot} vs DEF ${e.def} → ${a.crit&&a.hit?'CRÍTICO':a.hit?'ACERTO':'ERRO'}`;
+for(let k=0;k<n&&e.pv>0;k++){const ab=i.ab+(w.par&&!reac?-2:0)+(C.buff?2:0)+ocBon()+pen;const a=atkRoll(ab,e,modo(e));const head=`${reac?'REAÇÃO — ':''}${w.nome}${n>1?' (golpe '+(k+1)+')':''} vs ${e.nome}: ${a.r.t} ${sg(ab)}${pen?' (−2 à queima-roupa)':''} = ${a.tot} vs DEF ${e.def} → ${a.crit&&a.hit?'CRÍTICO':a.hit?'ACERTO':'ERRO'}`;
 if(a.hit){const dd=rollD(...i.dado,w.tipo==='pesada');aplicaDano(e,dd,k===0?i.db:0,a.crit,head);if(a.crit&&w.bleed)e.cond.sang=1;if(a.crit&&w.expose)e.cond.expo=1}else{log('r',head+(a.n1?' (falha crítica: você fica Exposto)':''));if(a.n1)C.expo=true}}}
 function acaoAtacar(){const e=alvo();if(!e)return;const why=foraAlcance();if(why){log('r',why);renderAll();return}golpe(e,false);fimTurno()}
 function habBloq(h,i){const p=P();if(h.tipo==='Rápida'&&C.used.r)return'Ação rápida já usada';if(C.cds[i])return C.cds[i]===99?'Já usada neste combate':'Recarga: '+C.cds[i]+' rodada(s)';if(p.mp<abCost(h))return'MP insuficiente';if(['dano','controle'].includes(h.kind)&&['FOR','AGI'].includes(h.atributo)&&cDist()==='longe'&&armaAtual().tipo!=='distancia')return'Fora de alcance';return''}
 function acaoHab(idx){const p=P(),h=p.ativas[idx];const why=habBloq(h,idx);if(why){log('r',h.nome+': '+why+'.');renderAll();return}const cost=abCost(h);
-p.mp-=cost;C.cds[idx]=abCd(h);const dd=abDice(h);const k=h.atributo||'INT';const bon=(k==='INT'?magB():bonus(at(k))+M())+(C.buff?2:0);
+p.mp-=cost;C.cds[idx]=abCd(h);const dd=abDice(h);const k=h.atributo||'INT';const bon=(k==='INT'?magB():bonus(at(k))+M())+ESP()+(C.buff?2:0)+ocBon();
 if(h.kind==='cura'){const r=rollD(...dd);const v=r.s+dmgB(at('INT'))+(hasW('cura')?2:0);p.pv=Math.min(pvMax(),p.pv+v);log('r',`${h.nome} (−${cost} MP): ${r.t} +${dmgB(at('INT'))}${hasW('cura')?' +2':''} = +${v} PV`)}
 else if(h.kind==='buff'){C.buff=3;log('r',`${h.nome} (−${cost} MP): +2 nos ataques por 3 rodadas`)}
 else{const e=alvo();if(e){const a=atkRoll(bon,e,modo(e));const head=`${h.nome} (−${cost} MP) vs ${e.nome}: ${a.r.t} ${sg(bon)} = ${a.tot} vs DEF ${e.def} → ${a.crit&&a.hit?'CRÍTICO':a.hit?'ACERTO':'ERRO'}`;
-if(a.hit){aplicaDano(e,rollD(...dd),dmgB(at(k)),a.crit,head);if(h.kind==='controle'&&e.pv>0){const cd=10+bonus(at(k))+M();const s=d(20)+Math.floor(e.atk/2);if(s<cd){e.cond.atord=1;log('r',`${e.nome} resiste? ${s} vs CD ${cd} → ATORDOADO`)}else log('r',`${e.nome} resiste: ${s} vs CD ${cd}`)}}else log('r',head)}}
+if(a.hit){aplicaDano(e,rollD(...dd),dmgB(at(k)),a.crit,head);if(h.kind==='controle'&&e.pv>0){const cd=10+bonus(at(k))+M()+ESP();const s=d(20)+Math.floor(e.atk/2);if(s<cd){e.cond.atord=1;log('r',`${e.nome} resiste? ${s} vs CD ${cd} → ATORDOADO`)}else log('r',`${e.nome} resiste: ${s} vs CD ${cd}`)}}else log('r',head)}}
 if(h.tipo==='Rápida'){C.used.r=true;drops();save();avancar()}else fimTurno()}
 function drops(){C.ini.forEach(e=>{if(e.pv<=0&&!e.xpd){e.xpd=1;dropCristal(e)}})}
 function fimTurno(){drops();
-C.inv.forEach(s=>{const e=alvo();if(!e||s.pv<=0)return;const r=d20();const tot=r.v+s.atk+s.pat;const hit=r.v!==1&&(r.v===20||tot>=e.def);if(hit){const dd=rollD(...s.d);const fin=Math.max(1,dd.s+s.b-e.rd);e.pv=Math.max(0,e.pv-fin);log('r',`Sombra ${s.nome}: ${r.t} +${s.atk+s.pat} = ${tot} → acerta, ${fin} de dano. ${e.nome}: ${e.pv}/${e.pvMax}`);if(e.pv<=0){e.killer='s';s.kills++;if(s.kills%10===0&&s.pat<5){s.pat++;s.patente=PAT[s.pat];s.pvMax=Math.round(s.pvMax*1.1);sys('[SISTEMA] '+s.nome+' subiu para '+s.patente)}}}else log('r',`Sombra ${s.nome}: ${r.t} → erra`)});
+C.inv.forEach(s=>{const e=alvo();if(!e||s.pv<=0)return;const r=d20();const tot=r.v+s.atk+s.pat;const hit=r.v!==1&&(r.v===20||tot>=e.def);if(hit){const dd=rollD(...s.d);const fin=Math.max(1,dd.s+s.b-e.rd);e.pv=Math.max(0,e.pv-fin);log('r',`${s.tmp?'':'Sombra '}${s.nome}: ${r.t} +${s.atk+s.pat} = ${tot} → acerta, ${fin} de dano. ${e.nome}: ${e.pv}/${e.pvMax}`);if(e.pv<=0){e.killer=s.tmp?'p':'s';s.kills++;if(!s.tmp&&s.kills%10===0&&s.pat<5){s.pat++;s.patente=PAT[s.pat];s.pvMax=Math.round(s.pvMax*1.1);sys('[SISTEMA] '+s.nome+' subiu para '+s.patente)}}}else log('r',`${s.tmp?'':'Sombra '}${s.nome}: ${r.t} → erra`)});
 drops();C.turnoIni=0;C.pos++;save();avancar()}
 function inimigoAge(e){if(e.cond.atord){e.cond.atord=0;log('r',`${e.nome} está atordoado e perde o turno.`);return false}
 const alvos=C.inv.filter(s=>s.pv>0);if(alvos.length&&Math.random()<.4){const s=pick(alvos);const r=d20();const tot=r.v+e.atk;if(r.v!==1&&(r.v===20||tot>=s.def)){const dd=rollD(...e.d);const fin=Math.max(1,dd.s+e.b-s.rd);s.pv=Math.max(0,s.pv-fin);log('r',`${e.nome} ataca a sombra ${s.nome}: ${r.t} +${e.atk} = ${tot} → ${fin} de dano${s.pv<=0?'. A sombra se desfaz (volta após descanso curto).':''}`)}else log('r',`${e.nome} ataca a sombra ${s.nome}: ${r.t} → erra`);return false}
@@ -1474,7 +1557,7 @@ if(ok){C.extr[id]=9;const s=mkShadow(e.nome,e.rank,e.tipo);G.sombras.push(s);C.e
 function combatHTML(){const p=P();if(C.fim){let h=`<div class="card" style="margin-top:12px"><div class="t">${C.fim==='v'?'Vitória':C.fim==='c'?'Sobreviveu':C.fim==='f'?'Fuga':'Derrota'}</div>`;if(C.fim==='v'&&p.extr){h+=`<p class="mu">Extrair sombras (3 tentativas cada):</p>`+C.ini.map(e=>C.extr[e.id]>=3?'':`<button data-x="${e.id}" style="width:100%;margin-bottom:6px">Extrair ${esc(e.nome)} · ${Math.round(10*R[e.rank].mult*(e.tipo==='chefe'?4:e.tipo==='elite'?2:1))} MP (${3-(C.extr[e.id]||0)} restantes)</button>`).join('')}h+=`<button id="bFim" class="p" style="width:100%;margin-top:6px">${C.fim==='m'?'Encerrar':'Continuar'}</button></div>`;return h}
 const st=[C.medo?'Medo ('+C.medo+')':'',C.buff?'Fortalecido ('+C.buff+')':''].filter(Boolean).join(' · ');
 let h=`<div style="margin-top:12px" class="row sp"><span class="t">Rodada ${C.rod}</span><span class="tag">${C.grid?'Alvo: ':'Distância: '}${cDist()==='perto'?'Perto':'Longe'}</span></div>${st?`<div class="mu">${st}</div>`:''}<div class="g2" style="margin-top:8px">${C.ini.map(e=>`<div class="en ${e.pv<=0?'dead':''} ${C.alvo===e.id&&e.pv>0?'on':''}" data-a="${e.id}"><b>${esc(e.nome)}</b><div class="mu">Rank ${RN(e.rank)} · ${e.tipo} · DEF ${e.def}</div><div class="bar" style="margin-top:6px"><i style="width:${100*e.pv/e.pvMax}%;background:var(--red)"></i></div><div class="mu">${e.pv}/${e.pvMax}${e.cond.atord?' · atordoado':''}${e.cond.sang?' · sangrando':''}</div></div>`).join('')}</div><p class="mu" style="margin:6px 0 0">Toque num inimigo para escolhê-lo como alvo.</p>`;
-if(C.inv.length)h+=`<div class="mu" style="margin-top:6px">Sombras em campo: ${C.inv.map(s=>esc(s.nome)+' '+s.pv+'/'+s.pvMax).join(' · ')}</div>`;
+if(C.inv.length)h+=`<div class="mu" style="margin-top:6px">Aliados em campo: ${C.inv.map(s=>esc(s.nome)+' '+s.pv+'/'+s.pvMax).join(' · ')}</div>`;
 if(C.pend){const e=C.ini[C.pend.id];h+=`<div class="bal" style="border-color:var(--red);margin-top:14px"><div class="t">Reação — ${esc(e.nome)} ${C.pend.carga?'avança e ':''}vai atacar você</div><div class="mu">Você tem 1 reação por rodada.${C.pend.carga?' A investida dá desvantagem ao ataque dele.':''}</div><div style="display:grid;gap:8px;margin-top:10px">${C.pend.alc?'<button data-act="rx:alc">Golpe de alcance (lança)<br><span class="mu">Você ataca antes dele chegar</span></button>':''}<button data-act="rx:esq">Esquivar<br><span class="mu">+2 DEF contra este ataque</span></button><button data-act="rx:blk">Bloquear<br><span class="mu">+${blkVal()} na RD contra este golpe</span></button><button data-act="rx:nada">Não reagir<br><span class="mu">Guarda a reação para outro ataque</span></button></div></div>`;return h+falaHTML()}
 const cats=[['p','Ação principal',false,'Encerra o turno'],['r','Ação rápida',C.used.r,'1 por turno'],['m','Movimento',C.grid?!(C.movRest>0):C.used.m||sobre(),C.grid?(C.movRest||0)+' quadrado(s)':sobre()?'Sobrecarregado':'1 por turno'],['x','Reação',C.reac,'1 por rodada']];
 h+=`<div class="g2" style="margin-top:12px">${cats.map(c=>`<button data-act="cat:${c[0]}" class="${C.cat===c[0]?'p':''}" style="text-align:left"><b>${c[1]}</b><br><span class="mu">${c[2]?'Usada':'Disponível'} · ${c[3]}</span></button>`).join('')}</div>`;
@@ -1482,6 +1565,7 @@ const B=(act,t,sub,dis)=>`<button data-act="${act}" ${dis?'disabled':''} style="
 let L='';
 if(C.cat==='p'){const w=armaAtual(),i=wInfo(w),fa=foraAlcance();L+=B('atk','Ataque básico — '+esc(w.nome),fa||`d20 ${sg(i.ab+(C.buff?2:0))} · ${fmtD(...i.dado)} ${sg(i.db)}${w.par?' · 2 golpes com −2':''}`,!!fa);
 p.ativas.forEach((a,k)=>{if(a.tipo==='Rápida')return;const why=habBloq(a,k);L+=`<div><div class="row" style="flex-wrap:nowrap">${B('hab:'+k,esc(a.nome),(why?why+' · ':'')+a.tipo+' · '+abCost(a)+' MP',!!why)}<button data-bi="${k}" aria-label="Ver efeito de ${esc(a.nome)}" style="flex:none;width:48px">?</button></div>${C.info===k?balAtiva(a):''}</div>`});
+if(p.oculto){const why=ocBloq();L+=B('oc','✦ '+esc((p.oculto.liberacao&&p.oculto.liberacao.nome)||p.oculto.nome),(why?why+' · ':'')+'Poder Oculto · '+((C.ocU||0))+'/'+ocUsos()+' usos · '+ocCusto()+' MP',!!why)}
 L+=B('fug','Fugir','Teste de AGI; se falhar, perde o turno')}
 if(C.cat==='r'){const u=C.used.r;const w2=p.armas[1];L+=B('troca','Trocar arma',u?'Ação rápida já usada':'Passa a usar: '+esc(w2?w2.nome:'mãos livres'),u);
 const pc=G.inv.find(i=>recOf(i)==='pv'),pm=G.inv.find(i=>recOf(i)==='mp');L+=B('cura','Usar '+esc(pc?pc.nome:'poção de cura'),pc?'x'+pc.qtd:'Nenhuma no inventário',u||!pc);L+=B('mana','Usar '+esc(pm?pm.nome:'poção de mana'),pm?'x'+pm.qtd:'Nenhuma no inventário',u||!pm);
@@ -1505,6 +1589,7 @@ if(k==='rx'){reagir(v);return}
 if(C.pend)return;
 if(k==='atk')acaoAtacar();
 else if(k==='hab')acaoHab(+v);
+else if(k==='oc')acaoOculto();
 else if(k==='fug'){const top=Math.max(...vivos().map(e=>ri(e.rank)));const cd=12+3*Math.max(0,top-ri(p.rank));const r=d20();const tot=r.v+bonus(at('AGI'))+M();log('r',`Fuga: ${r.t} ${sg(bonus(at('AGI')))} +${M()} = ${tot} vs CD ${cd} → ${tot>=cd?'ESCAPOU':'FALHOU'}`);if(tot>=cd){C.fim='f';save();renderAll()}else fimTurno()}
 else if(k==='troca'){p.armas.reverse();C.used.r=true;log('r','Ação rápida: arma trocada para '+(p.armas[0]?p.armas[0].nome:'mãos livres'));renderAll()}
 else if(k==='cura'||k==='mana'){const it=G.inv.find(i=>recOf(i)===(k==='cura'?'pv':'mp'));if(it){usarPocao(it.nome);C.used.r=true;renderAll()}}
@@ -1512,7 +1597,7 @@ else if(k==='inv'){const c=Math.round(5*R[p.rank].mult);const s=G.sombras.find(s
 else if(k==='mov'){C.used.m=true;C.dist=C.dist==='longe'?'perto':'longe';log('r',C.dist==='perto'?'Movimento: você avança e fica cara a cara com os inimigos.':'Movimento: você recua e abre distância.');renderAll()}});
 
 /* ---------- menu do jogo ---------- */
-function memoriaTxt(){const p=P();const L=[];L.push('ARQUIVO DE MEMÓRIA — Solo Leveling RPG','Personagem: '+p.nome+' | Sexo: '+(p.sexo||'')+' | Idade: '+(p.idade||'')+' | Classes: '+p.classes.join(' + ')+' | Classe atual: '+p.classe,'Nível: '+p.nv+' | XP: '+p.xp+' / '+XPN[p.rank]+' | Rank do Sistema: '+RN(p.rank)+' | Rank Oficial: '+RN(p.rankOf),'Origem: '+G.pais+' | '+G.cidade+' | Moeda '+G.moeda,'Família: '+(G.familia.map(f=>f.nome+' ('+f.parentesco+', '+f.idade+', '+f.ocupacao+(f.saude?', '+f.saude:'')+')').join('; ')||'mora sozinho'),'Guilda: '+(G.guilda||'nenhuma (freelancer)')+' | Reputação freelancer: '+(G.rep||0)+' | Trabalho ativo: '+(G.trabalho?G.trabalho.titulo+' ('+G.trabalho.fonte+', papel '+PAPEIS[G.trabalho.papel].n+', '+(G.trabalho.fechado?'grupo fechado':'em formação')+', '+money(G.trabalho.pag)+')':'nenhum')+' | Carga: '+carga()+'/'+cargaMax(),'Condição Financeira: '+G.condicao+' | Dinheiro: '+money(G.dinheiro)+' | Ouro do Sistema: '+(G.ouro||0),'Saúde: '+G.saude,'Associação: '+((G.assoc||{}).nome||'')+' (presidente '+((G.assoc||{}).presidente||'')+')','Top 10 Guildas: '+G.guildas.map(g=>g.pos+'. '+g.nome+' — '+g.lider).join('; '),'Atributos: '+AT.map(k=>k+' '+at(k)).join(' | ')+' | Soma '+soma()+' | Pontos Livres '+p.livres,'PV: '+p.pv+'/'+pvMax()+' | MP: '+p.mp+'/'+mpMax()+' | DEF '+DEF()+' | RD '+RD()+' | Iniciativa '+sg(INI()),'Habilidades Ativas: '+p.ativas.map(a=>a.nome+' ('+a.tipo+', '+abCost(a)+' MP): '+a.efeito).join('; '),'Passivas: '+p.passivas.map(a=>a.nome+': '+a.efeito).join('; '),'Árvore de Evolução: '+Object.entries(p.arvore||{}).filter(x=>x[0]!=='E'&&x[0]!=='D').map(x=>x[0]+' '+x[1]).join(' · '),'Sombras: '+(G.sombras.map(s=>s.nome+' ('+s.rank+', '+s.patente+')').join('; ')||'nenhuma'),'Equipamento: '+p.armas.filter(Boolean).map(w=>w.nome+' ('+(w.grau||'E')+')').join(', ')+'; '+(p.peito.nome||'')+' ('+p.peito.grau+')','Inventário: '+G.inv.map(i=>i.nome+' x'+i.qtd).join('; '),'Missões: '+G.missoes.map(m=>m.nome+' ['+(m.status||'ativa')+']').join('; ')+' | Missão Diária: '+(G.diaria>=G.dia?'cumprida':'pendente'),'NPCs: '+G.npcs.map(n=>n.nome+': '+n.desc).join('; '),'Local e dia: '+G.local+' · Dia '+G.dia,'Fatos importantes: '+G.fatos.join(' | '),'Última narração: '+((G.log.filter(l=>l.t==='m').slice(-1)[0]||{}).x||''),'COMANDO DE RETOMADA: "Retomar campanha Solo Leveling RPG v2.1 a partir deste Arquivo de Memória, na última cena narrada."','','=== DADOS DO APP (não editar) ===',JSON.stringify(G));return L.join('\n')}
+function memoriaTxt(){const p=P();const L=[];L.push('ARQUIVO DE MEMÓRIA — Solo Leveling RPG','Personagem: '+p.nome+' | Sexo: '+(p.sexo||'')+' | Idade: '+(p.idade||'')+' | Classes: '+p.classes.join(' + ')+' | Classe atual: '+p.classe,'Nível: '+p.nv+' | XP: '+p.xp+' / '+XPN[p.rank]+' | Rank do Sistema: '+RN(p.rank)+' | Rank Oficial: '+RN(p.rankOf),'Origem: '+G.pais+' | '+G.cidade+' | Moeda '+G.moeda,'Família: '+(G.familia.map(f=>f.nome+' ('+f.parentesco+', '+f.idade+', '+f.ocupacao+(f.saude?', '+f.saude:'')+')').join('; ')||'mora sozinho'),'Guilda: '+(G.guilda||'nenhuma (freelancer)')+' | Reputação freelancer: '+(G.rep||0)+' | Trabalho ativo: '+(G.trabalho?G.trabalho.titulo+' ('+G.trabalho.fonte+', papel '+PAPEIS[G.trabalho.papel].n+', '+(G.trabalho.fechado?'grupo fechado':'em formação')+', '+money(G.trabalho.pag)+')':'nenhum')+' | Carga: '+carga()+'/'+cargaMax(),'Condição Financeira: '+G.condicao+' | Dinheiro: '+money(G.dinheiro)+' | Ouro do Sistema: '+(G.ouro||0),'Saúde: '+G.saude,'Associação: '+((G.assoc||{}).nome||'')+' (presidente '+((G.assoc||{}).presidente||'')+')','Top 10 Guildas: '+G.guildas.map(g=>g.pos+'. '+g.nome+' — '+g.lider).join('; '),'Atributos: '+AT.map(k=>k+' '+at(k)).join(' | ')+' | Soma '+soma()+' | Pontos Livres '+p.livres,'PV: '+p.pv+'/'+pvMax()+' | MP: '+p.mp+'/'+mpMax()+' | DEF '+DEF()+' | RD '+RD()+' | Iniciativa '+sg(INI()),'Habilidades Ativas: '+p.ativas.map(a=>a.nome+' ('+a.tipo+', '+abCost(a)+' MP): '+a.efeito).join('; '),'Passivas: '+p.passivas.map(a=>a.nome+': '+a.efeito).join('; '),'Poder Oculto: '+(p.oculto?p.oculto.nome+' ('+(OC_T[p.oculto.tipo]||'')+'; estágio '+((ocEst()||{}).nome||'')+')':'ainda não despertou'),'Árvore de Evolução: '+Object.entries(p.arvore||{}).filter(x=>x[0]!=='E'&&x[0]!=='D').map(x=>x[0]+' '+x[1]).join(' · '),'Sombras: '+(G.sombras.map(s=>s.nome+' ('+s.rank+', '+s.patente+')').join('; ')||'nenhuma'),'Equipamento: '+p.armas.filter(Boolean).map(w=>w.nome+' ('+(w.grau||'E')+')').join(', ')+'; '+(p.peito.nome||'')+' ('+p.peito.grau+')','Inventário: '+G.inv.map(i=>i.nome+' x'+i.qtd).join('; '),'Missões: '+G.missoes.map(m=>m.nome+' ['+(m.status||'ativa')+']').join('; ')+' | Missão Diária: '+(G.diaria>=G.dia?'cumprida':'pendente'),'NPCs: '+G.npcs.map(n=>n.nome+': '+n.desc).join('; '),'Local e dia: '+G.local+' · Dia '+G.dia,'Fatos importantes: '+G.fatos.join(' | '),'Última narração: '+((G.log.filter(l=>l.t==='m').slice(-1)[0]||{}).x||''),'COMANDO DE RETOMADA: "Retomar campanha Solo Leveling RPG v2.1 a partir deste Arquivo de Memória, na última cena narrada."','','=== DADOS DO APP (não editar) ===',JSON.stringify(G));return L.join('\n')}
 $('#bMenu').onclick=()=>{const m=$('#modal');if(m.style.display!=='none'){m.style.display='none';return}m.style.display='';m.innerHTML=`<div class="win"><div class="row sp"><h2 style="font-size:20px">Menu</h2><button id="mX" aria-label="Fechar menu">Fechar</button></div><div style="display:grid;gap:8px;margin-top:10px"><button id="mExp" class="p">Exportar memória (.txt)</button><button id="mCopy">Copiar memória</button><button id="mSair">Voltar aos saves</button></div><textarea id="mTxt" rows="6" style="margin-top:10px;display:none" readonly></textarea><p class="mu" id="mSt"></p></div>`;m.scrollIntoView({behavior:'smooth'});
 $('#mX').onclick=()=>m.style.display='none';
 $('#mExp').onclick=async()=>{const txt=memoriaTxt();if(dl){try{await dl.save({filename:'memoria-'+P().nome.replace(/[^\wÀ-ú ]/g,'').replace(/ +/g,'-')+'.txt',data:txt});$('#mSt').textContent='Arquivo salvo.';return}catch(e){}}$('#mTxt').style.display='';$('#mTxt').value=txt;$('#mSt').textContent='O download não está disponível aqui. Copie o texto acima e salve como memoria.txt.'};

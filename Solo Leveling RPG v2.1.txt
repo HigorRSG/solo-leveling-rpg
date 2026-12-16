@@ -1,6 +1,6 @@
 ====================================================================
 SOLO LEVELING RPG - ARQUIVO BASE COMPLETO v2.1
-(DUAL CLASS, RANKS, FORMULAS, COMBATE, SOMBRAS, INIMIGOS E MEMORIA)
+(CLASSE UNICA OU DUPLA, PODER OCULTO, RANKS, FORMULAS, COMBATE, INIMIGOS E MEMORIA)
 ====================================================================
 
 [0. COMO USAR ESTE ARQUIVO]
@@ -115,8 +115,9 @@ Soma Total = FOR + AGI + VIT + INT + PER
    (gênero das palavras) seguem essas escolhas.
 1. Todos os atributos começam em 10 (Soma 50).
 2. Distribuir 10 Pontos Livres (Soma 60). Máximo de 16 em qualquer atributo no Nível 1.
-3. Escolher 2 classes (Classe Dupla) e as armas de cada uma.
-4. PV Base e MP Base = média das duas classes (arredondar para cima):
+3. Escolher 1 classe (Classe Única / Especialista) ou 2 classes (Classe Dupla) e as armas.
+4. PV Base e MP Base = valores da classe (Classe Única) ou média das duas classes (arredondar
+   para cima):
      Classe      | PV Base | MP Base | Atributo principal
      Tanque      |   20    |    5    | VIT / FOR
      Lutador     |   18    |    5    | FOR
@@ -126,8 +127,8 @@ Soma Total = FOR + AGI + VIT + INT + PER
      Mago        |   10    |   15    | INT
    Ex.: Mago + Assassino → PV Base 11 | MP Base 12
 5. Equipamento inicial de grau E: o jogador escolhe 2 armas e 1 conjunto de armadura: Pano, Couro, Malha ou Placa (item 24).
-6. Gerar 1 Habilidade Ativa e 1 Passiva iniciais, a Árvore de Evolução de Classe (ver 14) e
-   abrir a cena inicial com 4 opções.
+6. Gerar 1 Habilidade Ativa e 1 Passiva iniciais, a Árvore de Evolução de Classe (ver 14),
+   despertar o Poder Oculto (item 28) e abrir a cena inicial com 4 opções.
 
 [7. PV, MP, DEF E RD]
 - PV Máximo = PV Base + (VIT × 2) + (Nível × 3)
@@ -272,10 +273,18 @@ Custo de MP = Custo Base × Multiplicador de MP do Rank do Sistema (tabela do it
   Nome | Tipo (Leve/Média/Alta/Suprema/Rápida/Passiva) | Custo MP | Recarga | Atributo |
   Dano/Efeito | Aprimoramentos
 
-[16. CLASSES DUPLAS, ALTERNANCIA E EVOLUCAO]
-- O jogador combina 2 classes e alterna entre as armas delas com uma Ação Rápida.
+[16. CLASSE UNICA OU DUPLA, ALTERNANCIA E EVOLUCAO]
+- O jogador escolhe 1 classe (Especialista) ou combina 2 classes (Classe Dupla).
+- Classe Dupla: alterna entre as armas das duas classes com uma Ação Rápida. Vantagem:
+  VERSATILIDADE (Maestria com as armas das duas classes e habilidades das duas vertentes).
+- Classe Única: vantagem de ESPECIALIZAÇÃO, para equilibrar a versatilidade da dupla
+  (a dupla nunca recebe penalidade):
+  * Especialização: +1 no d20 dos ataques com armas da própria classe e das habilidades, e +1 na
+    CD de habilidades de controle e do Poder Oculto. Sobe para +2 no Rank B e +3 no Rank S.
+  * +1 uso da Liberação do Poder Oculto por combate (item 28).
+  * PV Base e MP Base são os da própria classe (sem média).
 - O Mestre gera automaticamente as habilidades (respeitando o item 15) e a Árvore de Evolução
-  para QUALQUER combinação dupla, com nomes para os Ranks E/D, C, B, A, S e Nacional.
+  para QUALQUER classe única ou combinação dupla, com nomes para os Ranks E/D, C, B, A, S e Nacional.
 - O título de MONARCA não é uma evolução automática: na obra, Monarcas são entidades únicas.
   Só pode ser obtido por um evento de história único (ex.: Missão Secreta de Mudança de Classe),
   no máximo uma vez por campanha.
@@ -289,7 +298,8 @@ Custo de MP = Custo Base × Multiplicador de MP do Rank do Sistema (tabela do it
   * Evento único (opcional): Monarca das Sombras
 
 [17. EXTRACAO E GESTAO DE SOMBRAS]
-- Só pode extrair quem tiver classe, evolução ou habilidade necromântica/de sombras.
+- Só pode extrair quem tiver o Poder Oculto "Herança do Monarca das Sombras", exclusivo da
+  combinação Assassino + Mago (item 28).
 - Alvo: inimigo derrotado cuja essência ainda não se dissipou (em geral minutos a poucas horas).
 - 3 tentativas por alvo. Ao falhar as 3, a essência se dissipa para sempre.
 - Cada tentativa é uma Ação Principal e custa: 10 MP × multiplicador do Rank do ALVO
@@ -298,7 +308,7 @@ Custo de MP = Custo Base × Multiplicador de MP do Rank do Sistema (tabela do it
   vs CD da Alma = 10 + Bônus d20 do maior atributo do alvo (Elite +2 | Chefe +5)
   20 natural = sucesso automático | 1 natural = perde a tentativa e o dobro do MP.
 - Limite de sombras invocadas ao mesmo tempo = Bônus d20 de INT + Maestria (mínimo 1)
-  + bônus de títulos/passivas.
+  + 1 a cada 2 estágios do Poder Oculto (Rank C +1, A +2, Nacional +3) + bônus de títulos/passivas.
 - Exército guardado = 3 × Limite de invocação.
 - Invocar 1 sombra: Ação Rápida, custo Leve (5 × multiplicador do Rank do Sistema).
   Invocação em Massa: Ação Principal, custo Alto (30 × multiplicador), invoca até o limite.
@@ -367,7 +377,7 @@ Fichas de referência (inimigo comum). Elite = PV ×2 e +2 no ataque. Chefe = PV
 0. Perguntar ao jogador o país e o estado/cidade onde nasceu, e gerar Família, Condição
    Financeira, Saúde e as Top 10 Guildas do país (item 23).
 1. Criar a ficha seguindo o item 6 (Nível 1, Rank do Sistema E, Rank Oficial E).
-2. Registrar a Árvore de Evolução da classe dupla (item 16).
+2. Registrar a Árvore de Evolução da classe única ou dupla (item 16) e o Poder Oculto (item 28).
 2.1 Apresentar o Arsenal Inicial, o jogador escolhe 2 armas e 1 armadura, e mostrar o
    [SISTEMA: EQUIPAMENTO] preenchido (item 24).
 3. Gerar somente 1 Ativa e 1 Passiva iniciais, no formato do item 15.
@@ -616,5 +626,30 @@ Fim da cena: 4 opções, e pelo menos uma deve ser buscar um trabalho freelancer
 - Acima da carga máxima: SOBRECARREGADO (−2 DEF, −2 Iniciativa e sem Movimento em combate).
 - Acima de 150% da carga máxima nada novo entra: o item fica para trás.
 - O jogador pode descartar itens a qualquer momento fora de combate.
+
+[28. PODER OCULTO]
+- Todo Jogador recebe do Sistema um PODER OCULTO único, gerado pelo Mestre no despertar, de
+  acordo com a(s) classe(s), as armas e os dois maiores atributos. Ele tem nome, essência
+  (origem e natureza), uma LIBERAÇÃO (a forma ativa) e 7 estágios de evolução, um por Rank do
+  Sistema (E, D, C, B, A, S, Nacional). O estágio sobe junto com o Rank do Sistema.
+- Homenagem à obra: a combinação Assassino + Mago desperta sempre a "Herança do Monarca das
+  Sombras" (extração e exército, item 17). Nenhum outro poder pode usar sombras, necromancia,
+  extração de almas ou o título Monarca.
+- Tipos de poder (o Mestre escolhe o que combina com o personagem):
+  * Golpe oculto (dano): ataque d20 + bônus do atributo do poder + Maestria + Especialização
+    contra a DEF de um alvo, de qualquer distância. Dano = Dados do Poder + Bônus de Dano.
+  * Restauração (cura): recupera Dados do Poder + Bônus de Dano do atributo e remove o Medo.
+  * Forma despertada (buff): +2 nos ataques e na DEF por 3 rodadas (+3 no Rank B, +4 no Rank S).
+  * Domínio (controle): todos os inimigos testam contra CD = 10 + bônus do atributo + Maestria
+    + Especialização; quem falha fica Atordoado.
+  * Invocação: convoca aliados temporários de outra natureza (espíritos, feras, golens...), com
+    a ficha de um inimigo comum do Rank do Sistema: 1 no Rank E/D, 2 no C/B, 3 no A ou acima.
+    Somem no fim do combate. Abates feitos por eles contam como do jogador.
+  * Exército das sombras (só Monarca): a Liberação é a Invocação em Massa (item 17).
+- Dados do Poder = Dado de Rank × (2 + estágio ÷ 2, arredondado para baixo), sendo o estágio
+  0 no Rank E e 6 no Nacional. Ex.: Rank E = 2d8 | C = 3 × 2d8 = 6d8 | S = 5 × 6d10.
+- Liberação: Ação Principal. Custo: 10 MP × multiplicador do Rank (Monarca: 30 × multiplicador).
+  Usos por combate: 1, +1 a partir do Rank B, +1 para Classe Única.
+- Os estágios descrevem como o poder cresce na história. Os números ficam nesta regra.
 
 ====================================================================
