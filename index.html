@@ -164,7 +164,7 @@ body:has(#scrJogo:not([style*="none"])) .wrap{max-width:1240px}
 #tabs .ic{width:18px;text-align:center;color:#9fc2ff;flex:none}
 #tabs button.on .ic{color:#fff}
 @media(max-width:600px){.jogoGrid{grid-template-columns:84px minmax(0,1fr);gap:8px}#tabs{padding:4px;gap:3px}#tabs button{font-size:11px;padding:6px 2px;flex-direction:column;gap:2px;text-align:center;min-height:50px;border-left-width:1px}#tabs .ic{font-size:16px;width:auto}}
-#log{display:grid;gap:10px;max-height:58vh;overflow-y:auto;padding-right:4px}
+#log{position:relative;display:grid;gap:10px;max-height:58vh;overflow-y:auto;padding-right:4px}
 .lm{white-space:pre-wrap}
 .ls{border:1px solid var(--gl);border-radius:8px;padding:8px 10px;background:#0b1a45;font-family:"Chakra Petch",sans-serif;color:#d6e6ff}
 .lp{color:#9fc2ff;border-left:3px solid var(--gl);padding-left:10px;border-radius:0}
@@ -964,8 +964,10 @@ else if(o.tipo==='invocacao'){const n=ocInvN();for(let i=0;i<n;i++){const sb=mkS
 fimTurno()}
 function ocBloq(){const p=P(),o=p.oculto;if(!o)return'Poder Oculto ainda não despertou';if((C.ocU||0)>=ocUsos())return'Já usado '+ocUsos()+'× neste combate';if(p.mp<ocCusto())return'MP insuficiente';if(o.tipo==='sombras'&&!G.sombras.some(sb=>sb.pv>0&&!C.inv.includes(sb)))return'Nenhuma sombra disponível';if(o.tipo==='sombras'&&C.inv.length>=shadowLimit())return'Limite em campo atingido';if(o.tipo==='dano'&&!alvo())return'Sem alvo';return''}
 
-function log(t,x){G.log.push({t,x:String(x)});if(t==='m'||t==='p'){G.dBuf=G.dBuf||[];G.dBuf.push((t==='m'?'M: ':'J: ')+String(x).slice(0,600));if(G.dBuf.length>80)G.dBuf.splice(0,G.dBuf.length-80)}if(G.log.length>120)G.log.splice(0,G.log.length-120)}
+function log(t,x){const en={t,x:String(x)};G.log.push(en);if(t==='p'||marcaAnc){ancora=en;marcaAnc=false}if(t==='m'||t==='p'){G.dBuf=G.dBuf||[];G.dBuf.push((t==='m'?'M: ':'J: ')+String(x).slice(0,600));if(G.dBuf.length>80)G.dBuf.splice(0,G.dBuf.length-80)}if(G.log.length>120)G.log.splice(0,G.log.length-120)}
 function sys(x){log('s',x)}
+let ancora=null,marcaAnc=false,ancVisto=null;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pane button');if(b&&!b.closest('#log')&&!b.dataset.fs&&!b.id.startsWith('bMapa'))marcaAnc=true},true);
 /* ---------- diário do caçador (memória de longo prazo) ---------- */
 const DIA_JAN=14,DIA_MIN=26;let diaOn=false;
 async function atualizarDiario(force){if(diaOn||!sample||!G||!G.pc)return;const b=G.dBuf||[];if(b.length<(force?DIA_JAN+2:DIA_MIN))return;diaOn=true;const velhos=b.slice(0,b.length-DIA_JAN);const p=P();
@@ -1207,7 +1209,7 @@ else hud.innerHTML=`<div class="hTop" style="gap:10px">${avHTML()}<div style="fl
 $('#bProf').onclick=()=>{profMin=!profMin;try{localStorage.setItem('profMin',profMin?'1':'0')}catch(e){}renderAll()};
 $('#fFoto').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{P().foto=await fotoArq(f);save();renderAll()}catch(x){sys('[SISTEMA] Não consegui ler essa imagem. Tente um JPG ou PNG.');renderAll()}}}
 
-function logHTML(){return G.log.slice(-60).map(l=>`<div class="${{m:'lm',s:'ls',p:'lp',r:'lr'}[l.t]}">${esc(l.x)}</div>`).join('')}
+function logHTML(){return G.log.slice(-60).map(l=>`<div class="${{m:'lm',s:'ls',p:'lp',r:'lr'}[l.t]}"${l===ancora?' id="anc"':''}>${esc(l.x)}</div>`).join('')}
 function pJogo(el){const p=P();let h=`${G.mapa?`<div class="win mapWin" style="margin-bottom:12px">${mapaPainel(mapaFull)}</div>`:''}<div class="win"><div class="secT" style="margin-bottom:8px"><h2>História</h2><span class="row fsc" style="gap:6px"><button data-fs="-1" aria-label="Diminuir texto" title="Diminuir texto">A−</button><button data-fs="1" aria-label="Aumentar texto" title="Aumentar texto">A+</button></span></div><div id="log"${G.mapa?' style="max-height:40vh"':''}>${logHTML()}</div>`;
 if(cota&&!busy)h+=`<div class="cota" role="alert"><div class="t">⚠ JOGADAS ESGOTADAS POR AGORA</div><div style="margin-top:4px">Você usou toda a sua cota do Claude neste período. Seu progresso está salvo.</div><div class="mu" style="margin-top:4px">Quando a cota renovar, volte e toque em Tentar de novo para continuar de onde parou.</div></div>`;
 if(busy)h+=`<div class="ls" style="margin-top:10px">O Mestre está narrando…</div>`;
@@ -1218,7 +1220,7 @@ else if(!busy){h+=`<div id="opts">${G.opcoes.map((o,i)=>`<button data-o="${i}"><
 if(G.retry)h+=`<button id="bRetry" class="p" style="margin-top:8px;width:100%">Tentar de novo</button>`;
 h+=`<form id="fAcao" class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="iAcao" placeholder="Escreva uma ação livre" autocomplete="off"><button class="p" type="submit">Enviar</button></form>
 <div class="row" style="margin-top:10px"><button id="bCurto">Descanso curto (${2-G.curtos})</button><button id="bLongo">Descanso longo</button></div>`}
-h+='</div>';el.innerHTML=h;ligarMapa();const lg=$('#log');lg.scrollTop=lg.scrollHeight;
+h+='</div>';el.innerHTML=h;ligarMapa();const lg=$('#log');const an=$('#anc');if(an){lg.scrollTop=Math.max(0,an.offsetTop-6);if(ancVisto!==ancora){ancVisto=ancora;const r=lg.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.5)window.scrollBy({top:r.top-74,behavior:'smooth'})}}else lg.scrollTop=lg.scrollHeight;
 el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>mestre('Opção '+(+b.dataset.o+1)+': '+G.opcoes[+b.dataset.o]));
 const ff=$('#fFala');if(ff)ff.onsubmit=e=>{e.preventDefault();const v=$('#iFala').value.trim();if(v)mestre(v,false,true)};
 const f=$('#fAcao');if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#iAcao').value.trim();if(v)mestre(v)};
