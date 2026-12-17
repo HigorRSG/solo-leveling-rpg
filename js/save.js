@@ -6,7 +6,7 @@ function lsSet(k,v){try{localStorage.setItem(LS+k,v)}catch(e){}}
 async function rd(k){if(db&&uid){try{const s=await db.doc('data/users/'+uid+'/'+k).get();return s.exists?s.data():null}catch(e){}}const v=lsGet(k);return v?JSON.parse(v):null}
 async function wr(k,v){if(db&&uid){try{await db.doc('data/users/'+uid+'/'+k).set(v);return true}catch(e){}}lsSet(k,JSON.stringify(v));return false}
 async function del(k){if(db&&uid){try{await db.doc('data/users/'+uid+'/'+k).delete()}catch(e){}}try{localStorage.removeItem(LS+k)}catch(e){}}
-function save(){if(!G)return;clearTimeout(saveT);$('#saveSt').textContent='Salvando…';saveT=setTimeout(async()=>{const ok=await wr('slot'+slot,{json:JSON.stringify(G),info:P()?P().nome+' · Nv.'+P().nv+' · Rank '+RN(P().rank):'Em criação',t:Date.now()});$('#saveSt').textContent=ok?'Salvo na conta':'Salvo neste aparelho'},600)}
+function save(){if(!G)return;clearTimeout(saveT);$('#saveSt').textContent='Salvando…';saveT=setTimeout(async()=>{const ok=await wr('slot'+slot,{json:(G.cmb=cSer(),JSON.stringify(G)),info:P()?P().nome+' · Nv.'+P().nv+' · Rank '+RN(P().rank):'Em criação',t:Date.now()});$('#saveSt').textContent=ok?'Salvo na conta':'Salvo neste aparelho'},600)}
 
 const IA_MSG='O Mestre de IA não está disponível nesta tela. Para jogar com narração, entre na sua conta do Claude e abra o link do jogo em claude.ai (no navegador do celular ou do PC) ou no app do Claude atualizado. Na primeira jogada, toque em Permitir quando o Claude pedir. Depois feche e abra o link de novo.';
 let samP=null;

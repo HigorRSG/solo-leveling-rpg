@@ -11,6 +11,9 @@ C.ord=C.ini.map(e=>({k:'e',e,v:e.iv})).concat([{k:'p',v:pT+0.5}]).sort((a,b)=>b.
 const top=Math.max(...C.ini.map(e=>ri(e.rank)));const dif=top-ri(p.rank);if(dif>=2){const cd=10+5*(dif-1);const r=d20();const bb=Math.max(bonus(at('INT')),bonus(at('VIT')));const tot=r.v+bb+M();if(tot>=cd){log('r',`Pressão de Rank: Teste de Vontade ${r.t} ${sg(bb)} +${M()} = ${tot} vs CD ${cd} → resistiu`)}else{C.medo=d(4);log('r',`Pressão de Rank: Teste de Vontade ${r.t} ${sg(bb)} +${M()} = ${tot} vs CD ${cd} → MEDO por ${C.medo} rodada(s): desvantagem nos ataques`)}}
 avancar()}
 const vivos=()=>C.ini.filter(e=>e.pv>0);
+/* O combate em andamento vai junto no save (G.cmb), para não se perder ao recarregar a página. */
+function cSer(){if(!C)return null;return{...C,ord:(C.ord||[]).map(o=>({k:o.k,v:o.v,i:o.e?o.e.id:-1})),inv:C.inv.map(s=>{const j=G.sombras.indexOf(s);return j>=0?{sb:j,x:s.x,y:s.y}:s})}}
+function cDes(o){if(!o||!Array.isArray(o.ini)||!o.ini.length)return;C={...o,ord:(o.ord||[]).map(a=>({k:a.k,v:a.v,e:a.k==='e'?o.ini[a.i]:undefined})).filter(a=>a.k==='p'||a.e),inv:(o.inv||[]).map(s=>s&&s.sb!=null?(G.sombras[s.sb]?Object.assign(G.sombras[s.sb],{x:s.x,y:s.y}):null):s).filter(Boolean)};if(C.grid&&!G.mapa)C.grid=0}
 function alvo(){let e=C.ini[C.alvo];if(!e||e.pv<=0){e=vivos()[0];if(e)C.alvo=e.id}return e}
 function avancar(){while(C&&!C.fim){if(!vivos().length){vitoria();return}if(P().pv<=0){critico();return}
 if(C.pend){renderAll();return}

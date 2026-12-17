@@ -35,6 +35,9 @@ COMO RESPONDER
 - As 4 opções devem bater com o mapa: use as salas, direções (norte, sul, leste, oeste), objetos visíveis e personagens listados em "mapa". Nunca ofereça caminhos, portas ou objetos que não existem nele. Na narração descreva os lugares pela aparência e direção; os ids (S1, S2...) servem só para efeitos.mover.
 - "cena": lista COMPLETA de quem está na cena local além do jogador (substitui a anterior; [] se ele estiver sozinho): [{"nome","lado":"aliado|neutro|inimigo","rank":"E|D|C|B|A|S|N","papel":"tanque|atacante|arqueiro|mago|curandeiro|suporte|coletor|civil|monstro|elite|chefe","onde":"junto|perto|S3"}]. Uma entrada POR criatura ou pessoa (3 goblins = "Goblin 1", "Goblin 2", "Goblin 3"). Mande "cena" sempre que alguém aparecer, sair, morrer ou mudar de lugar; "onde":"junto" faz o aliado seguir o jogador, "S3" o põe naquela sala. Todo personagem que a narração disser que está presente precisa estar na cena: o mapa mostra todos e o combate usa os aliados dela. Narre também o que os outros personagens fazem.
 - "memoria": 1 frase com o fato novo mais importante para lembrar depois (ou "").
+- "descanso": "curto" | "longo" quando a história fizer o jogador descansar de verdade (longo = dormir e passar a noite: o app avança o dia, restaura PV/MP e atualiza portões e mural). Não use para pausas rápidas.
+- SINCRONIA COM O APP: tudo o que muda números ou listas precisa vir em efeitos, senão o painel não muda: dinheiro gasto ou recebido, itens ganhos, usados ou perdidos, dano ou cura fora de combate, missões, NPCs, equipar, descanso e cena. Nunca narre uma mudança dessas sem o efeito correspondente.
+- Ao iniciar combate, narre só a aparição e o instante antes do choque: não narre golpes, dano, mortes nem fugas, nem de aliados. O painel de combate resolve tudo e, no fim, você recebe o resultado para narrar.
 - Sempre que o jogador estiver com grupo, guarda-costas ou NPCs por perto, mantenha "cena" atualizada, mesmo sem mapa.
 
 ESTADO ATUAL
@@ -54,7 +57,7 @@ try{const r=await ask(prompt);aplicar(r,cmb);if(!cmb)setTimeout(()=>atualizarDia
 busy=false;save();renderAll();if(G.mapa&&G.mapa.dest&&!C)setTimeout(andarAuto,350)}
 
 function aplicar(r,cmb){G.retry=null;if(r.narracao)log('m',r.narracao);(r.sistema||[]).forEach(s=>s&&sys(s));if(cmb){if(r.memoria)G.fatos.push(String(r.memoria));return}const e=r.efeitos||{};const p=P();
-if(e.local)G.local=String(e.local);
+if(e.local)G.local=String(e.local);if(['curto','longo'].includes(e.descanso)&&!C)descanso(e.descanso);
 if(e.sairMapa&&G.mapa&&!C){if(G.mapa.vermelho&&!G.mapa.chefeOk)sys('[SISTEMA] Portão Vermelho: a saída só se abre depois que o chefe cair.');else sairMapa()}if(e.mapa&&typeof e.mapa==='object'&&!C&&(!G.mapa||G.mapa.temp))criarMapa(e.mapa);
 if(Array.isArray(e.cena)&&!C)cenaSet(e.cena);const vaiLutar=Array.isArray(e.combate)&&e.combate.length;if(e.mover&&G.mapa&&!C&&!vaiLutar&&!(e.teste&&AT.includes(e.teste.atributo)))G.mapa.dest=String(e.mover).slice(0,40);
 if(+e.ouro){G.ouro=Math.max(0,(G.ouro||0)+Math.round(+e.ouro));sys('[SISTEMA] Ouro do Sistema '+sg(Math.round(+e.ouro)))}

@@ -1,7 +1,7 @@
 /* Tela de jogo: perfil, abas, história e painéis */
 /* ---------- jogo ---------- */
 function show(w){['Menu','Criar','Jogo'].forEach(x=>$('#scr'+x).style.display=x.toLowerCase()===w?'':'none');$('#bMenu').style.display=w==='jogo'?'':'none';window.scrollTo(0,0)}
-function abrirJogo(){if(!G.equipInv)G.equipInv=[];if(!G.dBuf)G.dBuf=G.log.filter(l=>l.t==='m'||l.t==='p').map(l=>(l.t==='m'?'M: ':'J: ')+l.x.slice(0,600));if(G.pc)ocPrepara();show('jogo');tab='jogo';renderAll();if(G.pend&&G.pend.length)gerarPendentes()}
+function abrirJogo(){C=null;if(G.cmb){try{cDes(G.cmb)}catch(e){C=null}}if(!G.equipInv)G.equipInv=[];if(!G.dBuf)G.dBuf=G.log.filter(l=>l.t==='m'||l.t==='p').map(l=>(l.t==='m'?'M: ':'J: ')+l.x.slice(0,600));if(G.pc)ocPrepara();show('jogo');tab='jogo';renderAll();if(G.pend&&G.pend.length)gerarPendentes()}
 const TABS=[['jogo','Jogo','⚔'],['trab','Trabalhos','✉'],['status','Status','◈'],['equip','Equipamento','⛨'],['itens','Inventário','▣'],['loja','Loja','◆'],['oculto','Poder Oculto','✦'],['missoes','Missões','✧'],['mundo','Mundo','◎']];
 const FS=[13,14,15,16,17,18,20,22];let fsI=-1;try{fsI=+(localStorage.getItem('fsI')??-1)}catch(e){}if(!(fsI>=0&&fsI<FS.length))fsI=innerWidth<=600?2:3;
 function aplicaFs(){document.documentElement.style.setProperty('--fs',FS[fsI]+'px')}aplicaFs();
@@ -40,8 +40,8 @@ const ff=$('#fFala');if(ff)ff.onsubmit=e=>{e.preventDefault();const v=$('#iFala'
 const f=$('#fAcao');if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#iAcao').value.trim();if(v)mestre(v)};
 const rt=$('#bRetry');if(rt)rt.onclick=()=>{const a=G.retry;G.retry=null;mestre(a,true)};
 const bt=$('#bTeste');if(bt)bt.onclick=()=>{const t=G.teste;const r=d20();const cb=t.a==='PER'?setOf('leve'):0;const tot=r.v+bonus(at(t.a))+M()+cb;const ok=r.v===20||(r.v!==1&&tot>=t.cd);log('r',`Teste de ${t.a}: ${r.t} ${sg(bonus(at(t.a)))} (${t.a}) +${M()} (Maestria)${cb?' +1 (couro)':''} = ${tot} vs CD ${t.cd} → ${ok?'SUCESSO':'FALHA'}${r.v===20?' (20 natural)':r.v===1?' (1 natural)':''}`);G.teste=null;mestre(`[RESULTADO DO TESTE] ${t.m}: ${ok?'sucesso':'falha'} (total ${tot} vs CD ${t.cd}). Narre a consequência.`,true)};
-const bc=$('#bCurto');if(bc)bc.onclick=()=>{if(G.curtos>=2){sys('[SISTEMA] Limite de descansos curtos atingido. Faça um descanso longo.');renderAll();return}G.curtos++;const a=Math.round(pvMax()*.25),b=Math.round(mpMax()*.3);p.pv=Math.min(pvMax(),p.pv+a);p.mp=Math.min(mpMax(),p.mp+b);sys(`[SISTEMA] Descanso curto: +${a} PV, +${b} MP.`);save();renderAll()};
-const bl=$('#bLongo');if(bl)bl.onclick=()=>{G.dia++;G.curtos=0;p.pv=pvMax();p.mp=mpMax();G.sombras.forEach(s=>s.pv=s.pvMax);gerarPortoes();const fe=esperaGrupo();if(!G.trabalho)sys('[ASSOCIAÇÃO] O mural de vagas freelancer foi atualizado.');sys(`[SISTEMA] Descanso longo. Dia ${G.dia}. PV e MP restaurados. Novos portões detectados na cidade.`);if(G.diaria<G.dia-1)sys('[ALERTA] A Missão Diária de ontem não foi cumprida.');if(fe){narrarTrabalho(G.trabalho)}else mestre('[DESCANSO LONGO] Amanhece o dia '+G.dia+'. Narre brevemente o novo dia.',true)}}
+const bc=$('#bCurto');if(bc)bc.onclick=()=>{descanso('curto');save();renderAll()};
+const bl=$('#bLongo');if(bl)bl.onclick=()=>descanso('longo',true)}
 
 function pStatus(el){const p=P();const cap=R[p.rank].cap;let h=`<div class="win"><div class="row sp"><h2 style="font-size:20px">Status</h2><span class="tag">${p.livres} pontos livres</span></div>
 ${AT.map(k=>`<div class="at"><b class="t">${k}</b><span>${at(k)}${at(k)>=cap?' <span class="mu">teto</span>':''}</span><span class="mu">${sg(bonus(at(k)))} / +${dmgB(at(k))}</span><span class="row">${p.livres&&at(k)<cap?`<button data-p="${k}" aria-label="Mais ${k}">+</button>`:''}</span></div>`).join('')}
@@ -67,7 +67,7 @@ ${SLOTS.map(([k,n])=>`<div class="slotx"><span class="mu">${n}</span><div>${p.sl
 <div class="g2" style="margin-top:10px"><div class="card">DEF <b>${DEF()}</b> · RD <b>${RD()}</b></div><div class="card">Iniciativa <b>${sg(INI())}</b></div></div>
 <button id="bSwap" style="margin-top:10px;width:100%">Trocar arma principal e secundária</button>
 <h3 style="margin:16px 0 8px">Itens de equipamento guardados</h3>${G.equipInv.map((q,i)=>`<div class="card" style="margin-bottom:8px"><b>${esc(q.nome)}</b> <span class="mu">· ${esc(q.slot)} · Grau ${esc(q.grau)} · ${esc(q.qualidade||'Comum')}</span><div class="mu">${esc(q.efeito||'')}</div>${q.slot==='arma'?`<div class="row" style="margin-top:6px"><button data-eq="${i}:0">Equipar como principal</button><button data-eq="${i}:1">Como secundária</button></div>`:`<button data-eq="${i}:x" style="margin-top:6px">Equipar</button>`}</div>`).join('')||'<p class="mu">Nada guardado. Itens vêm de masmorras, missões e do Sistema.</p>'}</div>`;
-el.innerHTML=h;$('#bSwap').onclick=()=>{p.armas.reverse();save();renderAll()};
+el.innerHTML=h;$('#bSwap').onclick=()=>{p.armas.reverse();sys('[EQUIPAMENTO] Armas trocadas pelo menu: mão principal agora '+(p.armas[0]?p.armas[0].nome:'mãos livres')+'.');save();renderAll()};
 el.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const [i,w]=b.dataset.eq.split(':');equiparQ(+i,w);save();renderAll()})}
 function equiparQ(i,w){const p=P();const q=G.equipInv.splice(+i,1)[0];if(!q)return;let old=null;if(q.slot==='arma'&&!['0','1'].includes(String(w)))w=p.armas[0]?(p.armas[1]?'0':'1'):'0';
 if(q.slot==='arma'){const tp=['leve','pesada','distancia','foco'].includes(q.tipoArma)?q.tipoArma:'leve';const nw={nome:q.nome,grau:q.grau,qualidade:q.qualidade,desc:q.efeito,tipo:tp,attrs:[AT.includes(q.atributo)?q.atributo:(tp==='distancia'?'PER':tp==='foco'?'INT':'AGI')],dado:tp==='foco'?null:R[q.grau].dado.slice(),magia:tp==='foco'?1:0};old=p.armas[+w];p.armas[+w]=nw;if(old)G.equipInv.push({slot:'arma',nome:old.nome,grau:old.grau||'E',qualidade:old.qualidade,efeito:old.desc,tipoArma:old.tipo,atributo:(old.attrs||[])[0]})}
@@ -77,6 +77,11 @@ sys('[EQUIPAMENTO] Equipado: '+q.nome+(old&&old.nome?' (no lugar de '+old.nome+'
 
 function pctPot(n){const g=(n.match(/\((\w)\)/)||[])[1]||'E';return 'ED'.includes(g)?.2:'CB'.includes(g)?.3:.4}
 const recOf=i=>i.rec||(/^Poção de Cura/.test(i.nome)?'pv':/^Poção de Mana/.test(i.nome)?'mp':'');
+/* Descanso pelo menu ou pela história (efeitos.descanso). narrar = pedir a narração ao Mestre depois. */
+function descanso(tp,narrar){const p=P();
+if(tp==='curto'){if(G.curtos>=2){sys('[SISTEMA] Limite de descansos curtos atingido. Faça um descanso longo.');return false}G.curtos++;const a=Math.round(pvMax()*.25),b=Math.round(mpMax()*.3);p.pv=Math.min(pvMax(),p.pv+a);p.mp=Math.min(mpMax(),p.mp+b);sys(`[SISTEMA] Descanso curto: +${a} PV, +${b} MP.`);return true}
+G.dia++;G.curtos=0;p.pv=pvMax();p.mp=mpMax();G.sombras.forEach(s=>s.pv=s.pvMax);gerarPortoes();const fe=esperaGrupo();if(!G.trabalho)sys('[ASSOCIAÇÃO] O mural de vagas freelancer foi atualizado.');sys(`[SISTEMA] Descanso longo. Dia ${G.dia}. PV e MP restaurados. Novos portões detectados na cidade.`);if(G.diaria<G.dia-1)sys('[ALERTA] A Missão Diária de ontem não foi cumprida.');
+if(fe)setTimeout(()=>narrarTrabalho(G.trabalho),narrar?0:600);else if(narrar)mestre('[DESCANSO LONGO] Amanhece o dia '+G.dia+'. Narre brevemente o novo dia.',true);return true}
 function usarPocao(nome){const p=P();const x=G.inv.find(i=>i.nome===nome);if(!x)return false;const pc=x.pct||pctPot(nome);if(recOf(x)==='pv'){const v=Math.round(pvMax()*pc);p.pv=Math.min(pvMax(),p.pv+v);log('r',nome+': +'+v+' PV')}else{const v=Math.round(mpMax()*pc);p.mp=Math.min(mpMax(),p.mp+v);log('r',nome+': +'+v+' MP')}remItem(nome,1);return true}
 function pItens(el){const cr=G.inv.filter(i=>/^Cristal de mana/.test(i.nome)&&!i.grupo);const tot=cr.reduce((s,i)=>s+CRIS[(i.nome.match(/\((\w)\)/)||[])[1]||'E']*i.qtd*G.fator,0);const cg=carga(),cm=cargaMax(),ov=cg>cm;
 el.innerHTML=`<div class="win"><div class="row sp"><h2 style="font-size:20px">[SISTEMA: INVENTÁRIO]</h2><span class="tag">${esc(money(G.dinheiro))}</span></div>
