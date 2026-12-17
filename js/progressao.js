@@ -1,0 +1,17 @@
+/* Progressão (XP, níveis, ranks) e geração do mundo */
+/* ---------- progressão ---------- */
+function ganharXP(x){const p=P();x=Math.round(x);if(x<=0)return;p.xp+=x;sys('[SISTEMA] +'+x+' XP');let up=0;
+while(p.xp>=XPN[p.rank]){p.xp-=XPN[p.rank];const a=pvMax(),b=mpMax();p.nv++;p.livres+=5;p.pv+=pvMax()-a;p.mp+=mpMax()-b;up=1;sys('[SUBIDA DE NÍVEL] Nível '+p.nv+'. +5 Pontos de Status Livres.');
+let nova=0;if(p.nv%3===0){G.pend=(G.pend||[]).concat('ativa');nova=1}if(p.nv%4===0){G.pend=(G.pend||[]).concat('passiva');nova=1}if(!nova)p.aprim++}
+if(up)gerarPendentes()}
+function checkRank(){const p=P();let i=ri(p.rank);while(i<RK.length-1){const nx=RK[i+1];const top=Math.max(...AT.map(at));if(soma()>=R[nx].min&&top>=R[p.rank].cap){p.rank=nx;i++;const nome=p.arvore&&(p.arvore[nx]||'');if(nome)p.classe=nome;sys('[SUBIDA DE RANK] Rank do Sistema: '+RN(nx)+'. Teto de atributo agora '+R[nx].cap+'.'+(nome?' Classe evoluída: '+nome+'.':'')+' Ninguém além de você sabe disso.');if('CBASN'.includes(nx))G.pend=(G.pend||[]).concat('evolucao');const oe=p.oculto&&p.oculto.estagios&&p.oculto.estagios[nx];if(oe&&oe.nome)sys('[PODER OCULTO] Novo estágio: '+oe.nome+(oe.efeito?' — '+oe.efeito:''))}else break}if(G.pend&&G.pend.length)gerarPendentes()}
+async function gerarPendentes(){if(!sample||!G.pend||!G.pend.length||G.gerando)return;G.gerando=1;const p=P();
+while(G.pend.length){const k=G.pend.shift();if(k==='oculto'){if(p.oculto)continue;if(monarca(p.classes)){p.oculto=ocMonarca();p.extr=true;continue}try{p.oculto=ocNorm(await ask(promptOculto()));p.extr=false;sys('[PODER OCULTO DESPERTADO] '+p.oculto.nome+' — '+OC_T[p.oculto.tipo]+'. Veja em Poder Oculto.')}catch(e){G.pend.unshift(k);break}continue}try{const r=await ask(k==='passiva'?promptPassiva():`RPG Solo Leveling. Crie ${k==='passiva'?'1 nova Habilidade Passiva':'1 nova Habilidade Ativa'+(k==='evolucao'?' de Evolução de Classe para o Rank '+RN(p.rank):'')} para ${p.nome} (${p.sexo||''}), classes ${p.classes.join(' + ')}, classe atual ${p.classe}, Rank ${RN(p.rank)}, nível ${p.nv}. Atributos ${JSON.stringify(p.attr)}. Ativas atuais: ${p.ativas.map(a=>a.nome).join(', ')||'nenhuma'}. Passivas: ${p.passivas.map(a=>a.nome).join(', ')||'nenhuma'}. Seja coerente e equilibrada, sem repetir.
+Responda SOMENTE JSON: ${k==='passiva'?'{"nome":"","efeito":"1 frase, efeito pequeno e concreto"}':'{"nome":"","tipo":"Leve|Média|Alta|Suprema|Rápida","kind":"dano|cura|buff|controle","atributo":"FOR|AGI|INT|PER","efeito":"1 frase"}'}`);
+if(k==='passiva'){if(!r.nome)throw 0;p.passivas.push({nome:r.nome,efeito:r.efeito,atributos:(r.atributos||[]).filter(x=>AT.includes(x)),arma:r.arma||'',nv:p.nv});sys('[NOVA PASSIVA] '+r.nome+': '+r.efeito)}else{const h={nome:r.nome,tipo:AB[r.tipo]?r.tipo:'Média',kind:['dano','cura','buff','controle'].includes(r.kind)?r.kind:'dano',atributo:AT.includes(r.atributo)?r.atributo:'INT',efeito:r.efeito};p.ativas.push(h);sys('[NOVA HABILIDADE] '+h.nome+' ('+h.tipo+'): '+h.efeito)}}catch(e){G.pend.unshift(k);break}}
+G.gerando=0;save();renderAll()}
+
+/* ---------- mundo ---------- */
+const BAIRROS=['Centro','Zona Norte','Zona Sul','Zona Leste','Zona Oeste','Porto','Distrito Industrial','Parque Central'];
+function gerarPortoes(){const i=ri(G.pc?P().rank:'E');G.portoes=[];for(let k=0;k<3;k++){const r=RK[Math.max(0,Math.min(6,i+pick([-1,0,0,0,1,1,2])))];const x=Math.random();G.portoes.push({id:G.dia+'-'+k,rank:r,tipo:x<.1?'Vermelho':x<.16?'Instável':'Comum',bairro:pick(BAIRROS),x:40+Math.random()*290,y:40+Math.random()*170})}}
+

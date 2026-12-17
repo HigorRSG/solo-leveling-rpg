@@ -1,0 +1,40 @@
+/* Layout geral: cabeçalho, tela inicial, saves, criação de personagem */
+#top{position:sticky;top:0;z-index:5;background:#04060cee;border-bottom:1px solid #12285e;backdrop-filter:none}
+#top .wrap{padding-top:8px;padding-bottom:8px}
+#logo{font-size:20px;letter-spacing:1px;color:#cfe0ff}
+#logo b{color:var(--gl);text-shadow:0 0 10px #2d6bff}
+#logo::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gl);box-shadow:0 0 8px var(--gl);margin-right:10px;vertical-align:middle;animation:pul 2s ease-in-out infinite}
+@keyframes pul{50%{opacity:.35}}
+#top{backdrop-filter:blur(6px)}
+.hero{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--ln);min-height:240px;display:flex;align-items:flex-end;padding:18px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:relative;font-size:clamp(32px,7vw,50px);text-shadow:0 0 18px #2d6bff}
+.hero p{position:relative;margin:6px 0 0;color:#c7d6f5}
+body:has(#scrJogo[style*="none"]) #top .wrap{max-width:640px}
+#scrMenu,#scrCriar{max-width:640px;margin:0 auto;padding-top:clamp(4px,3vh,28px)}
+#scrMenu .hero{min-height:280px;align-items:flex-end;justify-content:center;text-align:center;padding:22px 18px 26px}
+#scrMenu .hero h1{letter-spacing:1px;background:linear-gradient(180deg,#fff,#9fc2ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #2d6bff)}
+.hero .gl{animation:gate 4s ease-in-out infinite;transform-origin:200px 105px}
+@keyframes gate{50%{opacity:.75;transform:scale(1.04)}}
+.notif{margin-top:14px;text-align:center;padding:14px 16px}
+.notif .hd{display:inline-flex;align-items:center;gap:8px;font-family:"Chakra Petch",sans-serif;letter-spacing:2px;font-size:13px;color:#cfe0ff;border:1px solid var(--gl);border-radius:6px;padding:3px 12px;background:#0b1a45}
+.notif .hd i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid #cfe0ff;border-radius:50%;font-size:12px}
+.notif p{margin:10px 0 0;font-family:"Chakra Petch",sans-serif;color:#dfe8ff}
+.secT{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.secT h2{font-size:18px;letter-spacing:1px;text-transform:uppercase;color:#cfe0ff}
+.secT h2::before{content:'▸ ';color:var(--gl)}
+.slot{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid #1c3577;border-radius:10px;background:#081025;transition:border-color .15s,box-shadow .15s}
+.slot:hover{border-color:var(--gl);box-shadow:0 0 12px #2d6bff33}
+.slot .nb{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:8px;font-family:"Chakra Petch",sans-serif;font-size:18px;color:#9fc2ff;background:#0b1a45}
+.slot.on .nb{background:linear-gradient(180deg,#2a63ee,#1440b8);color:#fff;border-color:#9fc2ff}
+.slot .bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:480px){.slot{grid-template-columns:40px minmax(0,1fr)}.slot .nb{width:40px;height:40px}.slot .bt{grid-column:1/-1;justify-content:stretch}.slot .bt button{flex:1}}
+.drop{margin-top:12px;display:grid;justify-items:center;gap:8px;text-align:center;padding:20px 14px;border:1.5px dashed #2c5bd6;border-radius:10px;background:#060d20;transition:border-color .15s,background .15s}
+.drop.ov{border-color:#9fc2ff;background:#0b1a45}
+.drop .ic{font-size:28px;color:var(--gl);line-height:1;text-shadow:0 0 12px #2d6bff}
+.drop .lb{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid #7fb0ff;background:linear-gradient(180deg,#2a63ee,#1440b8);cursor:pointer;font-weight:600}
+.drop .lb:hover{box-shadow:0 0 18px #2d6bffaa}
+.drop:focus-within .lb{outline:2px solid var(--gl);outline-offset:2px}
+.vh{position:absolute!important;width:1px!important;height:1px!important;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.notif .ai{font-size:13px;color:#93a6cc;margin-top:8px}.notif .ai.ok{color:var(--ok)}.notif .ai.off{color:#ff8a98}
+.foot{text-align:center;margin:22px 0 6px;font-size:12px;color:#5d6f96;letter-spacing:1px}
