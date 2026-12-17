@@ -186,7 +186,8 @@ Atributo por tipo de arma:
   * Contra-ataque: só com habilidade/passiva que permita.
   * Golpe de alcance (lança): quando um inimigo avança até você, ataque antes que ele chegue.
 - Distância: o combate começa em LONGE. Armas corpo a corpo e técnicas de FOR/AGI só atacam
-  de PERTO (use o Movimento para Aproximar). Armas à distância e magia funcionam nas duas
+  de PERTO (use o Movimento para Aproximar). Com mapa tático, PERTO = ao lado do alvo na grade
+  (item 29). Armas à distância e magia funcionam nas duas
   distâncias; à distância de PERTO, armas de arco/besta sofrem −2.
   Inimigo que avança de LONGE para atacar faz uma investida: ataca com desvantagem.
   Recuar (Movimento) volta para LONGE e obriga os inimigos a avançar de novo.
@@ -651,5 +652,34 @@ Fim da cena: 4 opções, e pelo menos uma deve ser buscar um trabalho freelancer
 - Liberação: Ação Principal. Custo: 10 MP × multiplicador do Rank (Monarca: 30 × multiplicador).
   Usos por combate: 1, +1 a partir do Rank B, +1 para Classe Única.
 - Os estágios descrevem como o poder cresce na história. Os números ficam nesta regra.
+
+[29. MAPA TÁTICO, CENA E MOVIMENTO]
+- Ao entrar num portão, masmorra ou lugar fechado importante, o app gera um mapa em grade com
+  salas numeradas (S1 = entrada/portal, a mais funda = chefe), corredores, objetos e névoa.
+- O jogador NÃO anda no mapa tocando nele. A história manda: quando a escolha leva a outro
+  lugar, o Mestre define o destino (uma sala, "explorar", a saída, o chefe, um objeto visível ou
+  um personagem) e o app percorre o caminho, desviando das armadilhas já conhecidas.
+  No caminho podem disparar armadilhas, monstros e eventos escondidos; ao chegar num objeto
+  (baú, cristal, alavanca, runa), a interação acontece sozinha.
+- As 4 opções do Mestre seguem o mapa: só citam salas, direções, objetos e personagens que
+  existem nele. Na narração os lugares aparecem pela aparência e direção, nunca pelo código.
+- CENA: o Mestre mantém a lista completa de quem está presente (aliados, neutros e inimigos),
+  uma entrada por criatura ou pessoa. Todos aparecem no mapa: aliados em verde (seguem o
+  jogador quando estão "junto"), neutros em dourado e inimigos como monstros. O Mestre também
+  decide onde cada personagem está ("junto", "perto" ou uma sala).
+- COMBATE NO MAPA: entram todos os inimigos narrados (até 8) e todos os aliados da cena.
+  * O app move as peças e rola os dados; o Mestre narra o que acontece, inclusive as ações dos
+    aliados e dos outros NPCs.
+  * Inimigos andam até 4 quadrados por turno até o alvo mais próximo (jogador ou aliado). Um
+    aliado tanque atrai os inimigos próximos. Quem anda e ataca no mesmo turno faz investida
+    (ataque com desvantagem).
+  * Aliados agem depois do turno do jogador: atacam o alvo dele ou o inimigo mais próximo.
+    Arqueiros, magos e suportes atacam de até 8 quadrados. Curandeiros curam quem estiver
+    abaixo da metade dos PV.
+  * Movimento do jogador = 4 + Bônus d20 de AGI quadrados por turno, com os botões Avançar até
+    o alvo e Recuar. Ninguém fica preso: dá para atravessar aliados e inimigos no caminho, e um
+    inimigo sem caminho salta os obstáculos.
+  * Ação Principal "Aguardar": encerra o turno sem atacar.
+  * Abates feitos por aliados valem metade do XP, como os das sombras.
 
 ====================================================================
