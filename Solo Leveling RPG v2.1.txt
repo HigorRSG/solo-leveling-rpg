@@ -688,6 +688,14 @@ Fim da cena: 4 opções, e pelo menos uma deve ser buscar um trabalho freelancer
   * Ninguém fica preso: dá para atravessar aliados e inimigos no caminho, e um inimigo sem
     caminho salta os obstáculos.
   * Ação Principal "Aguardar": encerra o turno sem atacar.
+- PORTAL DE SAÍDA: todo portão tem o portal de saída desenhado na sala de entrada (S1); o
+  jogador começa ao lado dele. Em lugares seguros (interior) ele vira a porta de entrada.
+  * Fugir pelo portal: com o Movimento "Correr para o portal" o jogador chega ao lado dele e,
+    na Ação Principal, Fugir sai do portão sem teste. Longe do portal, Fugir continua sendo o
+    teste de AGI e a fuga acontece dentro do próprio portão.
+  * Aliados com 20% dos PV ou menos recuam até o portal e saem do combate (e do portão).
+  * NPCs da história fogem ou vão embora com "onde":"saida" na cena.
+  * Portão Vermelho: o portal aparece em vermelho e fica fechado até o chefe cair.
   * Abates feitos por aliados valem metade do XP, como os das sombras.
 
 ====================================================================

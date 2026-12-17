@@ -2,6 +2,8 @@
 /* ---------- mapa guiado pela história ---------- */
 let andando=false;
 const DIRS=(dx,dy)=>{if(!dx&&!dy)return'aqui';const a=Math.atan2(dy,dx)*180/Math.PI;return['leste','sudeste','sul','sudoeste','oeste','noroeste','norte','nordeste'][((Math.round(a/45)%8)+8)%8]};
+function portalE(m){m=m||G.mapa;if(!m||m.temp)return null;for(let y=0;y<m.h;y++){const x=m.t[y].indexOf('E');if(x>=0)return[x,y]}return null}
+const portalAberto=m=>!!portalE(m)&&!(m.vermelho&&!m.chefeOk);
 function salaDe(m,x,y){return(m.salas||[]).find(s=>x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)||null}
 function ondeTxt(m,x,y){const s=salaDe(m,x,y);const d=cheb(x,y,m.px,m.py);return(s?'sala '+s.id:'corredor')+', '+(d<=1?'ao lado do jogador':d+' quadrados a '+DIRS(x-m.px,y-m.py))}
 function salaDist(m,r,B){let d=-1;for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){const v=B.d[y*m.w+x];if(v>=0&&(d<0||v<d))d=v}return d}
@@ -10,11 +12,12 @@ let s=`${m.nome} (${TEMAS[m.tema].n}${m.seguro?', área segura':', Rank '+RN(m.r
 const S=m.salas||[],aq=salaDe(m,m.px,m.py),B=mBfs(m,m.px,m.py);
 if(S.length)s+=` Jogador: ${aq?'sala '+aq.id:'num corredor'}${m.t[m.py][m.px]==='E'?' (sobre o portal de saída)':''}.`;
 if(S.length&&!m.temp)s+=' Salas: '+S.map((r,i)=>{if(r===aq)return null;const c=[r.x+(r.w>>1),r.y+(r.h>>1)];const d=salaDist(m,r,B);const t=[];if(i===0)t.push(m.seguro?'entrada':'portal de saída');if(i===S.length-1&&!m.seguro)t.push(m.chefeOk?'sala do chefe (vazia)':'mana muito forte: provável chefe');return`${r.id} (${DIRS(c[0]-m.px,c[1]-m.py)}, ${d<0?'sem caminho conhecido (passagem fechada)':d+' passos'}, ${m.visit.includes(r.id)?'visitada':'inexplorada'}${t.length?', '+t.join(', '):''})`}).filter(Boolean).join('; ')+'.';
+{const pe=portalE(m);if(pe)s+=` ${m.seguro?'Porta de entrada':'Portal de saída'}: ${ondeTxt(m,pe[0],pe[1])}${m.seguro?'':portalAberto(m)?' (aberto: rota de fuga)':' (FECHADO até o chefe cair)'}.`}
 const NO={bau:'baú',cristal:'cristal de mana',alavanca:'alavanca',runa:'runa'};const ob=(m.obj||[]).filter(o=>!o.ok&&vz(o.x,o.y));if(ob.length)s+=' Objetos visíveis: '+ob.map(o=>NO[o.tipo]+' ('+ondeTxt(m,o.x,o.y)+')').join('; ')+'.';
 const ar=(m.arm||[]).filter(a=>a.vis&&!a.ok);if(ar.length)s+=' Armadilhas conhecidas: '+ar.length+' (o app desvia delas).';
 if(!C){const mo=m.ev.filter(e=>e.tipo==='monstros'&&!e.ok&&vz(e.x,e.y));if(mo.length)s+=' Sinais de monstros (olhos vermelhos no escuro): '+mo.map(e=>ondeTxt(m,e.x,e.y)).join('; ')+'.';
 const ce=(G.cena||[]).filter(c=>c.x!=null);if(ce.length)s+=' Personagens no mapa: '+ce.map(c=>c.nome+' ['+c.lado+'] '+ondeTxt(m,c.x,c.y)).join('; ')+'.'}
-if(C&&C.grid){s+=' COMBATE NO MAPA. Inimigos: '+C.ini.filter(e=>e.pv>0&&e.x!=null).map(e=>e.nome+' '+e.pv+'/'+e.pvMax+' PV, '+ondeTxt(m,e.x,e.y)).join('; ')+'.';const al=C.inv.filter(a=>a.x!=null||a.pv<=0);if(al.length)s+=' Aliados: '+al.map(a=>a.nome+(a.pv<=0?' (caído)':' '+a.pv+'/'+a.pvMax+' PV, '+ondeTxt(m,a.x,a.y))).join('; ')+'.'}
+if(C&&C.grid){s+=' COMBATE NO MAPA. Inimigos: '+C.ini.filter(e=>e.pv>0&&e.x!=null).map(e=>e.nome+' '+e.pv+'/'+e.pvMax+' PV, '+ondeTxt(m,e.x,e.y)).join('; ')+'.';const al=C.inv.filter(a=>a.x!=null||a.pv<=0||a.fora);if(al.length)s+=' Aliados: '+al.map(a=>a.nome+(a.fora?' (fugiu ferido pelo portal)':a.pv<=0?' (caído)':' '+a.pv+'/'+a.pvMax+' PV, '+ondeTxt(m,a.x,a.y))).join('; ')+'.'}
 return s}
 /* elenco da cena */
 function cenaSet(arr){const old=(G.cena||[]).slice(),usd=new Set();G.cena=arr.filter(c=>c&&c.nome).slice(0,10).map(c=>{const lado=['aliado','neutro','inimigo'].includes(c.lado)?c.lado:'neutro';const n={nome:String(c.nome).slice(0,40),lado,rank:RK.includes(c.rank)?c.rank:'',papel:String(c.papel||'').slice(0,30),onde:String(c.onde||'').slice(0,20)};
@@ -22,8 +25,8 @@ const i=old.findIndex((o,j)=>!usd.has(j)&&o.nome===n.nome);if(i>=0){usd.add(i);c
 function cenaReset(){(G.cena||[]).forEach(c=>{c.x=null;c.y=null})}
 function cenaPos(){const m=G.mapa;if(!m||!G.cena||C)return;const oc=new Set([m.py*m.w+m.px]);G.cena.forEach(c=>{if(c.x!=null&&mWalk(m,c.x,c.y)&&!oc.has(c.y*m.w+c.x))oc.add(c.y*m.w+c.x);else c.x=null});
 const B=mBfs(m,m.px,m.py);const faixa=(a,b)=>{const r=[];for(let k=0;k<B.d.length;k++)if(B.d[k]>=a&&B.d[k]<=b&&!oc.has(k)&&m.t[(k/m.w)|0][k%m.w]!=='E')r.push(k);return r.sort((x,y)=>B.d[x]-B.d[y])};
-G.cena.forEach(c=>{if(c.x!=null)return;let op=[];const sl=(m.salas||[]).find(s=>s.id.toLowerCase()===c.onde.toLowerCase());
-if(sl){for(let y=sl.y;y<sl.y+sl.h;y++)for(let x=sl.x;x<sl.x+sl.w;x++){const k=y*m.w+x;if(mWalk(m,x,y)&&!oc.has(k))op.push(k)}}
+G.cena.forEach(c=>{if(c.x!=null)return;let op=[];const pe=/sa[ií]da|portal|fug/i.test(c.onde)&&portalE(m);if(pe){for(let y=pe[1]-1;y<=pe[1]+1;y++)for(let x=pe[0]-1;x<=pe[0]+1;x++){const k=y*m.w+x;if(mWalk(m,x,y)&&!oc.has(k))op.push(k)}}else{const sl=(m.salas||[]).find(s=>s.id.toLowerCase()===c.onde.toLowerCase());
+if(sl){for(let y=sl.y;y<sl.y+sl.h;y++)for(let x=sl.x;x<sl.x+sl.w;x++){const k=y*m.w+x;if(mWalk(m,x,y)&&!oc.has(k))op.push(k)}}}
 let k;if(op.length)k=op[Math.floor(Math.random()*op.length)];else{op=c.lado==='aliado'?faixa(1,2):c.lado==='inimigo'?faixa(3,6):faixa(1,3);if(!op.length)op=faixa(1,60);if(!op.length)return;k=c.lado==='aliado'?op[0]:op[Math.floor(Math.random()*op.length)]}
 c.x=k%m.w;c.y=(k/m.w)|0;oc.add(k);revelar(m,c.x,c.y,1)})}
 function cenaSegue(m){const al=(G.cena||[]).filter(c=>c.lado==='aliado'&&c.x!=null&&(!c.onde||/junto|perto|grupo/i.test(c.onde)));if(!al.length)return;const oc=new Set([m.py*m.w+m.px]);(G.cena||[]).forEach(c=>{if(c.x!=null&&!al.includes(c))oc.add(c.y*m.w+c.x)});let i=0;
@@ -55,12 +58,13 @@ u.x=lf[0];u.y=lf[1];return{n:lf[2],adj:cheb(u.x,u.y,tx,ty)<=alc}}
 /* Velocidade (quadrados por turno) de inimigos e aliados; o jogador usa movMax() = 4 + bônus de AGI. */
 function vel(u){let v=4+Math.floor(Math.max(0,ri(u.rank))/2);const n=((u.papel||'')+' '+u.nome).toLowerCase();
 if(u.tipo==='elite'||u.tipo==='chefe')v++;if(/lobo|c[aã]o|fera|hiena|aranha|inseto|vespa|assassin|batedor|ladr|arque|atirad|atacante/.test(n))v++;if(/tanque|escudo|golem|zumbi|acorrent|lento|gigante|ogro/.test(n))v--;return Math.max(2,Math.min(8,v))}
-function posInv(){const m=G.mapa;if(!C||!C.grid||!m)return;const need=C.inv.filter(s=>s.pv>0&&(s.x==null||!mWalk(m,s.x,s.y)));if(!need.length)return;need.forEach(s=>{s.x=null});const oc=ocupT(null);const B=mBfs(m,m.px,m.py);const op=[];for(let k=0;k<B.d.length;k++)if(B.d[k]>=1&&!oc.has(k))op.push(k);op.sort((a,b)=>B.d[a]-B.d[b]);need.forEach(s=>{const k=op.shift();if(k==null)return;s.x=k%m.w;s.y=(k/m.w)|0;revelar(m,s.x,s.y,1)})}
+function posInv(){const m=G.mapa;if(!C||!C.grid||!m)return;const need=C.inv.filter(s=>s.pv>0&&!s.fora&&(s.x==null||!mWalk(m,s.x,s.y)));if(!need.length)return;need.forEach(s=>{s.x=null});const oc=ocupT(null);const B=mBfs(m,m.px,m.py);const op=[];for(let k=0;k<B.d.length;k++)if(B.d[k]>=1&&!oc.has(k))op.push(k);op.sort((a,b)=>B.d[a]-B.d[b]);need.forEach(s=>{const k=op.shift();if(k==null)return;s.x=k%m.w;s.y=(k/m.w)|0;revelar(m,s.x,s.y,1)})}
 const nSomb=()=>C?C.inv.filter(s=>!s.aliado).length:0;
 const nomeAl=s=>(s.aliado||s.tmp?'':'Sombra ')+s.nome;
-function aliadoAge(s){if(s.pv<=0||!vivos().length)return;const m=G.mapa,grid=C.grid&&m&&s.x!=null;const nm=nomeAl(s);
+function aliadoAge(s){if(s.pv<=0||s.fora||!vivos().length)return;const m=G.mapa,grid=C.grid&&m&&s.x!=null;const nm=nomeAl(s);
 if(s.aliado&&/cura|curand|sacerd|cl[eé]rig|suporte|healer/i.test(s.papel||'')){const p=P();const fr=[{n:'você',pv:p.pv,mx:pvMax(),f:v=>(p.pv=Math.min(pvMax(),p.pv+v))}].concat(C.inv.filter(a=>a.pv>0).map(a=>({n:a.nome,pv:a.pv,mx:a.pvMax,f:v=>(a.pv=Math.min(a.pvMax,a.pv+v))})));fr.sort((a,b)=>a.pv/a.mx-b.pv/b.mx);const t=fr[0];
 if(t.pv/t.mx<.5){const dd=rollD(...s.d);const bb=Math.round(s.b/2);const v=Math.max(1,dd.s+bb);const nv=t.f(v);log('r',`${nm} ${t.n===s.nome?'se cura':'cura '+t.n}: ${dd.t} +${bb} = +${v} PV (${nv}/${t.mx}).`);return}}
+if(s.aliado&&s.pv<=s.pvMax*.2&&grid&&portalAberto(m)){const pe=portalE(m);if(cheb(s.x,s.y,pe[0],pe[1])>1){const mv=moverPara(s,pe[0],pe[1],vel(s),1,true);log('r',`${nm} está muito ferido e recua ${mv.n} quadrado(s) em direção ao portal de saída.`)}if(cheb(s.x,s.y,pe[0],pe[1])<=1){s.fora=1;s.x=null;s.y=null;log('r',`${nm} atravessa o portal de saída e deixa o combate.`)}return}
 const longe=/arque|atirad|besta|mago|feiti|bruxa|xam|sacerd|curand|suporte|lan[cç]ador|arco/i.test((s.papel||'')+' '+s.nome);const alc=longe?8:1;
 let e=alvo();if(grid){const dist=a=>cheb(a.x,a.y,s.x,s.y);if(!e||e.x==null||dist(e)>alc+4)e=vivos().filter(v=>v.x!=null).sort((a,b)=>dist(a)-dist(b))[0]||e;if(!e)return;
 if(dist(e)>alc){const mv=moverPara(s,e.x,e.y,vel(s),alc,true);if(!mv.adj){if(mv.n)log('r',`${nm} avança ${mv.n} quadrado(s) em direção a ${e.nome}.`);return}}}
