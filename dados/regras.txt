@@ -670,15 +670,23 @@ Fim da cena: 4 opções, e pelo menos uma deve ser buscar um trabalho freelancer
 - COMBATE NO MAPA: entram todos os inimigos narrados (até 8) e todos os aliados da cena.
   * O app move as peças e rola os dados; o Mestre narra o que acontece, inclusive as ações dos
     aliados e dos outros NPCs.
-  * Inimigos andam até 4 quadrados por turno até o alvo mais próximo (jogador ou aliado). Um
-    aliado tanque atrai os inimigos próximos. Quem anda e ataca no mesmo turno faz investida
-    (ataque com desvantagem).
+  * VELOCIDADE (quadrados por turno): jogador = 4 + Bônus d20 de AGI. Inimigos e aliados =
+    4 + 1 a cada 2 Ranks acima do E, +1 para elite/chefe, +1 para criaturas e papéis ágeis
+    (feras, insetos, batedores, arqueiros, atacantes), −1 para os pesados (tanques, golens,
+    zumbis, acorrentados). Mínimo 2, máximo 8. A velocidade aparece no detalhe de cada peça.
+  * Inimigos andam até a sua velocidade em direção ao alvo mais próximo (jogador ou aliado) e
+    atacam se chegarem ao lado. Um aliado tanque atrai os inimigos próximos. Quem anda e ataca
+    no mesmo turno faz investida (ataque com desvantagem).
   * Aliados agem depois do turno do jogador: atacam o alvo dele ou o inimigo mais próximo.
     Arqueiros, magos e suportes atacam de até 8 quadrados. Curandeiros curam quem estiver
     abaixo da metade dos PV.
-  * Movimento do jogador = 4 + Bônus d20 de AGI quadrados por turno, com os botões Avançar até
-    o alvo e Recuar. Ninguém fica preso: dá para atravessar aliados e inimigos no caminho, e um
-    inimigo sem caminho salta os obstáculos.
+  * O MOVIMENTO é uma ação separada da Ação Principal (item 9). No turno, o jogador primeiro
+    anda (Movimento › Andar até o alvo ou Recuar, até a sua velocidade) e, se o alvo ficar ao
+    alcance, usa a Ação Principal (ataque, habilidade, Poder Oculto). Ataques corpo a corpo
+    nunca andam sozinhos: sem Movimento antes, o alvo distante fica fora de alcance. Quando o
+    turno começa com o alvo longe, o painel já abre em Movimento.
+  * Ninguém fica preso: dá para atravessar aliados e inimigos no caminho, e um inimigo sem
+    caminho salta os obstáculos.
   * Ação Principal "Aguardar": encerra o turno sem atacar.
   * Abates feitos por aliados valem metade do XP, como os das sombras.
 

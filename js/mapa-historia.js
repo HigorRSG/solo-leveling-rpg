@@ -52,6 +52,9 @@ function moverPara(u,tx,ty,max,alc,salta){const m=G.mapa;alc=alc||1;const B=mBfs
 if(B.d[y*m.w+x]<0){if(!salta)return{n:0,adj:false};let b=null,bd=1e9;for(let k=0;k<B.d.length;k++){if(B.d[k]<1||B.d[k]>3||oc.has(k))continue;if(B.d[k]<bd){bd=B.d[k];b=k}}if(b==null)return{n:0,adj:false};u.x=b%m.w;u.y=(b/m.w)|0;return{n:1,adj:cheb(u.x,u.y,tx,ty)<=alc,salto:1}}
 while(n<max&&cheb(x,y,tx,ty)>alc){let best=null,bd=B.d[y*m.w+x];for(const [nx,ny] of mNb(m,x,y)){const j=ny*m.w+nx;if(B.d[j]<0||(nx===tx&&ny===ty))continue;if(B.d[j]<bd||(best&&B.d[j]===bd&&!oc.has(j)&&oc.has(best[1]*m.w+best[0]))){bd=B.d[j];best=[nx,ny]}}if(!best||bd>=B.d[y*m.w+x])break;x=best[0];y=best[1];n++;if(!oc.has(y*m.w+x))lf=[x,y,n]}
 u.x=lf[0];u.y=lf[1];return{n:lf[2],adj:cheb(u.x,u.y,tx,ty)<=alc}}
+/* Velocidade (quadrados por turno) de inimigos e aliados; o jogador usa movMax() = 4 + bônus de AGI. */
+function vel(u){let v=4+Math.floor(Math.max(0,ri(u.rank))/2);const n=((u.papel||'')+' '+u.nome).toLowerCase();
+if(u.tipo==='elite'||u.tipo==='chefe')v++;if(/lobo|c[aã]o|fera|hiena|aranha|inseto|vespa|assassin|batedor|ladr|arque|atirad|atacante/.test(n))v++;if(/tanque|escudo|golem|zumbi|acorrent|lento|gigante|ogro/.test(n))v--;return Math.max(2,Math.min(8,v))}
 function posInv(){const m=G.mapa;if(!C||!C.grid||!m)return;const need=C.inv.filter(s=>s.pv>0&&(s.x==null||!mWalk(m,s.x,s.y)));if(!need.length)return;need.forEach(s=>{s.x=null});const oc=ocupT(null);const B=mBfs(m,m.px,m.py);const op=[];for(let k=0;k<B.d.length;k++)if(B.d[k]>=1&&!oc.has(k))op.push(k);op.sort((a,b)=>B.d[a]-B.d[b]);need.forEach(s=>{const k=op.shift();if(k==null)return;s.x=k%m.w;s.y=(k/m.w)|0;revelar(m,s.x,s.y,1)})}
 const nSomb=()=>C?C.inv.filter(s=>!s.aliado).length:0;
 const nomeAl=s=>(s.aliado||s.tmp?'':'Sombra ')+s.nome;
@@ -60,7 +63,7 @@ if(s.aliado&&/cura|curand|sacerd|cl[eé]rig|suporte|healer/i.test(s.papel||'')){
 if(t.pv/t.mx<.5){const dd=rollD(...s.d);const bb=Math.round(s.b/2);const v=Math.max(1,dd.s+bb);const nv=t.f(v);log('r',`${nm} ${t.n===s.nome?'se cura':'cura '+t.n}: ${dd.t} +${bb} = +${v} PV (${nv}/${t.mx}).`);return}}
 const longe=/arque|atirad|besta|mago|feiti|bruxa|xam|sacerd|curand|suporte|lan[cç]ador|arco/i.test((s.papel||'')+' '+s.nome);const alc=longe?8:1;
 let e=alvo();if(grid){const dist=a=>cheb(a.x,a.y,s.x,s.y);if(!e||e.x==null||dist(e)>alc+4)e=vivos().filter(v=>v.x!=null).sort((a,b)=>dist(a)-dist(b))[0]||e;if(!e)return;
-if(dist(e)>alc){const mv=moverPara(s,e.x,e.y,4,alc,true);if(!mv.adj){if(mv.n)log('r',`${nm} avança ${mv.n} quadrado(s) em direção a ${e.nome}.`);return}}}
+if(dist(e)>alc){const mv=moverPara(s,e.x,e.y,vel(s),alc,true);if(!mv.adj){if(mv.n)log('r',`${nm} avança ${mv.n} quadrado(s) em direção a ${e.nome}.`);return}}}
 if(!e)return;const r=d20();const tot=r.v+s.atk+(s.pat||0);const hit=r.v!==1&&(r.v===20||tot>=e.def);
 if(hit){const dd=rollD(...s.d);const fin=Math.max(1,dd.s+s.b-e.rd);e.pv=Math.max(0,e.pv-fin);log('r',`${nm}${longe?' (à distância)':''} vs ${e.nome}: ${r.t} +${s.atk+(s.pat||0)} = ${tot} → acerta, ${fin} de dano. ${e.nome}: ${e.pv}/${e.pvMax}`);
 if(e.pv<=0){e.killer=s.aliado?'a':s.tmp?'p':'s';s.kills=(s.kills||0)+1;if(!s.tmp&&!s.aliado&&s.kills%10===0&&s.pat<5){s.pat++;s.patente=PAT[s.pat];s.pvMax=Math.round(s.pvMax*1.1);sys('[SISTEMA] '+s.nome+' subiu para '+s.patente)}}}
@@ -69,9 +72,8 @@ function atkAliado(e,s,carga){const r=d20(carga?-1:0);const tot=r.v+e.atk;const 
 if(r.v!==1&&(r.v===20||tot>=s.def)){const dd=rollD(...e.d);const fin=Math.max(1,dd.s+e.b-s.rd);s.pv=Math.max(0,s.pv-fin);log('r',`${e.nome} ${carga?'avança e ':''}ataca ${nm}: ${r.t} +${e.atk} = ${tot} → ${fin} de dano (${s.pv}/${s.pvMax})${s.pv<=0?(s.aliado?'. '+s.nome+' cai!':s.tmp?'. A invocação se desfaz.':'. A sombra se desfaz (volta após descanso curto).'):''}`)}
 else log('r',`${e.nome} ${carga?'avança e ':''}ataca ${nm}: ${r.t} → erra`)}
 function passosAte(e){const m=G.mapa;if(!m||!e||e.x==null)return-1;if(cheb(m.px,m.py,e.x,e.y)<=1)return 0;const B=mBfs(m,m.px,m.py,ocupT({_p:1}));let r=-1;for(let k=0;k<B.d.length;k++){const v=B.d[k];if(v>0&&(r<0||v<r)&&cheb(k%m.w,(k/m.w)|0,e.x,e.y)<=1)r=v}return r}
-/* quantos quadrados o jogador anda sozinho para ficar ao lado do alvo neste turno (0 = não precisa ou não dá) */
+/* quantos quadrados o jogador precisa andar para ficar ao lado do alvo, se couber no movimento deste turno (0 = não precisa ou não dá) */
 function aproxN(){if(!C||!C.grid||!G.mapa||sobre()||!(C.movRest>0))return 0;const n=passosAte(alvo());return n>0&&n<=C.movRest?n:0}
-function autoAprox(){const n=aproxN();if(!n)return;const e=alvo();const mv=avancarJog(e);revelar(G.mapa);C.movRest-=mv.n;if(mv.n)log('r',`Movimento: você avança ${mv.n} quadrado(s) até ${e.nome}.`)}
 function avancarJog(e){const m=G.mapa;const B=mBfs(m,m.px,m.py,ocupT({_p:1})),Bt=mBfs(m,e.x,e.y);const sc=k=>cheb(k%m.w,(k/m.w)|0,e.x,e.y)<=1?0:Bt.d[k]>=0?Bt.d[k]:999;let best=null,bs=sc(m.py*m.w+m.px),bd=0;
 for(let k=0;k<B.d.length;k++){const dd=B.d[k];if(dd<1||dd>C.movRest)continue;const v=sc(k);if(v<bs||(v===bs&&best!=null&&dd<bd)){bs=v;best=k;bd=dd}}
 if(best==null)return{n:0,adj:cheb(m.px,m.py,e.x,e.y)<=1};m.px=best%m.w;m.py=(best/m.w)|0;return{n:bd,adj:cheb(m.px,m.py,e.x,e.y)<=1}}
