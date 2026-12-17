@@ -416,6 +416,15 @@ Ganchos em aberto:
 COMANDO DE RETOMADA: "Retomar campanha Solo Leveling RPG v2.1 a partir deste Arquivo de
 Memória, na cena: ____."
 ---------------------------------------------
+- MEMÓRIA DE LONGO PRAZO NO APP (automática, em toda jogada o Mestre recebe tudo isto):
+  * Histórico recente: as 14 últimas mensagens completas.
+  * Diário do caçador: resumo do arco atual (até 260 palavras), reescrito a cada ~12 jogadas.
+  * Crônica: a cada reescrita do diário, um capítulo curto (até 45 palavras) do que saiu da
+    memória recente. Forma a linha do tempo da campanha (até 30 capítulos).
+  * Códice (nunca resumido): NPCs com quem é, relação e situação (até 40, os mais recentes);
+    ganchos em aberto (promessas, dívidas, convites, ameaças, mistérios), que só saem quando
+    resolvidos; e fatos permanentes (mortes, segredos, inimigos jurados, títulos).
+  * O Mestre mantém o códice atualizado com efeitos.npcs e efeitos.ganchos a cada jogada.
 
 [23. ORIGEM, FAMILIA E MUNDO (GERADO A CADA NOVA AVENTURA)]
 O Mestre pergunta ao jogador:
