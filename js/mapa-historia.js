@@ -68,7 +68,11 @@ else log('r',`${nm} vs ${e.nome}: ${r.t} → erra`)}
 function atkAliado(e,s,carga){const r=d20(carga?-1:0);const tot=r.v+e.atk;const nm=nomeAl(s);
 if(r.v!==1&&(r.v===20||tot>=s.def)){const dd=rollD(...e.d);const fin=Math.max(1,dd.s+e.b-s.rd);s.pv=Math.max(0,s.pv-fin);log('r',`${e.nome} ${carga?'avança e ':''}ataca ${nm}: ${r.t} +${e.atk} = ${tot} → ${fin} de dano (${s.pv}/${s.pvMax})${s.pv<=0?(s.aliado?'. '+s.nome+' cai!':s.tmp?'. A invocação se desfaz.':'. A sombra se desfaz (volta após descanso curto).'):''}`)}
 else log('r',`${e.nome} ${carga?'avança e ':''}ataca ${nm}: ${r.t} → erra`)}
-function avancarJog(e){const m=G.mapa;const B=mBfs(m,m.px,m.py,ocupT({_p:1})),Bt=mBfs(m,e.x,e.y);const sc=k=>Bt.d[k]>=0?Bt.d[k]:999;let best=null,bs=sc(m.py*m.w+m.px),bd=0;
+function passosAte(e){const m=G.mapa;if(!m||!e||e.x==null)return-1;if(cheb(m.px,m.py,e.x,e.y)<=1)return 0;const B=mBfs(m,m.px,m.py,ocupT({_p:1}));let r=-1;for(let k=0;k<B.d.length;k++){const v=B.d[k];if(v>0&&(r<0||v<r)&&cheb(k%m.w,(k/m.w)|0,e.x,e.y)<=1)r=v}return r}
+/* quantos quadrados o jogador anda sozinho para ficar ao lado do alvo neste turno (0 = não precisa ou não dá) */
+function aproxN(){if(!C||!C.grid||!G.mapa||sobre()||!(C.movRest>0))return 0;const n=passosAte(alvo());return n>0&&n<=C.movRest?n:0}
+function autoAprox(){const n=aproxN();if(!n)return;const e=alvo();const mv=avancarJog(e);revelar(G.mapa);C.movRest-=mv.n;if(mv.n)log('r',`Movimento: você avança ${mv.n} quadrado(s) até ${e.nome}.`)}
+function avancarJog(e){const m=G.mapa;const B=mBfs(m,m.px,m.py,ocupT({_p:1})),Bt=mBfs(m,e.x,e.y);const sc=k=>cheb(k%m.w,(k/m.w)|0,e.x,e.y)<=1?0:Bt.d[k]>=0?Bt.d[k]:999;let best=null,bs=sc(m.py*m.w+m.px),bd=0;
 for(let k=0;k<B.d.length;k++){const dd=B.d[k];if(dd<1||dd>C.movRest)continue;const v=sc(k);if(v<bs||(v===bs&&best!=null&&dd<bd)){bs=v;best=k;bd=dd}}
 if(best==null)return{n:0,adj:cheb(m.px,m.py,e.x,e.y)<=1};m.px=best%m.w;m.py=(best/m.w)|0;return{n:bd,adj:cheb(m.px,m.py,e.x,e.y)<=1}}
 function recuar(){const m=G.mapa;const B=mBfs(m,m.px,m.py,ocupT({_p:1}));const en=vivos().filter(e=>e.x!=null);if(!en.length)return;const md=(x,y)=>Math.min(...en.map(e=>cheb(e.x,e.y,x,y)));let best=null,bs=-1,bd=0;
