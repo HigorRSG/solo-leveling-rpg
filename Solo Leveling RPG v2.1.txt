@@ -14,7 +14,7 @@ SOLO LEVELING RPG - ARQUIVO BASE COMPLETO v2.1
 - d20: dado de 20 faces. "2d8" = rolar dois dados de 8 faces e somar.
 - CD (Classe de Dificuldade): número que a rolagem precisa IGUALAR OU SUPERAR para ter sucesso.
   Ex.: Teste de PER CD 15 → d20 (11) + 2 (PER) + 1 (Maestria) = 14 → FALHA (faltou 1).
-- DEF: a "CD" dos ataques. O ataque acerta se igualar ou superar a DEF do alvo.
+- ESQ (Esquiva): a "CD" dos ataques. O ataque acerta se igualar ou superar a ESQ do alvo.
 - PV / MP: Pontos de Vida / Pontos de Mana.
 - RD: Redução de Dano, subtraída do dano de cada golpe recebido.
 - Vantagem / Desvantagem: rola 2d20 e fica com o maior / menor.
@@ -31,13 +31,13 @@ SOLO LEVELING RPG - ARQUIVO BASE COMPLETO v2.1
 - Janelas curtas do Sistema para imersão, sem poluir a narrativa:
   [SISTEMA] [ALERTA] [MISSÃO] [NOVA HABILIDADE] [NOVA PASSIVA] [SUBIDA DE NÍVEL] [SUBIDA DE RANK]
 - TRANSPARÊNCIA DE DADOS: toda rolagem é mostrada com a conta completa. Exemplo:
-  🎲 Ataque: d20 (14) + 7 (AGI) + 3 (Maestria) = 24 vs DEF 20 → ACERTO
+  🎲 Ataque: d20 (14) + 7 (AGI) + 3 (Maestria) = 24 vs ESQ 20 → ACERTO
   🎲 Dano: 2d8 (5+6=11) + 14 (AGI) = 25 − 11 (RD) = 14 de dano
 - Ao fim de cada combate, mostrar PV, MP, XP atual / XP necessário e pontos livres.
 
 [2. ATRIBUTOS OFICIAIS (5 ATRIBUTOS)]
 1. FOR (Força): impacto físico, armas pesadas, carga, bloqueio e força bruta.
-2. AGI (Agilidade): velocidade, esquiva (DEF), reflexos, adagas/armas leves, armas à distância (arcos,
+2. AGI (Agilidade): velocidade, esquiva (ESQ, metade do bônus), reflexos, adagas/armas leves, armas à distância (arcos,
    bestas, arremesso), furtividade e iniciativa. Atributo principal do Assassino e do Arqueiro.
 3. VIT (Vitalidade): PV, redução de dano (RD), fôlego, resistência a veneno/doença e estado crítico.
 4. INT (Inteligência): MP, potência e acerto mágico/necromântico, leitura de mana, vontade,
@@ -131,29 +131,30 @@ Soma Total = FOR + AGI + VIT + INT + PER
 6. Gerar 1 Habilidade Ativa e 1 Passiva iniciais, a Árvore de Evolução de Classe (ver 14),
    despertar o Poder Oculto (item 28) e abrir a cena inicial com 4 opções.
 
-[7. PV, MP, VIGOR, DEF E RD]
+[7. PV, MP, VIGOR, ESQ (ESQUIVA) E RD]
 - PV Máximo = PV Base + (VIT × 2) + (Nível × 3)
 - MP Máximo = MP Base + (INT × 2) + (Nível × 3)
 - Regeneração de Mana em combate: + Bônus d20 de INT por rodada (mínimo 1).
 - Vigor Máximo (só quem tem Lutador, Tanque, Assassino ou Arqueiro) = Vigor Base + (atributo do Vigor × 2) + (Nível × 3).
   Atributo do Vigor: Tanque VIT | Lutador FOR | Assassino AGI | Arqueiro AGI (classe dupla física: o maior). Ver item 13.
-- DEF (Defesa/Esquiva) = 10 + Bônus d20 de AGI + DEF da Armadura
+- ESQ (Esquiva) = 10 + Maestria do Rank + METADE do Bônus d20 de AGI (arredondar para baixo)
+  (−1 com armadura pesada). A armadura NÃO soma na ESQ: ela protege reduzindo o dano.
 - RD (Redução de Dano) = Bônus d20 de VIT + RD da Armadura
   (um golpe que acertou sempre causa no mínimo 1 de dano)
 
-Armaduras por grau (DEF / RD):
-  Grau | Pano    | Leve (couro) | Média (malha) | Pesada/placa (requer FOR no teto do Rank −5; −1 DEF extra)
-  E    | +2 / +0 | +1 / +0      | +0 / +1       | +0 / +2
-  D    | +3 / +0 | +2 / +1      | +1 / +2       | +1 / +4
-  C    | +4 / +1 | +3 / +2      | +2 / +4       | +2 / +6
-  B    | +5 / +1 | +4 / +3      | +3 / +6       | +3 / +8
-  A    | +6 / +2 | +5 / +4      | +4 / +8       | +4 / +10
-  S    | +7 / +3 | +6 / +5      | +5 / +10      | +5 / +12
-  Pano: a mais leve e a mais fácil de esquivar (maior DEF), mas quase não reduz dano.
-  Couro: equilíbrio, voltado para Percepção.
+Armaduras por grau (RD da armadura):
+  Grau | Pano | Leve (couro) | Média (malha) | Pesada/placa (requer FOR no teto do Rank −5; −1 ESQ)
+  E    | +0   | +1           | +2            | +3
+  D    | +1   | +2           | +4            | +6
+  C    | +1   | +3           | +6            | +9
+  B    | +2   | +4           | +8            | +12
+  A    | +3   | +6           | +11           | +15
+  S    | +4   | +8           | +14           | +18
+  Pano e couro: protegem pouco, mas não atrapalham e têm bônus de conjunto de magia e agilidade.
+  Placa: a maior proteção, com −1 na ESQ.
 
 Exemplo Nv.1 (Mago + Assassino, AGI 16, INT 16, VIT 12, armadura leve E):
-  PV = 11 + 24 + 3 = 38 | MP = 12 + 32 + 3 = 47 | DEF = 10 + 2 + 1 = 13 | RD = 0 + 0 = 0
+  PV = 11 + 24 + 3 = 38 | MP = 12 + 32 + 3 = 47 | ESQ = 10 + 1 + 1 = 12 | RD = 0 + 1 = 1
 
 [8. ARMAS E DADO DE RANK]
 Dado da arma = grau da arma. Dado de Rank (para habilidades) = Rank do Sistema do usuário.
@@ -175,7 +176,7 @@ Atributo por tipo de arma:
 - Distância (arcos, bestas, armas de arremesso): AGI.
 - Cajado/Foco: INT (aumenta habilidades mágicas em +1 dado do tipo do Dado de Rank, ou dá +1
   no ataque mágico, conforme o item).
-- Usar arma ou armadura de grau ACIMA do Rank do Sistema: −2 no ataque/DEF e efeitos especiais
+- Usar arma ou armadura de grau ACIMA do Rank do Sistema: −2 no ataque (arma) ou na RD (armadura) e efeitos especiais
   do item ficam bloqueados.
 
 [9. ECONOMIA DE ACOES (POR TURNO)]
@@ -184,7 +185,7 @@ Atributo por tipo de arma:
 - 1 Ação Rápida: trocar entre as armas da Classe Dupla, beber poção, comandar todas as sombras,
   invocar 1 sombra, usar habilidade marcada como "Rápida".
 - 1 Reação (por rodada, fora do seu turno):
-  * Esquiva Ativa: +2 DEF contra um ataque (declarar antes da rolagem do inimigo).
+  * Esquiva Ativa: +2 ESQ contra um ataque (declarar antes da rolagem do inimigo).
   * Bloqueio: soma o Bônus d20 de FOR à RD contra um golpe.
   * Contra-ataque: só com habilidade/passiva que permita.
   * Golpe de alcance (lança): quando um inimigo avança até você, ataque antes que ele chegue.
@@ -200,8 +201,8 @@ Atributo por tipo de arma:
 [10. ROLAGENS E COMBATE]
 - Iniciativa: d20 + Bônus d20 de AGI. Empate: maior AGI; persistindo, o jogador age primeiro.
 - Todos que estão na área entram na ordem de iniciativa: jogador, inimigos, aliados (NPCs do grupo), sombras e invocações. Inimigos, aliados, sombras e invocações rolam d20 + índice do Rank (E=0, D=1, C=2…). Cada um age na própria vez. Quem entra no meio da luta rola iniciativa e ganha o seu lugar na ordem.
-- Ataque físico: d20 + Bônus d20 do atributo da arma + Maestria vs DEF do alvo.
-- Ataque mágico direto: d20 + Bônus d20 de INT + Maestria vs DEF do alvo.
+- Ataque físico: d20 + Bônus d20 do atributo da arma + Maestria vs ESQ do alvo.
+- Ataque mágico direto: d20 + Bônus d20 de INT + Maestria vs ESQ do alvo.
 - Magia em área/controle: o alvo faz Teste de Resistência
   (d20 + bônus de AGI, VIT ou INT conforme o efeito + Maestria dele)
   vs CD da Habilidade = 10 + Bônus d20 de INT + Maestria do usuário.
@@ -216,10 +217,10 @@ Atributo por tipo de arma:
 [11. CONDICOES]
 - Medo: desvantagem em ataques; não pode se aproximar da fonte.
 - Atordoado: perde a Ação Principal e a Reação; ataques contra ele têm vantagem.
-- Lento: sem Ação Rápida e −2 DEF.
+- Lento: sem Ação Rápida e −2 ESQ.
 - Sangramento: perde 1 Dado de Rank do causador por rodada (sem RD) até ser tratado.
 - Envenenado: desvantagem em testes; perde metade do Dado de Rank por rodada.
-- Preso/Enraizado: sem Movimento; −2 DEF.
+- Preso/Enraizado: sem Movimento; −2 ESQ.
 - Exposto: o próximo ataque contra ele tem vantagem.
 
 [12. PV ZERO E MORTE]
@@ -238,23 +239,19 @@ DOIS RECURSOS:
 QUAL RECURSO A HABILIDADE GASTA: habilidade de INT (magia, cura, controle de mana) gasta MP; habilidade de
   FOR/AGI/VIT/PER gasta Vigor, se o personagem tiver classe física (sem classe física, gasta MP).
   Classe dupla mágica + física (ex.: Mago + Assassino) tem as duas barras.
-RECUPERAÇÃO DO VIGOR:
-- Começa cheio e volta a encher no fim de cada combate e em qualquer descanso.
-- Em combate: +1 por rodada (fôlego) + ÍMPETO da classe (mín. 2 por gatilho; Bônus d20 do atributo do Vigor):
-  Lutador: cada golpe de arma que acerta (crítico = dobro) e +2 quando leva um golpe.
-  Tanque: cada ataque inimigo contra ele que erra ou que ele bloqueia.
-  Assassino: cada crítico (dobro) e cada abate.
-  Arqueiro: terminar o turno sem gastar movimento (Mira).
+RECUPERAÇÃO DO VIGOR (mesma regra da mana):
+- Regeneração de Vigor em combate: + Bônus d20 do atributo do Vigor por rodada (mínimo 1).
+- Descanso Curto: recupera 30% do Vigor. Descanso Longo / Saída da Masmorra: 100%.
 NPCs, SOMBRAS E MONSTROS: conjuradores (mago, curandeiro, suporte, xamã...) têm MP = 20 × multiplicador do Rank;
   combatentes têm Vigor = 12 × multiplicador (elite ×1,5; chefe ×2,5). Curar custa 6 × mult. TÉCNICA (golpe
-  com o dobro de dados) custa 10 × mult. MP de NPC regenera 2 × mult por rodada; Vigor de NPC, 1 por rodada.
+  com o dobro de dados) custa 10 × mult. MP e Vigor de NPC regeneram 2 × mult por rodada.
 Custo (MP ou Vigor) = Custo Base × Multiplicador do Rank do Sistema (tabela do item 4).
   Tipo                       | Custo Base | Recarga       | Dano típico
   Leve / básica              | 5-10       | nenhuma       | 1 Dado de Rank + Bônus de Dano
   Média / impacto ou controle| 15-25      | 1 rodada      | 2 Dados de Rank + Bônus de Dano
   Alta / técnica forte       | 30-40      | 3 rodadas     | 3 Dados de Rank + Bônus de Dano
   Suprema                    | 50+        | 1 por combate | 4+ Dados de Rank + efeito especial
-- Descanso Curto (~10 min, máx. 2 por masmorra): recupera 30% do MP e 25% do PV máximos e enche o Vigor.
+- Descanso Curto (~10 min, máx. 2 por masmorra): recupera 30% do MP e do Vigor e 25% do PV máximos.
 - Descanso Longo / Saída da Masmorra: recupera 100% do PV, MP e Vigor.
 - Poções (Ação Rápida): grau E-D = 20% | C-B = 30% | A-S = 40% do PV ou MP máximo.
 
@@ -378,8 +375,8 @@ Custo (MP ou Vigor) = Custo Base × Multiplicador do Rank do Sistema (tabela do 
 - Masmorra Dupla: há uma segunda área oculta e muito mais perigosa dentro da primeira.
 
 Fichas de referência (inimigo comum). Elite = PV ×2 e +2 no ataque. Chefe = PV ×5, +3 no ataque,
-+2 DEF e 1 habilidade especial.
-  Rank     | PV  | DEF | Ataque | Dano        | RD | XP
++2 ESQ e 1 habilidade especial.
+  Rank     | PV  | ESQ | Ataque | Dano        | RD | XP
   E        | 30  | 11  | +2     | 1d8 + 2     | 1  | 20
   D        | 45  | 16  | +6     | 2d6 + 8     | 6  | 50
   C        | 60  | 20  | +10    | 2d8 + 14    | 11 | 100
@@ -388,7 +385,7 @@ Fichas de referência (inimigo comum). Elite = PV ×2 e +2 no ataque. Chefe = PV
   S        | 230 | 39  | +29    | 6d10 + 46   | 33 | 800
   Nacional | 320 | 48  | +38    | 8d10 + 60   | 42 | 1.600
 - O Mestre pode variar até 20% para dar personalidade aos monstros, avisando o tipo (ex.:
-  "Orc: mais PV, menos DEF").
+  "Orc: mais PV, menos ESQ").
 - Ritmo esperado entre mesmo Rank: o jogador acerta ~55% e derruba um comum em 4-6 acertos.
 
 [20. TESTES FORA DE COMBATE]
@@ -404,7 +401,7 @@ Fichas de referência (inimigo comum). Elite = PV ×2 e +2 no ataque. Chefe = PV
 2.1 Apresentar o Arsenal Inicial, o jogador escolhe 2 armas e 1 armadura, e mostrar o
    [SISTEMA: EQUIPAMENTO] preenchido (item 24).
 3. Gerar somente 1 Ativa e 1 Passiva iniciais, no formato do item 15.
-4. Calcular PV, MP, DEF, RD e Iniciativa, mostrando as contas.
+4. Calcular PV, MP, ESQ, RD e Iniciativa, mostrando as contas.
 5. Abrir a cena inicial com 4 opções detalhadas e numeradas.
 
 [22. ARQUIVO DE MEMORIA (AO FIM DE CADA SESSAO)]
@@ -422,7 +419,7 @@ Acompanhante da abertura:
 Top 10 Guildas (posição, nome, líder, relação com o jogador):
 Nível: __ | XP: __ / __ | Rank do Sistema: __ | Rank Oficial: __
 Atributos: FOR __ | AGI __ | VIT __ | INT __ | PER __ | Soma __ | Pontos Livres __
-PV: __ / __ | MP: __ / __ | DEF __ | RD __ | Iniciativa +__
+PV: __ / __ | MP: __ / __ | ESQ __ | RD __ | Iniciativa +__
 Habilidades Ativas: (formato do item 15, com aprimoramentos)
 Passivas:
 Árvore de Evolução:
@@ -511,14 +508,14 @@ Depois o Mestre gera tudo abaixo automaticamente, mostrando as rolagens.
   Arma Principal | Arma Secundária (2ª arma da Classe Dupla, escudo ou foco)
   Cabeça | Peitoral | Mãos | Pés
   Colar (1) | Anéis (2)
-- O PEITORAL define a DEF e a RD da armadura (tabela do item 7).
+- O PEITORAL define a RD da armadura (tabela do item 7).
 - Cabeça, Mãos e Pés do MESMO conjunto ativam o Bônus de Conjunto (4 peças).
 - Colar e Anéis dão efeitos pequenos e específicos. Começam vazios: só vêm de drops,
   missões ou da Loja do Sistema.
 - Trocar entre Arma Principal e Secundária = Ação Rápida (item 9).
 
 24.2 GRAU E QUALIDADE
-- GRAU (E, D, C, B, A, S): define o dado da arma (item 8) e a DEF/RD da armadura (item 7).
+- GRAU (E, D, C, B, A, S): define o dado da arma (item 8) e a RD da armadura (item 7).
 - QUALIDADE: define quantos efeitos especiais o item tem.
     Comum    = nenhum efeito
     Incomum  = 1 efeito leve
@@ -527,7 +524,7 @@ Depois o Mestre gera tudo abaixo automaticamente, mostrando as rolagens.
     Lendário = item único, ligado à história (no máximo 1 por Rank)
 - Efeito leve: +1 em um tipo de teste, +1 de iniciativa, Sangramento no crítico etc.
 - Efeito forte: +1 no ataque, +1 Dado de Rank em um tipo de dano, resistência a uma condição etc.
-- Equipamento de grau acima do Rank do Sistema: −2 no ataque/DEF e efeitos bloqueados (item 8).
+- Equipamento de grau acima do Rank do Sistema: −2 no ataque (arma) ou na RD (armadura) e efeitos bloqueados (item 8).
 
 24.3 JANELA DE ITEM (formato obrigatório ao obter ou inspecionar um item)
   ┌─[ITEM OBTIDO]──────────────────────────┐
@@ -544,12 +541,12 @@ Depois o Mestre gera tudo abaixo automaticamente, mostrando as rolagens.
   ┌─[SISTEMA: EQUIPAMENTO]─────────────────────────────┐
   │ Arma Principal : nome (grau/qualidade) dado + atr.  │
   │ Arma Secundária: nome (grau/qualidade) dado + atr.  │
-  │ Cabeça  : ___     Peitoral: ___ (DEF +_ / RD +_)    │
+  │ Cabeça  : ___     Peitoral: ___ (RD +_)           │
   │ Mãos    : ___     Pés     : ___                     │
   │ Colar   : [vazio] Anéis   : [vazio] [vazio]         │
   │ Bônus de Conjunto: ___                              │
   │─────────────────────────────────────────────────────│
-  │ DEF __ | RD __ | Iniciativa +__                     │
+  │ ESQ __ | RD __ | Iniciativa +__                     │
   │ Ataque principal: d20 +__ | Dano: __ + __           │
   │ Ataque secundário: d20 +__ | Dano: __ + __          │
   └─────────────────────────────────────────────────────┘
@@ -577,16 +574,16 @@ O jogador ESCOLHE 2 ARMAS da lista abaixo. Um par de adagas conta como 1 escolha
   12 | Cajado de Aprendiz         | Foco (INT)   | INT       | 1d6*  | +1 no ataque mágico | *golpe físico usa FOR
   13 | Orbe de Mana               | Foco (INT)   | INT       | —     | −1 MP em habilidades Leves (mínimo 1)
   14 | Bastão de Cura             | Foco (INT)   | INT       | 1d6*  | +2 em todas as curas | *golpe físico usa FOR
-  15 | Escudo de Ferro            | Escudo       | FOR       | —     | +1 DEF; Bloqueio soma +2 extra
+  15 | Escudo de Ferro            | Escudo       | FOR       | —     | +1 ESQ; Bloqueio soma +2 extra
 
 24.6 ARMADURA INICIAL (o jogador escolhe 1 conjunto completo de 4 peças)
-  Conjunto                       | Peitoral (DEF/RD) | Bônus de Conjunto (4 peças)
-  Pano de Novato (Pano)          | +2 / +0           | +2 na Iniciativa; se uma das classes for Mago
+  Conjunto                       | Peitoral (RD)     | Bônus de Conjunto (4 peças)
+  Pano de Novato (Pano)          | +0                | +2 na Iniciativa; se uma das classes for Mago
                                  |                   | ou Curandeiro: +1 no ataque mágico
-  Couro de Novato (Leve)         | +1 / +0           | +1 em ataques à distância e em testes
+  Couro de Novato (Leve)         | +1                | +1 em ataques à distância e em testes
                                  |                   | de Percepção
-  Malha de Novato (Média)        | +0 / +1           | +1 em Testes de Resistência de VIT
-  Placa de Novato (Pesada)       | +0 / +2 (−1 DEF)  | Não pode ser empurrado nem derrubado
+  Malha de Novato (Média)        | +2                | +1 em Testes de Resistência de VIT
+  Placa de Novato (Pesada)       | +3 (−1 ESQ)       | Não pode ser empurrado nem derrubado
                                  | Requer FOR 13     |
 
 24.7 BOLSA INICIAL
@@ -655,7 +652,7 @@ Fim da cena: 4 opções, e pelo menos uma deve ser buscar um trabalho freelancer
 - Peso: cristal E 1 | D 1,5 | C 2 | B 3 | A 4 | S 5 | Nacional 6; poção 0,5; Kit do Caçador 3;
   licença 0; arma 3 (pesada 6, foco 2); peitoral pano 2 | couro 4 | malha 8 | placa 12;
   cabeça/mãos/pés 1,5; colar e anel 0,2; outros itens 0,5. Itens equipados não contam.
-- Acima da carga máxima: SOBRECARREGADO (−2 DEF, −2 Iniciativa e sem Movimento em combate).
+- Acima da carga máxima: SOBRECARREGADO (−2 ESQ, −2 Iniciativa e sem Movimento em combate).
 - Acima de 150% da carga máxima nada novo entra: o item fica para trás.
 - O jogador pode descartar itens a qualquer momento fora de combate.
 
@@ -669,9 +666,9 @@ Fim da cena: 4 opções, e pelo menos uma deve ser buscar um trabalho freelancer
   extração de almas ou o título Monarca.
 - Tipos de poder (o Mestre escolhe o que combina com o personagem):
   * Golpe oculto (dano): ataque d20 + bônus do atributo do poder + Maestria + Especialização
-    contra a DEF de um alvo, de qualquer distância. Dano = Dados do Poder + Bônus de Dano.
+    contra a ESQ de um alvo, de qualquer distância. Dano = Dados do Poder + Bônus de Dano.
   * Restauração (cura): recupera Dados do Poder + Bônus de Dano do atributo e remove o Medo.
-  * Forma despertada (buff): +2 nos ataques e na DEF por 3 rodadas (+3 no Rank B, +4 no Rank S).
+  * Forma despertada (buff): +2 nos ataques e na ESQ por 3 rodadas (+3 no Rank B, +4 no Rank S).
   * Domínio (controle): todos os inimigos testam contra CD = 10 + bônus do atributo + Maestria
     + Especialização; quem falha fica Atordoado.
   * Invocação: convoca aliados temporários de outra natureza (espíritos, feras, golens...), com

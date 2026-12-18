@@ -1,4 +1,4 @@
-/* Estado global e cálculos da ficha (bônus, PV, MP, DEF, RD, dados) */
+/* Estado global e cálculos da ficha (bônus, PV, MP, ESQ, RD, dados) */
 let G=null,slot=0,db=null,uid=null,sample=null,dl=null,busy=false,tab='jogo',C=null,saveT=null,cota=0;
 const bonus=a=>Math.max(-1,Math.floor((a-10)/3));
 const dmgB=a=>Math.max(0,bonus(a)*2);
@@ -19,12 +19,14 @@ const recurso=h=>(h&&h.atributo!=='INT'&&fisicas().length)?'vg':'mp';
 const recNome=h=>recurso(h)==='vg'?'Vigor':'MP';
 const recTem=h=>recurso(h)==='vg'?(vgOk(),P().vg):P().mp;
 function recGasta(h,c){const p=P();if(recurso(h)==='vg')p.vg=Math.max(0,p.vg-c);else p.mp-=c}
-function ganhaVG(v,motivo){const p=P();if(!(v>0)||!vgOk())return'';const a=p.vg;p.vg=Math.min(vgMax(),p.vg+v);return p.vg>a?` (+${p.vg-a} Vigor: ${motivo})`:''}
-const impV=c=>Math.max(2,bonus(at(VG[c][1])));
-const temC=c=>P().classes.includes(c);
-const armor=()=>{const a=P().peito;const v=ARM[a.grau][a.peso];let df=v[0]-(a.peso==='pesada'?1:0);if(ri(a.grau)>ri(P().rank))df-=2;return{df,rd:v[1]}};
+function ganhaVG(v,motivo){const p=P();if(!(v>0)||!vgOk())return'';const a=p.vg;p.vg=Math.min(vgMax(),p.vg+v);return p.vg>a&&motivo?` (+${p.vg-a} Vigor: ${motivo})`:''}
+const vgAttr=()=>fisicas().map(c=>VG[c][1]).reduce((a,b)=>at(b)>at(a)?b:a);
+const regenVG=()=>Math.max(1,bonus(at(vgAttr())));
+/* Armadura só dá RD (18/12). Placa: −1 na ESQ. Grau acima do Rank: −2 na RD. */
+const armor=()=>{const a=P().peito;const v=(ARM[a.grau]||ARM.E)[a.peso]||[0,0];let rd=v[1];if(ri(a.grau)>ri(P().rank))rd=Math.max(0,rd-2);return{df:a.peso==='pesada'?-1:0,rd}};
 const hasW=f=>P().armas.some(w=>w&&w[f]);
-const DEF=()=>10+bonus(at('AGI'))+armor().df+(hasW('defb')?1:0)+(C&&C.esq?2:0)+(C&&C.ocB?C.ocBv||2:0)-(sobre()?2:0);
+/* ESQ (Esquiva): 10 + Maestria + metade do bônus de AGI. A função continua chamada DEF no código. */
+const DEF=()=>10+M()+Math.floor(bonus(at('AGI'))/2)+armor().df+(hasW('defb')?1:0)+(C&&C.esq?2:0)+(C&&C.ocB?C.ocBv||2:0)-(sobre()?2:0);
 const RD=()=>Math.max(0,bonus(at('VIT')))+armor().rd;
 const INI=()=>bonus(at('AGI'))+(P().peito.peso==='pano'&&P().conjunto?2:0)-(sobre()?2:0);
 const critMin=()=>{const p=at('PER');return p>=85?17:p>=51?18:p>=26?19:20};

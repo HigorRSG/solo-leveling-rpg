@@ -64,7 +64,7 @@ const nomeAl=s=>(s.aliado||s.tmp?'':'Sombra ')+s.nome;
 /* Recursos dos NPCs (item 13): conjuradores usam MP; combatentes usam Vigor. Técnica = golpe com o dobro de dados. */
 const npcCaster=u=>/cura|curand|sacerd|cl[eé]rig|suporte|healer|mago|feiti|bruxa|xam|necro|lich/i.test((u.papel||'')+' '+u.nome);
 function npcMana(u,full){if(!u)return u;const mu=(R[u.rank]||R.E).mult,tm=u.tipo==='chefe'?2.5:u.tipo==='elite'?1.5:1;u.rec=npcCaster(u)?'mp':'vg';u.enMax=Math.round((u.rec==='mp'?20:12)*mu*tm);if(full||u.en==null)u.en=u.enMax;return u}
-function npcRegen(u){if(u.enMax==null)npcMana(u,1);const mu=(R[u.rank]||R.E).mult;u.en=Math.min(u.enMax,u.en+(u.rec==='mp'?Math.max(1,Math.round(2*mu)):1))}
+function npcRegen(u){if(u.enMax==null)npcMana(u,1);const mu=(R[u.rank]||R.E).mult;u.en=Math.min(u.enMax,u.en+Math.max(1,Math.round(2*mu)))}
 const recN=u=>u.rec==='mp'?'MP':'Vigor';
 function npcTec(u){if(u.enMax==null)npcMana(u,1);const c=Math.round(10*(R[u.rank]||R.E).mult);if(u.en>=c&&Math.random()<.35){u.en-=c;return`TÉCNICA (−${c} ${recN(u)}): `}return''}
 function aliadoAge(s){if(s.pv<=0||s.fora||!vivos().length)return;const m=G.mapa,grid=C.grid&&m&&s.x!=null;const nm=nomeAl(s);
