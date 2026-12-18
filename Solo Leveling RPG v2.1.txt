@@ -329,6 +329,8 @@ Custo (MP ou Vigor) = Custo Base × Multiplicador do Rank do Sistema (tabela do 
   * Evento único (opcional): Monarca das Sombras
 
 [17. EXTRACAO E GESTAO DE SOMBRAS]
+- No app: depois de uma vitória aparecem os botões de extração. Se a extração for feita pela história, o Mestre
+  pede o teste de INT e, no sucesso, envia efeitos.sombra; só assim a sombra entra na aba Poder Oculto.
 - Só pode extrair quem tiver o Poder Oculto "Herança do Monarca das Sombras", exclusivo da
   combinação Assassino + Mago (item 28).
 - Alvo: inimigo derrotado cuja essência ainda não se dissipou (em geral minutos a poucas horas).
