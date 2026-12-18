@@ -196,6 +196,7 @@ Atributo por tipo de arma:
 
 [10. ROLAGENS E COMBATE]
 - Iniciativa: d20 + Bônus d20 de AGI. Empate: maior AGI; persistindo, o jogador age primeiro.
+- Todos que estão na área entram na ordem de iniciativa: jogador, inimigos, aliados (NPCs do grupo), sombras e invocações. Inimigos, aliados, sombras e invocações rolam d20 + índice do Rank (E=0, D=1, C=2…). Cada um age na própria vez. Quem entra no meio da luta rola iniciativa e ganha o seu lugar na ordem.
 - Ataque físico: d20 + Bônus d20 do atributo da arma + Maestria vs DEF do alvo.
 - Ataque mágico direto: d20 + Bônus d20 de INT + Maestria vs DEF do alvo.
 - Magia em área/controle: o alvo faz Teste de Resistência
