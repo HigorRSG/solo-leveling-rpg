@@ -20,7 +20,7 @@ const ce=(G.cena||[]).filter(c=>c.x!=null);if(ce.length)s+=' Personagens no mapa
 if(C&&C.grid){s+=' COMBATE NO MAPA. Inimigos: '+C.ini.filter(e=>e.pv>0&&e.x!=null).map(e=>e.nome+' '+e.pv+'/'+e.pvMax+' PV, '+ondeTxt(m,e.x,e.y)).join('; ')+'.';const al=C.inv.filter(a=>a.x!=null||a.pv<=0||a.fora);if(al.length)s+=' Aliados: '+al.map(a=>a.nome+(a.fora?' (fugiu ferido pelo portal)':a.pv<=0?' (caído)':' '+a.pv+'/'+a.pvMax+' PV, '+ondeTxt(m,a.x,a.y))).join('; ')+'.'}
 return s}
 /* elenco da cena */
-function cenaSet(arr){const old=(G.cena||[]).slice(),usd=new Set();G.cena=arr.filter(c=>c&&c.nome).slice(0,10).map(c=>{const lado=['aliado','neutro','inimigo'].includes(c.lado)?c.lado:'neutro';const n={nome:String(c.nome).slice(0,40),lado,rank:RK.includes(c.rank)?c.rank:'',papel:String(c.papel||'').slice(0,30),onde:String(c.onde||'').slice(0,20)};
+function cenaSet(arr){const old=(G.cena||[]).slice(),usd=new Set();G.cena=arr.filter(c=>c&&c.nome).slice(0,10).map(c=>{const lado=['aliado','neutro','inimigo'].includes(c.lado)?c.lado:'neutro';const n={nome:String(c.nome).slice(0,40),lado,rank:RK.includes(c.rank)?c.rank:'',papel:String(c.papel||'').slice(0,30),tipo:['elite','chefe'].includes(c.tipo)?c.tipo:['elite','chefe'].includes(c.papel)?c.papel:'',onde:String(c.onde||'').slice(0,20)};
 const i=old.findIndex((o,j)=>!usd.has(j)&&o.nome===n.nome);if(i>=0){usd.add(i);const o=old[i];if(o.x!=null&&o.onde===n.onde&&o.lado===n.lado){n.x=o.x;n.y=o.y}}return n});cenaPos()}
 function cenaReset(){(G.cena||[]).forEach(c=>{c.x=null;c.y=null})}
 function cenaPos(){const m=G.mapa;if(!m||!G.cena||C)return;const oc=new Set([m.py*m.w+m.px]);G.cena.forEach(c=>{if(c.x!=null&&mWalk(m,c.x,c.y)&&!oc.has(c.y*m.w+c.x))oc.add(c.y*m.w+c.x);else c.x=null});
