@@ -16,6 +16,8 @@ const CL={Tanque:[20,5],Lutador:[18,5],Arqueiro:[14,8],Assassino:[12,8],Curandei
 /* VIGOR (item 13): recurso físico das classes de combate. [Vigor Base, atributo principal]. Mago e Curandeiro usam só Mana. */
 const VG={Tanque:[12,'VIT'],Lutador:[12,'FOR'],Arqueiro:[10,'AGI'],Assassino:[10,'AGI']};
 const AT=['FOR','AGI','VIT','INT','PER'];
+/* Armas por classe (18/12): cada classe só usa os tipos dela. Armas da lista W usam o campo cls; armas geradas usam o tipo. */
+const CLW={Tanque:['media','pesada','escudo'],Lutador:['leve','media','pesada','escudo'],Assassino:['leve'],Arqueiro:['distancia','leve'],Mago:['foco'],Curandeiro:['foco']};
 const W=[
 {id:'adagas',nome:'Adagas Gêmeas de Aço',tipo:'leve',attrs:['AGI'],dado:[1,8],par:1,cls:['Assassino'],desc:'Duas Adagas: 2 ataques com −2'},
 {id:'adaga',nome:'Adaga de Caça',tipo:'leve',attrs:['AGI'],dado:[1,8],cls:['Assassino','Arqueiro'],desc:'Pode ser arremessada'},
@@ -28,9 +30,9 @@ const W=[
 {id:'martelo',nome:'Martelo de Guerra',tipo:'pesada',attrs:['FOR'],dado:[1,8],cls:['Lutador','Tanque'],expose:1,desc:'Vantagem no dado; crítico deixa Exposto'},
 {id:'arco',nome:'Arco Curto de Caçador',tipo:'distancia',attrs:['AGI'],dado:[1,8],cls:['Arqueiro'],desc:'Alcance longo'},
 {id:'besta',nome:'Besta Leve',tipo:'distancia',attrs:['AGI'],dado:[1,8],cls:['Arqueiro'],atk:1,desc:'+1 no ataque'},
-{id:'cajado',nome:'Cajado de Aprendiz',tipo:'foco',attrs:['FOR'],dado:[1,6],cls:['Mago','Curandeiro'],magia:1,desc:'+1 no ataque mágico; golpe 1d6 com FOR'},
-{id:'orbe',nome:'Orbe de Mana',tipo:'foco',attrs:[],dado:null,cls:['Mago','Curandeiro'],desconto:1,desc:'−1 MP em habilidades Leves'},
-{id:'bastao',nome:'Bastão de Cura',tipo:'foco',attrs:['FOR'],dado:[1,6],cls:['Curandeiro','Mago'],cura:2,desc:'+2 em todas as curas; golpe 1d6 com FOR'},
+{id:'cajado',nome:'Cajado de Aprendiz',tipo:'foco',attrs:['INT'],dado:[1,6],cls:['Mago','Curandeiro'],magia:1,desc:'+1 no ataque mágico; ataque básico Bola de Energia (INT, 1 MP)'},
+{id:'orbe',nome:'Orbe de Mana',tipo:'foco',attrs:['INT'],dado:null,cls:['Mago','Curandeiro'],desconto:1,desc:'−1 MP em habilidades Leves; ataque básico Pulso de Mana (INT, 1 MP)'},
+{id:'bastao',nome:'Bastão de Cura',tipo:'foco',attrs:['INT'],dado:[1,6],cls:['Curandeiro','Mago'],cura:2,desc:'+2 em todas as curas; ataque básico Raio de Luz (INT, 1 MP)'},
 {id:'escudo',nome:'Escudo de Ferro',tipo:'escudo',attrs:[],dado:null,cls:['Tanque','Lutador'],defb:1,desc:'+1 ESQ'}];
 const ARMS={pano:{nome:'Pano de Novato',bonus:'+2 na Iniciativa; Mago ou Curandeiro: +1 no ataque mágico'},leve:{nome:'Couro de Novato',bonus:'+1 em ataques à distância e em testes de Percepção'},media:{nome:'Malha de Novato',bonus:'+1 em Testes de Resistência de VIT'},pesada:{nome:'Placa de Novato',bonus:'Não pode ser empurrado nem derrubado'}};
 const AB={Leve:{n:1,c:8,cd:0},'Média':{n:2,c:20,cd:1},Alta:{n:3,c:35,cd:3},Suprema:{n:4,c:50,cd:99},'Rápida':{n:1,c:8,cd:0}};

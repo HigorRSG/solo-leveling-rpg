@@ -35,6 +35,7 @@ const RD=()=>Math.max(0,bonus(at('VIT')))+armor().rd;
 const INI=()=>bonus(at('AGI'))+(P().peito.peso==='pano'&&P().conjunto?2:0)-(sobre()?2:0);
 const critMin=()=>{const p=at('PER');return p>=85?17:p>=51?18:p>=26?19:20};
 const money=v=>G.moeda+' '+Math.round(v).toLocaleString('pt-BR');
+function podeUsar(w,cls){cls=cls||P().classes;if(!w)return true;const b=W.find(x=>x.id&&x.id===w.id);if(b)return b.cls.some(c=>cls.includes(c));const t=w.tipo||w.tipoArma||'leve';return cls.some(c=>(CLW[c]||[]).includes(t))}
 const bestAttr=w=>(w.attrs||[]).reduce((b,k)=>!b||at(k)>at(b)?k:b,null);
 const fmtD=(n,f)=>n+'d'+f;
 

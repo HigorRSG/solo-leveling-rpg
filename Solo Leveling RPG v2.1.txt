@@ -127,8 +127,8 @@ Soma Total = FOR + AGI + VIT + INT + PER
      Curandeiro  |   12    |   15    |     —      | INT
      Mago        |   10    |   15    |     —      | INT
    Ex.: Mago + Assassino → PV Base 11 | MP Base 12 | Vigor Base 10 (Vigor só vem das classes físicas)
-5. Equipamento inicial de grau E: o jogador escolhe 2 armas e 1 conjunto de armadura: Pano, Couro, Malha ou Placa (item 24).
-6. Gerar 1 Habilidade Ativa e 1 Passiva iniciais, a Árvore de Evolução de Classe (ver 14),
+5. Equipamento inicial de grau E: o jogador escolhe 2 armas DAS SUAS CLASSES e 1 conjunto de armadura: Pano, Couro, Malha ou Placa (item 24).
+6. Gerar 2 Habilidades Ativas iniciais (UMA ligada a cada arma escolhida) e 1 Passiva, a Árvore de Evolução de Classe (ver 14),
    despertar o Poder Oculto (item 28) e abrir a cena inicial com 4 opções.
 
 [7. PV, MP, VIGOR, ESQ (ESQUIVA) E RD]
@@ -176,13 +176,22 @@ Atributo por tipo de arma:
 - Distância (arcos, bestas, armas de arremesso): AGI.
 - Cajado/Foco: INT (aumenta habilidades mágicas em +1 dado do tipo do Dado de Rank, ou dá +1
   no ataque mágico, conforme o item).
+ARMAS POR CLASSE (cada classe só equipa estes tipos):
+  Tanque: média, pesada e escudo | Lutador: leve, média, pesada e escudo | Assassino: leve
+  Arqueiro: distância e leve | Mago e Curandeiro: foco (cajado, orbe, bastão)
+  Classe dupla: os tipos das duas classes.
+AS DUAS ARMAS FICAM PRONTAS NO COMBATE (não existe troca de arma):
+- Cada arma tem um ATAQUE BÁSICO (Ação Principal) que custa 1 de Vigor (arma física) ou 1 de MP (foco
+  mágico; sem classe física, 1 de MP). Ex.: Cajado → "Bola de Energia" (INT, dado do cajado + Bônus de Dano
+  de INT, à distância); Orbe → "Pulso de Mana"; Bastão → "Raio de Luz"; Arco → "Disparo"; espadas → "Golpe".
+- Nenhuma habilidade exige estar segurando uma arma: basta possuí-la.
 - Usar arma ou armadura de grau ACIMA do Rank do Sistema: −2 no ataque (arma) ou na RD (armadura) e efeitos especiais
   do item ficam bloqueados.
 
 [9. ECONOMIA DE ACOES (POR TURNO)]
 - 1 Ação Principal: atacar, usar habilidade, extrair sombra, ação complexa.
 - 1 Movimento: deslocar-se, levantar, aproximar/afastar.
-- 1 Ação Rápida: trocar entre as armas da Classe Dupla, beber poção, comandar todas as sombras,
+- 1 Ação Rápida: beber poção, comandar todas as sombras,
   invocar 1 sombra, usar habilidade marcada como "Rápida".
 - 1 Reação (por rodada, fora do seu turno):
   * Esquiva Ativa: +2 ESQ contra um ataque (declarar antes da rolagem do inimigo).
@@ -297,7 +306,7 @@ Custo (MP ou Vigor) = Custo Base × Multiplicador do Rank do Sistema (tabela do 
 
 [16. CLASSE UNICA OU DUPLA, ALTERNANCIA E EVOLUCAO]
 - O jogador escolhe 1 classe (Especialista) ou combina 2 classes (Classe Dupla).
-- Classe Dupla: alterna entre as armas das duas classes com uma Ação Rápida. Vantagem:
+- Classe Dupla: usa as armas das duas classes (as duas sempre prontas). Vantagem:
   VERSATILIDADE (Maestria com as armas das duas classes e habilidades das duas vertentes).
 - Classe Única: vantagem de ESPECIALIZAÇÃO, para equilibrar a versatilidade da dupla
   (a dupla nunca recebe penalidade):
@@ -507,14 +516,13 @@ Depois o Mestre gera tudo abaixo automaticamente, mostrando as rolagens.
 [24. PAINEL DE EQUIPAMENTO E ARSENAL INICIAL]
 
 24.1 SLOTS DO PAINEL
-  Arma Principal | Arma Secundária (2ª arma da Classe Dupla, escudo ou foco)
+  Arma 1 | Arma 2 (as duas prontas no combate; só armas das suas classes)
   Cabeça | Peitoral | Mãos | Pés
   Colar (1) | Anéis (2)
 - O PEITORAL define a RD da armadura (tabela do item 7).
 - Cabeça, Mãos e Pés do MESMO conjunto ativam o Bônus de Conjunto (4 peças).
 - Colar e Anéis dão efeitos pequenos e específicos. Começam vazios: só vêm de drops,
   missões ou da Loja do Sistema.
-- Trocar entre Arma Principal e Secundária = Ação Rápida (item 9).
 
 24.2 GRAU E QUALIDADE
 - GRAU (E, D, C, B, A, S): define o dado da arma (item 8) e a RD da armadura (item 7).
@@ -541,8 +549,8 @@ Depois o Mestre gera tudo abaixo automaticamente, mostrando as rolagens.
 
 24.4 PAINEL DO SISTEMA (mostrar no início da aventura e sempre que o jogador pedir)
   ┌─[SISTEMA: EQUIPAMENTO]─────────────────────────────┐
-  │ Arma Principal : nome (grau/qualidade) dado + atr.  │
-  │ Arma Secundária: nome (grau/qualidade) dado + atr.  │
+  │ Arma 1         : nome (grau/qualidade) dado + atr.  │
+  │ Arma 2         : nome (grau/qualidade) dado + atr.  │
   │ Cabeça  : ___     Peitoral: ___ (RD +_)           │
   │ Mãos    : ___     Pés     : ___                     │
   │ Colar   : [vazio] Anéis   : [vazio] [vazio]         │
@@ -573,9 +581,9 @@ O jogador ESCOLHE 2 ARMAS da lista abaixo. Um par de adagas conta como 1 escolha
   9  | Martelo de Guerra          | Pesada       | FOR       | 1d8   | Vantagem no dado; crítico deixa o alvo Exposto
   10 | Arco Curto de Caçador      | Distância    | AGI       | 1d8   | Alcance longo; 20 flechas
   11 | Besta Leve                 | Distância    | AGI       | 1d8   | +1 no ataque; recarregar = Ação Rápida
-  12 | Cajado de Aprendiz         | Foco (INT)   | INT       | 1d6*  | +1 no ataque mágico | *golpe físico usa FOR
-  13 | Orbe de Mana               | Foco (INT)   | INT       | —     | −1 MP em habilidades Leves (mínimo 1)
-  14 | Bastão de Cura             | Foco (INT)   | INT       | 1d6*  | +2 em todas as curas | *golpe físico usa FOR
+  12 | Cajado de Aprendiz         | Foco (INT)   | INT       | 1d6   | +1 no ataque mágico; básico Bola de Energia (INT, 1 MP)
+  13 | Orbe de Mana               | Foco (INT)   | INT       | 1d8   | −1 MP em habilidades Leves (mín. 1); básico Pulso de Mana (INT, 1 MP)
+  14 | Bastão de Cura             | Foco (INT)   | INT       | 1d6   | +2 em todas as curas; básico Raio de Luz (INT, 1 MP)
   15 | Escudo de Ferro            | Escudo       | FOR       | —     | +1 ESQ; Bloqueio soma +2 extra
 
 24.6 ARMADURA INICIAL (o jogador escolhe 1 conjunto completo de 4 peças)

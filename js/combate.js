@@ -20,7 +20,7 @@ function cDes(o){if(!o||!Array.isArray(o.ini)||!o.ini.length)return;const inv=(o
 function alvo(){let e=C.ini[C.alvo];if(!e||e.pv<=0){e=vivos()[0];if(e)C.alvo=e.id}return e}
 function avancar(){while(C&&!C.fim){if(!vivos().length){vitoria();return}if(P().pv<=0){critico();return}
 if(C.pend){renderAll();return}
-sincIni();if(C.pos>=C.ord.length){novaRodada();continue}const a=C.ord[C.pos];if(a.k==='p'){if(!C.turnoIni){C.turnoIni=1;C.used={r:false,m:false};C.movRest=movMax();C.cat=C.grid&&armaAtual().tipo!=='distancia'&&cDist()==='longe'&&C.movRest>0&&!sobre()?'m':'p'}renderAll();return}
+sincIni();if(C.pos>=C.ord.length){novaRodada();continue}const a=C.ord[C.pos];if(a.k==='p'){if(!C.turnoIni){C.turnoIni=1;C.used={r:false,m:false};C.movRest=movMax();C.cat=C.grid&&!temDist()&&cDist()==='longe'&&C.movRest>0&&!sobre()?'m':'p'}renderAll();return}
 if(a.k==='a'){const s=a.s;if(s.pv>0&&!s.fora){posInv();aliadoAge(s);drops()}C.pos++;continue}
 if(a.e.pv>0&&inimigoAge(a.e)){renderAll();return}C.pos++}renderAll()}
 function novaRodada(){const p=P();C.rod++;C.pos=0;C.reac=false;const rg=Math.max(1,bonus(at('INT')));p.mp=Math.min(mpMax(),p.mp+rg);const rv=vgMax()?regenVG():0;ganhaVG(rv,'');C.inv.concat(C.ini).forEach(u=>{if(u.pv>0)npcRegen(u)});for(const k in C.cds)if(C.cds[k]>0&&C.cds[k]<99)C.cds[k]--;if(C.buff)C.buff--;if(C.ocB)C.ocB--;if(C.medo)C.medo--;
@@ -29,16 +29,29 @@ log('r',`— Rodada ${C.rod} — (+${rg} MP de regeneração${rv?' · +'+rv+' Vi
 function atkRoll(bon,alv,mode){const r=d20(mode);const tot=r.v+bon;const cm=critMin();const crit=r.v>=cm;const hit=r.v!==1&&(crit||tot>=alv.def);return{r,tot,crit,hit,n1:r.v===1}}
 function aplicaDano(e,dice,flat,crit,txt){let raw=dice.s+flat;if(crit)raw=Math.floor(raw*1.5);const fin=Math.max(1,raw-e.rd);e.pv=Math.max(0,e.pv-fin);log('r',`${txt}\nDano: ${dice.t} ${sg(flat)}${crit?' ×1,5 (crítico)':''} = ${raw} − ${e.rd} (RD) = ${fin}. ${e.nome}: ${e.pv}/${e.pvMax} PV${e.pv<=0?' · DERROTADO':''}`);if(e.pv<=0)e.killer=e.killer||'p';return fin}
 function modo(e){let m=0;if(C.medo)m--;if(e.cond.expo){m++;e.cond.expo=0}return m>0?1:m<0?-1:0}
-function armaAtual(){const w=P().armas[0];if(w&&w.dado)return w;return{nome:'Ataque desarmado',tipo:'leve',attrs:['FOR'],dado:[1,4],grau:'E',fora:false}}
-const temLanca=()=>{const w=P().armas[0];return !!(w&&(w.id==='lanca'||/lança/i.test(w.nome)))};
+/* 18/12: as duas armas ficam prontas no combate (sem troca). Cada arma tem um ataque básico que custa 1 de Vigor (arma física) ou 1 de MP (foco mágico). */
+const DESARM={nome:'Ataque desarmado',tipo:'leve',attrs:['FOR'],dado:[1,4],grau:'E',fora:false};
+function armaAtual(){const w=P().armas.find(w=>w&&w.dado&&w.tipo!=='foco');return w||DESARM}
+const armasCb=()=>{const l=P().armas.filter(w=>w&&(w.dado||w.tipo==='foco'));return l.length?l:[DESARM]};
+const ehMag=w=>w&&w.tipo==='foco';
+const ehDist=w=>w&&(w.tipo==='distancia'||w.tipo==='foco');
+const temDist=()=>armasCb().some(ehDist);
+const BAS={cajado:'Bola de Energia',orbe:'Pulso de Mana',bastao:'Raio de Luz'};
+function basico(w){const mag=ehMag(w);const nome=w===DESARM?'Soco':mag?(BAS[w.id]||'Disparo de Mana'):w.tipo==='distancia'?'Disparo':'Golpe';const rec=w===DESARM?null:mag||!vgMax()?'mp':'vg';return{nome,rec,custo:rec?1:0,rn:rec==='vg'?'Vigor':'MP'}}
+function basInfo(w){if(!ehMag(w))return wInfo(w);return{k:'INT',ab:magB()+ESP(),db:dmgB(at('INT')),dado:w.dado||R[w.grau||'E'].dado}}
+const lancaW=()=>P().armas.find(w=>w&&(w.id==='lanca'||/lança/i.test(w.nome)));const temLanca=()=>!!lancaW();
 const naPortal=()=>{const m=G.mapa,pe=C&&C.grid&&m&&portalE(m);return!!pe&&!m.seguro&&portalAberto(m)&&cheb(m.px,m.py,pe[0],pe[1])<=1};
-function foraAlcance(){const w=armaAtual();if(w.tipo==='distancia'||cDist()!=='longe')return'';if(!C.grid)return'Fora de alcance: use Movimento › Aproximar';const n=passosAte(alvo());if(aproxN())return`Fora de alcance: primeiro use Movimento › Andar até o alvo (${n} quadrado(s)), depois ataque`;return sobre()?'Fora de alcance e sobrecarregado: escolha um alvo ao seu lado':!(C.movRest>0)?'Fora de alcance: o movimento deste turno já foi usado':n<0?'Fora de alcance: o caminho até o alvo está bloqueado; escolha outro alvo':`Fora de alcance: o alvo está a ${n} quadrados e você anda ${C.movRest}. Ande com o Movimento para chegar mais perto ou escolha outro alvo`}
-const corpo=h=>['dano','controle'].includes(h.kind)&&['FOR','AGI'].includes(h.atributo)&&armaAtual().tipo!=='distancia';
-function blkVal(){const w=P().armas[0];return Math.max(1,bonus(at('FOR'))+(w&&w.id==='longa'?1:0)+(hasW('defb')?2:0))}
-function golpe(e,reac){const w=armaAtual();const i=wInfo(w);const n=w.par&&!reac?2:1;const pen=(w.tipo==='distancia'&&cDist()==='perto')?-2:0;
+function foraAlcance(w){w=w||armaAtual();if(ehDist(w)||cDist()!=='longe')return'';if(!C.grid)return'Fora de alcance: use Movimento › Aproximar';const n=passosAte(alvo());if(aproxN())return`Fora de alcance: primeiro use Movimento › Andar até o alvo (${n} quadrado(s)), depois ataque`;return sobre()?'Fora de alcance e sobrecarregado: escolha um alvo ao seu lado':!(C.movRest>0)?'Fora de alcance: o movimento deste turno já foi usado':n<0?'Fora de alcance: o caminho até o alvo está bloqueado; escolha outro alvo':`Fora de alcance: o alvo está a ${n} quadrados e você anda ${C.movRest}. Ande com o Movimento para chegar mais perto ou escolha outro alvo`}
+const armaDe=h=>h&&h.arma?P().armas.find(w=>w&&w.nome===h.arma):null;
+const corpo=h=>{if(!['dano','controle'].includes(h.kind)||!['FOR','AGI'].includes(h.atributo))return false;const w=armaDe(h);if(w)return!ehDist(w);return!(h.atributo==='AGI'&&P().armas.some(w=>w&&w.tipo==='distancia'))};
+function blkVal(){return Math.max(1,bonus(at('FOR'))+(P().armas.some(w=>w&&w.id==='longa')?1:0)+(hasW('defb')?2:0))}
+function golpe(e,reac,w){w=w||armaAtual();const i=wInfo(w);const n=w.par&&!reac?2:1;const pen=(w.tipo==='distancia'&&cDist()==='perto')?-2:0;
 for(let k=0;k<n&&e.pv>0;k++){const ab=i.ab+(w.par&&!reac?-2:0)+(C.buff?2:0)+ocBon()+pen;const a=atkRoll(ab,e,modo(e));const head=`${reac?'REAÇÃO — ':''}${w.nome}${n>1?' (golpe '+(k+1)+')':''} vs ${e.nome}: ${a.r.t} ${sg(ab)}${pen?' (−2 à queima-roupa)':''} = ${a.tot} vs ESQ ${e.def} → ${a.crit&&a.hit?'CRÍTICO':a.hit?'ACERTO':'ERRO'}`;
 if(a.hit){const dd=rollD(...i.dado,w.tipo==='pesada');aplicaDano(e,dd,k===0?i.db:0,a.crit,head);if(a.crit&&w.bleed)e.cond.sang=1;if(a.crit&&w.expose)e.cond.expo=1}else{log('r',head+(a.n1?' (falha crítica: você fica Exposto)':''));if(a.n1)C.expo=true}}}
-function acaoAtacar(){if(!alvo())return;const why=foraAlcance();if(why){log('r',why);renderAll();return}golpe(alvo(),false);fimTurno()}
+function atkBloq(w){const b=basico(w);if(b.rec&&(b.rec==='vg'?P().vg:P().mp)<b.custo)return b.rn+' insuficiente';return foraAlcance(w)}
+function acaoAtacar(ix){const w=armasCb()[ix||0]||armasCb()[0];const e=alvo();if(!e)return;const why=atkBloq(w);if(why){log('r',why);renderAll();return}const b=basico(w);const p=P();if(b.rec==='vg')p.vg-=b.custo;else if(b.rec)p.mp-=b.custo;const tag=b.custo?` (−${b.custo} ${b.rn})`:'';
+if(ehMag(w)){const i=basInfo(w);const a=atkRoll(i.ab+(C.buff?2:0)+ocBon(),e,modo(e));const head=`${b.nome}${tag} — ${w.nome} vs ${e.nome}: ${a.r.t} ${sg(i.ab+(C.buff?2:0)+ocBon())} = ${a.tot} vs ESQ ${e.def} → ${a.crit&&a.hit?'CRÍTICO':a.hit?'ACERTO':'ERRO'}`;if(a.hit)aplicaDano(e,rollD(...i.dado),i.db,a.crit,head);else log('r',head)}
+else{if(tag)log('r',`${b.nome} com ${w.nome}${tag}`);golpe(e,false,w)}fimTurno()}
 function habBloq(h,i){const p=P();if(h.tipo==='Rápida'&&C.used.r)return'Ação rápida já usada';if(C.cds[i])return C.cds[i]===99?'Já usada neste combate':'Recarga: '+C.cds[i]+' rodada(s)';if(recTem(h)<abCost(h))return recNome(h)+' insuficiente';if(corpo(h)&&cDist()==='longe')return aproxN()?'Fora de alcance: use Movimento antes':'Fora de alcance';return''}
 function acaoHab(idx){const p=P(),h=p.ativas[idx];const why=habBloq(h,idx);if(why){log('r',h.nome+': '+why+'.');renderAll();return}const cost=abCost(h);const rn=recNome(h);
 recGasta(h,cost);C.cds[idx]=abCd(h);const dd=abDice(h);const k=h.atributo||'INT';const bon=(k==='INT'?magB():bonus(at(k))+M())+ESP()+(C.buff?2:0)+ocBon();
@@ -61,7 +74,7 @@ function atkInimigo(e,carga,mod){const p=P();let m=(C.expo?1:0)-(carga?1:0);C.ex
 let t=`${tec}${e.nome} ataca você: ${r.t} ${sg(e.atk)} = ${tot} vs ESQ ${df}${mod.esq?' (esquiva +2)':''} → ${crit?'CRÍTICO':hit?'ACERTO':'ERRO'}`;
 if(hit){const dd=rollD(e.d[0]*(tec?2:1),e.d[1]);let raw=dd.s+e.b;if(crit)raw=Math.floor(raw*1.5);const rd=RD()+(mod.blk||0);const fin=Math.max(1,raw-rd);p.pv=Math.max(0,p.pv-fin);t+=`\nDano: ${dd.t} +${e.b}${crit?' ×1,5':''} = ${raw} − ${rd} (RD${mod.blk?' com bloqueio +'+mod.blk:''}) = ${fin}. Você: ${p.pv}/${pvMax()} PV`}log('r',t)}
 function reagir(k){const pd=C.pend;if(!pd)return;const e=C.ini[pd.id];
-if(k==='alc'){C.reac=true;C.pend=null;golpe(e,true);drops();if(e.pv>0)atkInimigo(e,pd.carga,{});else log('r',e.nome+' cai antes de alcançar você.');C.pos++;save();avancar();return}
+if(k==='alc'){C.reac=true;C.pend=null;golpe(e,true,lancaW());drops();if(e.pv>0)atkInimigo(e,pd.carga,{});else log('r',e.nome+' cai antes de alcançar você.');C.pos++;save();avancar();return}
 C.pend=null;if(k!=='nada'){C.reac=true;log('r',k==='esq'?'Reação: Esquiva (+2 ESQ).':'Reação: Bloqueio (+'+blkVal()+' RD).')}
 atkInimigo(e,pd.carga,{esq:k==='esq',blk:k==='blk'?blkVal():0});C.pos++;save();avancar()}
 function vitoria(){const p=P();let xp=0;C.ini.forEach(e=>{let x=XPM[e.rank]*(e.tipo==='chefe'?5:e.tipo==='elite'?2:1);if(ri(e.rank)<=ri(p.rank)-2)x*=.1;if(e.killer==='s'||e.killer==='a')x*=.5;xp+=x});C.ini.forEach(e=>{if(!e.xpd){e.xpd=1;dropCristal(e)}});
@@ -89,7 +102,7 @@ const cats=[['p','Ação principal',false,'Encerra o turno'],['r','Ação rápid
 h+=`<div class="g2" style="margin-top:12px">${cats.map(c=>`<button data-act="cat:${c[0]}" class="${C.cat===c[0]?'p':''}" style="text-align:left"><b>${c[1]}</b><br><span class="mu">${c[2]?'Usada':'Disponível'} · ${c[3]}</span></button>`).join('')}</div>`;
 const B=(act,t,sub,dis)=>`<button data-act="${act}" ${dis?'disabled':''} style="text-align:left;flex:1"><b>${t}</b>${sub?`<br><span class="mu">${sub}</span>`:''}</button>`;
 let L='';
-if(C.cat==='p'){const w=armaAtual(),i=wInfo(w),fa=foraAlcance();L+=B('atk','Ataque básico — '+esc(w.nome),fa||`d20 ${sg(i.ab+(C.buff?2:0))} · ${fmtD(...i.dado)} ${sg(i.db)}${w.par?' · 2 golpes com −2':''}`,!!fa);
+if(C.cat==='p'){armasCb().forEach((w,ix)=>{const b=basico(w),i=basInfo(w),fa=atkBloq(w);L+=B('atk:'+ix,esc(b.nome)+' — '+esc(w.nome),(fa?fa+' · ':'')+`d20 ${sg(i.ab+(C.buff?2:0))} · ${fmtD(...i.dado)} ${sg(i.db)} (${i.k})${w.par?' · 2 golpes com −2':''}${b.custo?' · '+b.custo+' '+b.rn:''}`,!!fa)});
 p.ativas.forEach((a,k)=>{if(a.tipo==='Rápida')return;const why=habBloq(a,k);L+=`<div><div class="row" style="flex-wrap:nowrap">${B('hab:'+k,esc(a.nome),(why?why+' · ':'')+a.tipo+' · '+abCost(a)+' '+recNome(a),!!why)}<button data-bi="${k}" aria-label="Ver efeito de ${esc(a.nome)}" style="flex:none;width:48px">?</button></div>${C.info===k?balAtiva(a):''}</div>`});
 if(p.oculto){const why=ocBloq();L+=B('oc','✦ '+esc((p.oculto.liberacao&&p.oculto.liberacao.nome)||p.oculto.nome),(why?why+' · ':'')+'Poder Oculto · '+((C.ocU||0))+'/'+ocUsos()+' usos · '+ocCusto()+' MP',!!why)}
 if(C.grid)L+=B('esp','Aguardar','Encerra o turno sem atacar (cada aliado age na própria vez da iniciativa)');L+=B('fug','Fugir',naPortal()?'Você está ao lado do portal: sai do portão sem teste':'Teste de AGI; se falhar, perde o turno. Ao lado do portal de saída, a fuga é certa')}
@@ -117,7 +130,7 @@ const act=t.dataset.act;if(!act)return;const [k,v]=act.split(':');
 if(k==='cat'){C.cat=v;renderAll();return}
 if(k==='rx'){reagir(v);return}
 if(C.pend)return;
-if(k==='atk')acaoAtacar();
+if(k==='atk')acaoAtacar(+(v||0));
 else if(k==='hab')acaoHab(+v);
 else if(k==='oc')acaoOculto();
 else if(k==='fug'&&naPortal()){log('r','Fuga: você atravessa a membrana do portal de saída e deixa o portão para trás.');C.fim='f';C.portal=1;save();renderAll()}
