@@ -61,20 +61,26 @@ if(u.tipo==='elite'||u.tipo==='chefe')v++;if(/lobo|c[aã]o|fera|hiena|aranha|ins
 function posInv(){const m=G.mapa;if(!C||!C.grid||!m)return;const need=C.inv.filter(s=>s.pv>0&&!s.fora&&(s.x==null||!mWalk(m,s.x,s.y)));if(!need.length)return;need.forEach(s=>{s.x=null});const oc=ocupT(null);const B=mBfs(m,m.px,m.py);const op=[];for(let k=0;k<B.d.length;k++)if(B.d[k]>=1&&!oc.has(k))op.push(k);op.sort((a,b)=>B.d[a]-B.d[b]);need.forEach(s=>{const k=op.shift();if(k==null)return;s.x=k%m.w;s.y=(k/m.w)|0;revelar(m,s.x,s.y,1)})}
 const nSomb=()=>C?C.inv.filter(s=>!s.aliado).length:0;
 const nomeAl=s=>(s.aliado||s.tmp?'':'Sombra ')+s.nome;
+/* Recursos dos NPCs (item 13): conjuradores usam MP; combatentes usam Vigor. Técnica = golpe com o dobro de dados. */
+const npcCaster=u=>/cura|curand|sacerd|cl[eé]rig|suporte|healer|mago|feiti|bruxa|xam|necro|lich/i.test((u.papel||'')+' '+u.nome);
+function npcMana(u,full){if(!u)return u;const mu=(R[u.rank]||R.E).mult,tm=u.tipo==='chefe'?2.5:u.tipo==='elite'?1.5:1;u.rec=npcCaster(u)?'mp':'vg';u.enMax=Math.round((u.rec==='mp'?20:12)*mu*tm);if(full||u.en==null)u.en=u.enMax;return u}
+function npcRegen(u){if(u.enMax==null)npcMana(u,1);const mu=(R[u.rank]||R.E).mult;u.en=Math.min(u.enMax,u.en+(u.rec==='mp'?Math.max(1,Math.round(2*mu)):1))}
+const recN=u=>u.rec==='mp'?'MP':'Vigor';
+function npcTec(u){if(u.enMax==null)npcMana(u,1);const c=Math.round(10*(R[u.rank]||R.E).mult);if(u.en>=c&&Math.random()<.35){u.en-=c;return`TÉCNICA (−${c} ${recN(u)}): `}return''}
 function aliadoAge(s){if(s.pv<=0||s.fora||!vivos().length)return;const m=G.mapa,grid=C.grid&&m&&s.x!=null;const nm=nomeAl(s);
 if(s.aliado&&/cura|curand|sacerd|cl[eé]rig|suporte|healer/i.test(s.papel||'')){const p=P();const fr=[{n:'você',pv:p.pv,mx:pvMax(),f:v=>(p.pv=Math.min(pvMax(),p.pv+v))}].concat(C.inv.filter(a=>a.pv>0).map(a=>({n:a.nome,pv:a.pv,mx:a.pvMax,f:v=>(a.pv=Math.min(a.pvMax,a.pv+v))})));fr.sort((a,b)=>a.pv/a.mx-b.pv/b.mx);const t=fr[0];
-if(t.pv/t.mx<.5){const dd=rollD(...s.d);const bb=Math.round(s.b/2);const v=Math.max(1,dd.s+bb);const nv=t.f(v);log('r',`${nm} ${t.n===s.nome?'se cura':'cura '+t.n}: ${dd.t} +${bb} = +${v} PV (${nv}/${t.mx}).`);return}}
+if(s.enMax==null)npcMana(s,1);const cc=Math.round(6*(R[s.rank]||R.E).mult);if(t.pv/t.mx<.5&&s.en>=cc){s.en-=cc;const dd=rollD(...s.d);const bb=Math.round(s.b/2);const v=Math.max(1,dd.s+bb);const nv=t.f(v);log('r',`${nm} ${t.n===s.nome?'se cura':'cura '+t.n} (−${cc} ${recN(s)}): ${dd.t} +${bb} = +${v} PV (${nv}/${t.mx}).`);return}}
 if(s.aliado&&s.pv<=s.pvMax*.2&&grid&&portalAberto(m)){const pe=portalE(m);if(cheb(s.x,s.y,pe[0],pe[1])>1){const mv=moverPara(s,pe[0],pe[1],vel(s),1,true);log('r',`${nm} está muito ferido e recua ${mv.n} quadrado(s) em direção ao portal de saída.`)}if(cheb(s.x,s.y,pe[0],pe[1])<=1){s.fora=1;s.x=null;s.y=null;log('r',`${nm} atravessa o portal de saída e deixa o combate.`)}return}
 const longe=/arque|atirad|besta|mago|feiti|bruxa|xam|sacerd|curand|suporte|lan[cç]ador|arco/i.test((s.papel||'')+' '+s.nome);const alc=longe?8:1;
 let e=alvo();if(grid){const dist=a=>cheb(a.x,a.y,s.x,s.y);if(!e||e.x==null||dist(e)>alc+4)e=vivos().filter(v=>v.x!=null).sort((a,b)=>dist(a)-dist(b))[0]||e;if(!e)return;
 if(dist(e)>alc){const mv=moverPara(s,e.x,e.y,vel(s),alc,true);if(!mv.adj){if(mv.n)log('r',`${nm} avança ${mv.n} quadrado(s) em direção a ${e.nome}.`);return}}}
-if(!e)return;const r=d20();const tot=r.v+s.atk+(s.pat||0);const hit=r.v!==1&&(r.v===20||tot>=e.def);
-if(hit){const dd=rollD(...s.d);const fin=Math.max(1,dd.s+s.b-e.rd);e.pv=Math.max(0,e.pv-fin);log('r',`${nm}${longe?' (à distância)':''} vs ${e.nome}: ${r.t} +${s.atk+(s.pat||0)} = ${tot} → acerta, ${fin} de dano. ${e.nome}: ${e.pv}/${e.pvMax}`);
+if(!e)return;const tec=npcTec(s);const r=d20();const tot=r.v+s.atk+(s.pat||0);const hit=r.v!==1&&(r.v===20||tot>=e.def);
+if(hit){const dd=rollD(s.d[0]*(tec?2:1),s.d[1]);const fin=Math.max(1,dd.s+s.b-e.rd);e.pv=Math.max(0,e.pv-fin);log('r',`${tec}${nm}${longe?' (à distância)':''} vs ${e.nome}: ${r.t} +${s.atk+(s.pat||0)} = ${tot} → acerta, ${fin} de dano. ${e.nome}: ${e.pv}/${e.pvMax}`);
 if(e.pv<=0){e.killer=s.aliado?'a':s.tmp?'p':'s';s.kills=(s.kills||0)+1;if(!s.tmp&&!s.aliado&&s.kills%10===0&&s.pat<5){s.pat++;s.patente=PAT[s.pat];s.pvMax=Math.round(s.pvMax*1.1);sys('[SISTEMA] '+s.nome+' subiu para '+s.patente)}}}
-else log('r',`${nm} vs ${e.nome}: ${r.t} → erra`)}
-function atkAliado(e,s,carga){const r=d20(carga?-1:0);const tot=r.v+e.atk;const nm=nomeAl(s);
-if(r.v!==1&&(r.v===20||tot>=s.def)){const dd=rollD(...e.d);const fin=Math.max(1,dd.s+e.b-s.rd);s.pv=Math.max(0,s.pv-fin);log('r',`${e.nome} ${carga?'avança e ':''}ataca ${nm}: ${r.t} +${e.atk} = ${tot} → ${fin} de dano (${s.pv}/${s.pvMax})${s.pv<=0?(s.aliado?'. '+s.nome+' cai!':s.tmp?'. A invocação se desfaz.':'. A sombra se desfaz (volta após descanso curto).'):''}`)}
-else log('r',`${e.nome} ${carga?'avança e ':''}ataca ${nm}: ${r.t} → erra`)}
+else log('r',`${tec}${nm} vs ${e.nome}: ${r.t} → erra`)}
+function atkAliado(e,s,carga){const tec=npcTec(e);const r=d20(carga?-1:0);const tot=r.v+e.atk;const nm=nomeAl(s);
+if(r.v!==1&&(r.v===20||tot>=s.def)){const dd=rollD(e.d[0]*(tec?2:1),e.d[1]);const fin=Math.max(1,dd.s+e.b-s.rd);s.pv=Math.max(0,s.pv-fin);log('r',`${tec}${e.nome} ${carga?'avança e ':''}ataca ${nm}: ${r.t} +${e.atk} = ${tot} → ${fin} de dano (${s.pv}/${s.pvMax})${s.pv<=0?(s.aliado?'. '+s.nome+' cai!':s.tmp?'. A invocação se desfaz.':'. A sombra se desfaz (volta após descanso curto).'):''}`)}
+else log('r',`${tec}${e.nome} ${carga?'avança e ':''}ataca ${nm}: ${r.t} → erra`)}
 function passosAte(e){const m=G.mapa;if(!m||!e||e.x==null)return-1;if(cheb(m.px,m.py,e.x,e.y)<=1)return 0;const B=mBfs(m,m.px,m.py,ocupT({_p:1}));let r=-1;for(let k=0;k<B.d.length;k++){const v=B.d[k];if(v>0&&(r<0||v<r)&&cheb(k%m.w,(k/m.w)|0,e.x,e.y)<=1)r=v}return r}
 /* quantos quadrados o jogador precisa andar para ficar ao lado do alvo, se couber no movimento deste turno (0 = não precisa ou não dá) */
 function aproxN(){if(!C||!C.grid||!G.mapa||sobre()||!(C.movRest>0))return 0;const n=passosAte(alvo());return n>0&&n<=C.movRest?n:0}

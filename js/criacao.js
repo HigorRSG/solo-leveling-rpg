@@ -22,7 +22,7 @@ if(s===4){el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=b.d
 
 async function finalizar(){const g=base();G=g;const cb=CR.classes.map(c=>CL[c]);
 g.pc={nome:CR.nome,sexo:CR.sexo,idade:+CR.idade,classes:CR.classes.slice(),classe:CR.classes.join(' '),nv:1,xp:0,rank:'E',rankOf:'E',attr:{...CR.attr},livres:0,pvb:Math.ceil(cb.reduce((a,x)=>a+x[0],0)/cb.length),mpb:Math.ceil(cb.reduce((a,x)=>a+x[1],0)/cb.length),ativas:[],passivas:[],arvore:{},extr:false,armas:CR.armas.map(id=>{const w=W.find(x=>x.id===id);return{...w,grau:'E',qualidade:'Comum',fora:!w.cls.some(c=>CR.classes.includes(c))}}),peito:{grau:'E',peso:CR.armadura,nome:ARMS[CR.armadura].nome},conjunto:true,slots:{cabeca:{nome:'Capacete — '+ARMS[CR.armadura].nome},maos:{nome:'Luvas — '+ARMS[CR.armadura].nome},pes:{nome:'Botas — '+ARMS[CR.armadura].nome}},aprim:0};
-g.pc.pv=pvMax();g.pc.mp=mpMax();
+g.pc.pv=pvMax();g.pc.mp=mpMax();g.pc.vg=vgMax();
 Object.assign(g,{pais:CR.pais,cidade:CR.cidade,local:CR.atual||CR.cidade,condicao:CR.fin,saude:CR.sa});
 g.inv=[{nome:'Poção de Cura (E)',qtd:2},{nome:'Poção de Mana (E)',qtd:1},{nome:'Kit do Caçador',qtd:1},{nome:'Licença de Caçador (Rank E)',qtd:1}];
 gerarPortoes();save();

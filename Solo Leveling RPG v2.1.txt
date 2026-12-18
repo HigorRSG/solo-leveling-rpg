@@ -118,22 +118,24 @@ Soma Total = FOR + AGI + VIT + INT + PER
 3. Escolher 1 classe (Classe Única / Especialista) ou 2 classes (Classe Dupla) e as armas.
 4. PV Base e MP Base = valores da classe (Classe Única) ou média das duas classes (arredondar
    para cima):
-     Classe      | PV Base | MP Base | Atributo principal
-     Tanque      |   20    |    5    | VIT / FOR
-     Lutador     |   18    |    5    | FOR
-     Arqueiro    |   14    |    8    | PER
-     Assassino   |   12    |    8    | AGI
-     Curandeiro  |   12    |   15    | INT
-     Mago        |   10    |   15    | INT
-   Ex.: Mago + Assassino → PV Base 11 | MP Base 12
+     Classe      | PV Base | MP Base | Vigor Base | Atributo principal
+     Tanque      |   20    |    5    |     12     | VIT / FOR (Vigor usa VIT)
+     Lutador     |   18    |    5    |     12     | FOR
+     Arqueiro    |   14    |    8    |     10     | PER
+     Assassino   |   12    |    8    |     10     | AGI
+     Curandeiro  |   12    |   15    |     —      | INT
+     Mago        |   10    |   15    |     —      | INT
+   Ex.: Mago + Assassino → PV Base 11 | MP Base 12 | Vigor Base 10 (Vigor só vem das classes físicas)
 5. Equipamento inicial de grau E: o jogador escolhe 2 armas e 1 conjunto de armadura: Pano, Couro, Malha ou Placa (item 24).
 6. Gerar 1 Habilidade Ativa e 1 Passiva iniciais, a Árvore de Evolução de Classe (ver 14),
    despertar o Poder Oculto (item 28) e abrir a cena inicial com 4 opções.
 
-[7. PV, MP, DEF E RD]
+[7. PV, MP, VIGOR, DEF E RD]
 - PV Máximo = PV Base + (VIT × 2) + (Nível × 3)
 - MP Máximo = MP Base + (INT × 2) + (Nível × 3)
 - Regeneração de Mana em combate: + Bônus d20 de INT por rodada (mínimo 1).
+- Vigor Máximo (só quem tem Lutador, Tanque, Assassino ou Arqueiro) = Vigor Base + (atributo do Vigor × 2) + (Nível × 3).
+  Atributo do Vigor: Tanque VIT | Lutador FOR | Assassino AGI | Arqueiro PER (classe dupla física: o maior). Ver item 13.
 - DEF (Defesa/Esquiva) = 10 + Bônus d20 de AGI + DEF da Armadura
 - RD (Redução de Dano) = Bônus d20 de VIT + RD da Armadura
   (um golpe que acertou sempre causa no mínimo 1 de dano)
@@ -226,15 +228,33 @@ Atributo por tipo de arma:
 - Sofrer dano em Estado Crítico = 1 falha (crítico = 2 falhas).
 - Um aliado ou sombra de Suporte pode estabilizar com uma Ação Principal.
 
-[13. MP, CUSTOS, RECARGA E DESCANSO]
-Custo de MP = Custo Base × Multiplicador de MP do Rank do Sistema (tabela do item 4).
+[13. MP, VIGOR, CUSTOS, RECARGA E DESCANSO]
+DOIS RECURSOS:
+- MANA (MP): energia mágica. Mago e Curandeiro vivem dela. Todo caçador desperto tem um pouco de MP
+  (por isso Poder Oculto, extração e invocação de sombras gastam MP para qualquer classe).
+- VIGOR: fôlego e força do corpo das classes físicas (Lutador, Tanque, Assassino, Arqueiro).
+  Golpes e técnicas físicas não são magia: gastam Vigor.
+QUAL RECURSO A HABILIDADE GASTA: habilidade de INT (magia, cura, controle de mana) gasta MP; habilidade de
+  FOR/AGI/VIT/PER gasta Vigor, se o personagem tiver classe física (sem classe física, gasta MP).
+  Classe dupla mágica + física (ex.: Mago + Assassino) tem as duas barras.
+RECUPERAÇÃO DO VIGOR:
+- Começa cheio e volta a encher no fim de cada combate e em qualquer descanso.
+- Em combate: +1 por rodada (fôlego) + ÍMPETO da classe (mín. 2 por gatilho; Bônus d20 do atributo do Vigor):
+  Lutador: cada golpe de arma que acerta (crítico = dobro) e +2 quando leva um golpe.
+  Tanque: cada ataque inimigo contra ele que erra ou que ele bloqueia.
+  Assassino: cada crítico (dobro) e cada abate.
+  Arqueiro: terminar o turno sem gastar movimento (Mira).
+NPCs, SOMBRAS E MONSTROS: conjuradores (mago, curandeiro, suporte, xamã...) têm MP = 20 × multiplicador do Rank;
+  combatentes têm Vigor = 12 × multiplicador (elite ×1,5; chefe ×2,5). Curar custa 6 × mult. TÉCNICA (golpe
+  com o dobro de dados) custa 10 × mult. MP de NPC regenera 2 × mult por rodada; Vigor de NPC, 1 por rodada.
+Custo (MP ou Vigor) = Custo Base × Multiplicador do Rank do Sistema (tabela do item 4).
   Tipo                       | Custo Base | Recarga       | Dano típico
   Leve / básica              | 5-10       | nenhuma       | 1 Dado de Rank + Bônus de Dano
   Média / impacto ou controle| 15-25      | 1 rodada      | 2 Dados de Rank + Bônus de Dano
   Alta / técnica forte       | 30-40      | 3 rodadas     | 3 Dados de Rank + Bônus de Dano
   Suprema                    | 50+        | 1 por combate | 4+ Dados de Rank + efeito especial
-- Descanso Curto (~10 min, máx. 2 por masmorra): recupera 30% do MP e 25% do PV máximos.
-- Descanso Longo / Saída da Masmorra: recupera 100% do PV e MP.
+- Descanso Curto (~10 min, máx. 2 por masmorra): recupera 30% do MP e 25% do PV máximos e enche o Vigor.
+- Descanso Longo / Saída da Masmorra: recupera 100% do PV, MP e Vigor.
 - Poções (Ação Rápida): grau E-D = 20% | C-B = 30% | A-S = 40% do PV ou MP máximo.
 
 [14. PROGRESSAO: NIVEL, XP E PONTOS]
@@ -272,7 +292,7 @@ Custo de MP = Custo Base × Multiplicador de MP do Rank do Sistema (tabela do it
   e beneficiando os DOIS MAIORES ATRIBUTOS atuais dele (ex.: AGI e INT → bônus com adagas e
   com magia). Efeito pequeno, concreto e com número, coerente com o Rank.
 - Formato obrigatório de habilidade:
-  Nome | Tipo (Leve/Média/Alta/Suprema/Rápida/Passiva) | Custo MP | Recarga | Atributo |
+  Nome | Tipo (Leve/Média/Alta/Suprema/Rápida/Passiva) | Custo (MP ou Vigor) | Recarga | Atributo |
   Dano/Efeito | Aprimoramentos
 
 [16. CLASSE UNICA OU DUPLA, ALTERNANCIA E EVOLUCAO]

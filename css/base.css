@@ -1,5 +1,5 @@
 /* Base: cores, tipografia, janelas do Sistema, botões e formulários */
-:root{color-scheme:dark;--bg:#04060c;--pn:#0a1020;--pn2:#0e1730;--ln:#1f4fd0;--gl:#4d94ff;--ink:#dfe8ff;--mu:#93a6cc;--red:#ff4d61;--mp:#3f8cff;--xp:#a77bff;--gold:#f3c24f;--ok:#4fd69c}
+:root{color-scheme:dark;--bg:#04060c;--pn:#0a1020;--pn2:#0e1730;--ln:#1f4fd0;--gl:#4d94ff;--ink:#dfe8ff;--mu:#93a6cc;--red:#ff4d61;--mp:#3f8cff;--vg:#ff9f43;--xp:#a77bff;--gold:#f3c24f;--ok:#4fd69c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0d2a6b55,transparent 70%),radial-gradient(800px 500px at 100% 100%,#2a0f5a33,transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}

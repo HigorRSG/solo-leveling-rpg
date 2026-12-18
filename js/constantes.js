@@ -13,6 +13,8 @@ const SOUL={E:1,D:4,C:7,B:11,A:16,S:23,N:30};
 const CRIS={E:5e4,D:2e5,C:1e6,B:5e6,A:2.5e7,S:1e8,N:4e8};
 const ARM={E:{pano:[2,0],leve:[1,0],media:[0,1],pesada:[0,2]},D:{pano:[3,0],leve:[2,1],media:[1,2],pesada:[1,4]},C:{pano:[4,1],leve:[3,2],media:[2,4],pesada:[2,6]},B:{pano:[5,1],leve:[4,3],media:[3,6],pesada:[3,8]},A:{pano:[6,2],leve:[5,4],media:[4,8],pesada:[4,10]},S:{pano:[7,3],leve:[6,5],media:[5,10],pesada:[5,12]},N:{pano:[8,4],leve:[7,6],media:[6,12],pesada:[6,14]}};
 const CL={Tanque:[20,5],Lutador:[18,5],Arqueiro:[14,8],Assassino:[12,8],Curandeiro:[12,15],Mago:[10,15]};
+/* VIGOR (item 13): recurso físico das classes de combate. [Vigor Base, atributo principal]. Mago e Curandeiro usam só Mana. */
+const VG={Tanque:[12,'VIT'],Lutador:[12,'FOR'],Arqueiro:[10,'PER'],Assassino:[10,'AGI']};
 const AT=['FOR','AGI','VIT','INT','PER'];
 const W=[
 {id:'adagas',nome:'Adagas Gêmeas de Aço',tipo:'leve',attrs:['AGI'],dado:[1,8],par:1,cls:['Assassino'],desc:'Duas Adagas: 2 ataques com −2'},

@@ -1,7 +1,7 @@
 /* Progressão (XP, níveis, ranks) e geração do mundo */
 /* ---------- progressão ---------- */
 function ganharXP(x){const p=P();x=Math.round(x);if(x<=0)return;p.xp+=x;sys('[SISTEMA] +'+x+' XP');let up=0;
-while(p.xp>=XPN[p.rank]){p.xp-=XPN[p.rank];const a=pvMax(),b=mpMax();p.nv++;p.livres+=5;p.pv+=pvMax()-a;p.mp+=mpMax()-b;up=1;sys('[SUBIDA DE NÍVEL] Nível '+p.nv+'. +5 Pontos de Status Livres.');
+while(p.xp>=XPN[p.rank]){p.xp-=XPN[p.rank];const a=pvMax(),b=mpMax();p.nv++;p.livres+=5;p.pv+=pvMax()-a;p.mp+=mpMax()-b;p.vg=vgMax();up=1;sys('[SUBIDA DE NÍVEL] Nível '+p.nv+'. +5 Pontos de Status Livres.');
 let nova=0;if(p.nv%3===0){G.pend=(G.pend||[]).concat('ativa');nova=1}if(p.nv%4===0){G.pend=(G.pend||[]).concat('passiva');nova=1}if(!nova)p.aprim++}
 if(up)gerarPendentes()}
 function checkRank(){const p=P();let i=ri(p.rank);while(i<RK.length-1){const nx=RK[i+1];const top=Math.max(...AT.map(at));if(soma()>=R[nx].min&&top>=R[p.rank].cap){p.rank=nx;i++;const nome=p.arvore&&(p.arvore[nx]||'');if(nome)p.classe=nome;sys('[SUBIDA DE RANK] Rank do Sistema: '+RN(nx)+'. Teto de atributo agora '+R[nx].cap+'.'+(nome?' Classe evoluída: '+nome+'.':'')+' Ninguém além de você sabe disso.');if('CBASN'.includes(nx))G.pend=(G.pend||[]).concat('evolucao');const oe=p.oculto&&p.oculto.estagios&&p.oculto.estagios[nx];if(oe&&oe.nome)sys('[PODER OCULTO] Novo estágio: '+oe.nome+(oe.efeito?' — '+oe.efeito:''))}else break}if(G.pend&&G.pend.length)gerarPendentes()}

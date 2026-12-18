@@ -10,6 +10,18 @@ const M=()=>R[P().rank].m;
 const soma=()=>AT.reduce((s,k)=>s+at(k),0);
 const pvMax=()=>P().pvb+at('VIT')*2+P().nv*3;
 const mpMax=()=>P().mpb+at('INT')*2+P().nv*3;
+/* Vigor: base da melhor classe física + maior atributo físico das classes ×2 + nível ×3. 0 = personagem só de magia. */
+const fisicas=()=>P().classes.filter(c=>VG[c]);
+function vgMax(){const f=fisicas();if(!f.length)return 0;const b=Math.max(...f.map(c=>VG[c][0])),a=Math.max(...f.map(c=>at(VG[c][1])));return b+a*2+P().nv*3}
+function vgOk(){const p=P();const m=vgMax();if(p.vg==null||p.vg>m)p.vg=m;return m}
+/* Habilidade de INT (magia, cura, mana) gasta MP; as demais gastam Vigor, se o personagem tiver uma classe física. */
+const recurso=h=>(h&&h.atributo!=='INT'&&fisicas().length)?'vg':'mp';
+const recNome=h=>recurso(h)==='vg'?'Vigor':'MP';
+const recTem=h=>recurso(h)==='vg'?(vgOk(),P().vg):P().mp;
+function recGasta(h,c){const p=P();if(recurso(h)==='vg')p.vg=Math.max(0,p.vg-c);else p.mp-=c}
+function ganhaVG(v,motivo){const p=P();if(!(v>0)||!vgOk())return'';const a=p.vg;p.vg=Math.min(vgMax(),p.vg+v);return p.vg>a?` (+${p.vg-a} Vigor: ${motivo})`:''}
+const impV=c=>Math.max(2,bonus(at(VG[c][1])));
+const temC=c=>P().classes.includes(c);
 const armor=()=>{const a=P().peito;const v=ARM[a.grau][a.peso];let df=v[0]-(a.peso==='pesada'?1:0);if(ri(a.grau)>ri(P().rank))df-=2;return{df,rd:v[1]}};
 const hasW=f=>P().armas.some(w=>w&&w[f]);
 const DEF=()=>10+bonus(at('AGI'))+armor().df+(hasW('defb')?1:0)+(C&&C.esq?2:0)+(C&&C.ocB?C.ocBv||2:0)-(sobre()?2:0);
