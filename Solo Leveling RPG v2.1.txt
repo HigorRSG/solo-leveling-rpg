@@ -236,9 +236,11 @@ DOIS RECURSOS:
   (por isso Poder Oculto, extração e invocação de sombras gastam MP para qualquer classe).
 - VIGOR: fôlego e força do corpo das classes físicas (Lutador, Tanque, Assassino, Arqueiro).
   Golpes e técnicas físicas não são magia: gastam Vigor.
-QUAL RECURSO A HABILIDADE GASTA: habilidade de INT (magia, cura, controle de mana) gasta MP; habilidade de
-  FOR/AGI/VIT/PER gasta Vigor, se o personagem tiver classe física (sem classe física, gasta MP).
-  Classe dupla mágica + física (ex.: Mago + Assassino) tem as duas barras.
+QUAL RECURSO A HABILIDADE GASTA: decidido pela DESCRIÇÃO da habilidade, quando ela é criada (campo recurso).
+  MANA: tudo o que usa magia ou energia: fogo, gelo, raio, mana, sombras, cura, maldições e também golpes de
+  arma revestidos de elemento (ex.: "Lâmina em Chamas" é ataque mágico → MP), mesmo que o atributo seja AGI ou FOR.
+  VIGOR: técnica puramente física (força, velocidade, precisão, acrobacia, golpe duplo, investida).
+  Sem classe física, tudo gasta MP. Classe dupla mágica + física (ex.: Mago + Assassino) tem as duas barras.
 RECUPERAÇÃO DO VIGOR (mesma regra da mana):
 - Regeneração de Vigor em combate: + Bônus d20 do atributo do Vigor por rodada (mínimo 1).
 - Descanso Curto: recupera 30% do Vigor. Descanso Longo / Saída da Masmorra: 100%.

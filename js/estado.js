@@ -15,7 +15,11 @@ const fisicas=()=>P().classes.filter(c=>VG[c]);
 function vgMax(){const f=fisicas();if(!f.length)return 0;const b=Math.max(...f.map(c=>VG[c][0])),a=Math.max(...f.map(c=>at(VG[c][1])));return b+a*2+P().nv*3}
 function vgOk(){const p=P();const m=vgMax();if(p.vg==null||p.vg>m)p.vg=m;return m}
 /* Habilidade de INT (magia, cura, mana) gasta MP; as demais gastam Vigor, se o personagem tiver uma classe física. */
-const recurso=h=>(h&&h.atributo!=='INT'&&fisicas().length)?'vg':'mp';
+/* Recurso da habilidade: o Mestre IA decide pela descrição (h.recurso 'mp' ou 'vg'). Magia, mesmo numa arma (lâmina em chamas), gasta MP.
+   Habilidades antigas sem o campo: INT ou palavras de magia na descrição = MP; o resto = Vigor. Sem classe física, tudo é MP. */
+const MAGIA=/fogo|chama|incendi|gelo|congel|raio|el[eé]tric|trov|rel[aâ]mp|mana|m[aá]gic|arcan|feiti|encant|sombr|trevas|luz sagrad|divin|bên[cç]|orbe|runa|elemental|maldi|necro|ps[ií]quic|tele(cin|port)/i;
+const recurso=h=>{if(!h)return'mp';let r=h.recurso==='mp'||h.recurso==='vg'?h.recurso:(h.atributo==='INT'||h.kind==='cura'||MAGIA.test((h.nome||'')+' '+(h.efeito||'')))?'mp':'vg';return r==='vg'&&!fisicas().length?'mp':r};
+const recIA=v=>v==='mana'||v==='mp'?'mp':v==='vigor'||v==='vg'?'vg':undefined;
 const recNome=h=>recurso(h)==='vg'?'Vigor':'MP';
 const recTem=h=>recurso(h)==='vg'?(vgOk(),P().vg):P().mp;
 function recGasta(h,c){const p=P();if(recurso(h)==='vg')p.vg=Math.max(0,p.vg-c);else p.mp-=c}
