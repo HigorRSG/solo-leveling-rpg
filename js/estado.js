@@ -35,7 +35,7 @@ const fmtD=(n,f)=>n+'d'+f;
 function rollD(n,f,adv){let a=[],s=0;for(let i=0;i<n;i++){let x=d(f);if(adv){const y=d(f);x=Math.max(x,y)}a.push(x);s+=x}return{a,s,t:fmtD(n,f)+(adv?' (vant.)':'')+' ('+a.join('+')+(a.length>1?'='+s:'')+')'}}
 function d20(mode){const a=d(20);if(!mode)return{v:a,t:'d20 ('+a+')'};const b=d(20);const v=mode>0?Math.max(a,b):Math.min(a,b);return{v,t:'d20 '+(mode>0?'vant.':'desv.')+' ('+a+','+b+'→'+v+')'}}
 
-function wInfo(w){if(!w||!w.dado)return null;const k=bestAttr(w)||'FOR';let ab=bonus(at(k))+(w.fora?0:M()+ESP())+(w.atk||0)+(k==='PER'?setOf('leve'):0);if(ri(w.grau||'E')>ri(P().rank))ab-=2;return{k,ab,db:dmgB(at(k)),dado:w.dado}}
+function wInfo(w){if(!w||!w.dado)return null;const k=bestAttr(w)||'FOR';let ab=bonus(at(k))+(w.fora?0:M()+ESP())+(w.atk||0)+(w.tipo==='distancia'?setOf('leve'):0);if(ri(w.grau||'E')>ri(P().rank))ab-=2;return{k,ab,db:dmgB(at(k)),dado:w.dado}}
 const setOf=k=>P().peito.peso===k&&P().conjunto?1:0;const panoSet=()=>setOf('pano')&&P().classes.some(c=>c==='Mago'||c==='Curandeiro')?1:0;
 function magB(){return bonus(at('INT'))+M()+(hasW('magia')?1:0)+panoSet()}
 function abCost(h){const t=AB[h.tipo]||AB.Leve;let c=Math.round(t.c*R[P().rank].mult*Math.pow(.8,h.desc||0));if(h.tipo==='Leve'&&hasW('desconto'))c=Math.max(1,c-1);return c}

@@ -37,12 +37,13 @@ SOLO LEVELING RPG - ARQUIVO BASE COMPLETO v2.1
 
 [2. ATRIBUTOS OFICIAIS (5 ATRIBUTOS)]
 1. FOR (Força): impacto físico, armas pesadas, carga, bloqueio e força bruta.
-2. AGI (Agilidade): velocidade, esquiva (DEF), reflexos, adagas/armas leves, furtividade e iniciativa.
+2. AGI (Agilidade): velocidade, esquiva (DEF), reflexos, adagas/armas leves, armas à distância (arcos,
+   bestas, arremesso), furtividade e iniciativa. Atributo principal do Assassino e do Arqueiro.
 3. VIT (Vitalidade): PV, redução de dano (RD), fôlego, resistência a veneno/doença e estado crítico.
 4. INT (Inteligência): MP, potência e acerto mágico/necromântico, leitura de mana, vontade,
    extração e limite de Sombras.
-5. PER (Percepção): sentidos, detectar ocultos/armadilhas, armas à distância, achar Pontos Vitais
-   e faixa de Acerto Crítico.
+5. PER (Percepção): atributo GERAL, útil a todas as classes: sentidos, detectar ocultos/armadilhas,
+   achar Pontos Vitais e faixa de Acerto Crítico. NÃO é atributo de ataque de arma (arcos e bestas usam AGI).
 
 [3. BONUS DE ATRIBUTO (FORMULA UNICA, SEM DEGRAUS)]
 - Bônus no d20 = (Atributo − 10) ÷ 3, arredondado para baixo. Mínimo −1.
@@ -121,7 +122,7 @@ Soma Total = FOR + AGI + VIT + INT + PER
      Classe      | PV Base | MP Base | Vigor Base | Atributo principal
      Tanque      |   20    |    5    |     12     | VIT / FOR (Vigor usa VIT)
      Lutador     |   18    |    5    |     12     | FOR
-     Arqueiro    |   14    |    8    |     10     | PER
+     Arqueiro    |   14    |    8    |     10     | AGI
      Assassino   |   12    |    8    |     10     | AGI
      Curandeiro  |   12    |   15    |     —      | INT
      Mago        |   10    |   15    |     —      | INT
@@ -135,7 +136,7 @@ Soma Total = FOR + AGI + VIT + INT + PER
 - MP Máximo = MP Base + (INT × 2) + (Nível × 3)
 - Regeneração de Mana em combate: + Bônus d20 de INT por rodada (mínimo 1).
 - Vigor Máximo (só quem tem Lutador, Tanque, Assassino ou Arqueiro) = Vigor Base + (atributo do Vigor × 2) + (Nível × 3).
-  Atributo do Vigor: Tanque VIT | Lutador FOR | Assassino AGI | Arqueiro PER (classe dupla física: o maior). Ver item 13.
+  Atributo do Vigor: Tanque VIT | Lutador FOR | Assassino AGI | Arqueiro AGI (classe dupla física: o maior). Ver item 13.
 - DEF (Defesa/Esquiva) = 10 + Bônus d20 de AGI + DEF da Armadura
 - RD (Redução de Dano) = Bônus d20 de VIT + RD da Armadura
   (um golpe que acertou sempre causa no mínimo 1 de dano)
@@ -171,7 +172,7 @@ Atributo por tipo de arma:
 - Leves (adagas, espadas curtas): AGI.
 - Duas Adagas: a Ação Principal faz 2 ataques, cada um com −2 no d20. Só o primeiro soma o
   Bônus de Dano; o segundo soma só o dado.
-- Distância (arcos, bestas, armas de arremesso): PER.
+- Distância (arcos, bestas, armas de arremesso): AGI.
 - Cajado/Foco: INT (aumenta habilidades mágicas em +1 dado do tipo do Dado de Rank, ou dá +1
   no ataque mágico, conforme o item).
 - Usar arma ou armadura de grau ACIMA do Rank do Sistema: −2 no ataque/DEF e efeitos especiais
@@ -571,8 +572,8 @@ O jogador ESCOLHE 2 ARMAS da lista abaixo. Um par de adagas conta como 1 escolha
   7  | Montante de Ferro          | Pesada       | FOR       | 1d8   | Dado com vantagem (item 8)
   8  | Machado de Batalha         | Pesada       | FOR       | 1d8   | Vantagem no dado; crítico causa Sangramento 1 rodada
   9  | Martelo de Guerra          | Pesada       | FOR       | 1d8   | Vantagem no dado; crítico deixa o alvo Exposto
-  10 | Arco Curto de Caçador      | Distância    | PER       | 1d8   | Alcance longo; 20 flechas
-  11 | Besta Leve                 | Distância    | PER       | 1d8   | +1 no ataque; recarregar = Ação Rápida
+  10 | Arco Curto de Caçador      | Distância    | AGI       | 1d8   | Alcance longo; 20 flechas
+  11 | Besta Leve                 | Distância    | AGI       | 1d8   | +1 no ataque; recarregar = Ação Rápida
   12 | Cajado de Aprendiz         | Foco (INT)   | INT       | 1d6*  | +1 no ataque mágico | *golpe físico usa FOR
   13 | Orbe de Mana               | Foco (INT)   | INT       | —     | −1 MP em habilidades Leves (mínimo 1)
   14 | Bastão de Cura             | Foco (INT)   | INT       | 1d6*  | +2 em todas as curas | *golpe físico usa FOR
@@ -582,7 +583,7 @@ O jogador ESCOLHE 2 ARMAS da lista abaixo. Um par de adagas conta como 1 escolha
   Conjunto                       | Peitoral (DEF/RD) | Bônus de Conjunto (4 peças)
   Pano de Novato (Pano)          | +2 / +0           | +2 na Iniciativa; se uma das classes for Mago
                                  |                   | ou Curandeiro: +1 no ataque mágico
-  Couro de Novato (Leve)         | +1 / +0           | +1 em ataques com armas de PER e em testes
+  Couro de Novato (Leve)         | +1 / +0           | +1 em ataques à distância e em testes
                                  |                   | de Percepção
   Malha de Novato (Média)        | +0 / +1           | +1 em Testes de Resistência de VIT
   Placa de Novato (Pesada)       | +0 / +2 (−1 DEF)  | Não pode ser empurrado nem derrubado

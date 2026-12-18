@@ -42,7 +42,7 @@ if(+w.divida)g.fatos.push('Dívida da família: '+money(+w.divida));
 out.textContent='Gerando a sua classe e as primeiras habilidades…';
 const c=await ask(`RPG Solo Leveling. ${CR.classes.length===1?'Classe única (especialista)':'Classe dupla'} ${CR.classes.join(' + ')}, armas ${g.pc.armas.map(a=>a.nome).join(' e ')}, atributos ${JSON.stringify(CR.attr)}.
 Crie o nome da classe${CR.classes.length===1?'':' combinada'} para os Ranks E/D, C, B, A, S e Nacional (Monarca NUNCA é uma evolução; só existe por evento de história). Crie 1 Habilidade Ativa inicial (tipo Leve ou Média) ligada às armas e aos dois maiores atributos.
-Responda SOMENTE JSON: {"arvore":{"ED":"","C":"","B":"","A":"","S":"","N":""},"ativa":{"nome":"","tipo":"Leve|Média","kind":"dano|cura|buff|controle","atributo":"FOR|AGI|INT|PER","efeito":"1 frase"}}`);
+Responda SOMENTE JSON: {"arvore":{"ED":"","C":"","B":"","A":"","S":"","N":""},"ativa":{"nome":"","tipo":"Leve|Média","kind":"dano|cura|buff|controle","atributo":"FOR|AGI|INT|PER","efeito":"1 frase"}} Ataques com arco, besta ou arremesso usam AGI. PER só para habilidades de sentidos (detectar, mirar ponto vital, crítico).`);
 const p=g.pc;p.arvore=c.arvore||{};p.classe=p.arvore.ED||p.classe;p.arvore.E=p.arvore.D=p.arvore.ED;
 const a=c.ativa||{};if(!a.nome)throw 0;p.ativas=[{nome:a.nome,tipo:AB[a.tipo]?a.tipo:'Leve',kind:['dano','cura','buff','controle'].includes(a.kind)?a.kind:'dano',atributo:AT.includes(a.atributo)?a.atributo:'INT',efeito:a.efeito||''}];
 p.passivas=[];out.textContent='O narrador está criando a sua passiva e despertando o seu Poder Oculto…';G.pend=['passiva','oculto'];await gerarPendentes();ocPrepara();
